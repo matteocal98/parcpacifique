@@ -57,7 +57,10 @@ function lignesIncompletes(lignes) {
 function nomFichier(infos, date) {
   const net = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   const morceaux = [infos && infos.client, infos && (infos.machine || [infos.marque, infos.modele].filter(Boolean).join(' '))].map(net).filter(Boolean);
-  return ['plan-entretien', ...morceaux, (date || new Date()).toISOString().slice(0, 10)].join('_') + '.csv';
+  // Date de l'ordinateur, pas la date universelle : à Nouméa, celle-ci donne la veille jusqu'à 11 h.
+  const d = date || new Date();
+  const jour = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((v) => String(v).padStart(2, '0')).join('-');
+  return ['plan-entretien', ...morceaux, jour].join('_') + '.csv';
 }
 
 // Le serveur ne renvoie rien avant la fin : l'avancement suit la durée habituelle (mesures du 30/11/2026), sans jamais
