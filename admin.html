@@ -21,7 +21,7 @@
   conditions réelles.
 -->
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bBWWrSe5xLVaHbcbHvpTFRVWj/8z7WgkmL+uzOGTPoU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tiayvmnodsbygmuemeuy.supabase.co; connect-src 'self' https://tiayvmnodsbygmuemeuy.supabase.co wss://tiayvmnodsbygmuemeuy.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-AeNA/b8I1ORnrV7wNtTviv9EXD5GdiHnj6wWUe37wdY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tiayvmnodsbygmuemeuy.supabase.co; connect-src 'self' https://tiayvmnodsbygmuemeuy.supabase.co wss://tiayvmnodsbygmuemeuy.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
 <link rel="stylesheet" href="./admin-sombre.css">
 <script src="./theme.js"></script>
@@ -207,6 +207,9 @@
       </a>
       <a data-path="marketing" href="#" class="nav-lien flex items-center gap-space-sm px-space-sm py-space-sm min-h-[44px] rounded text-inverse-on-surface/80 hover:bg-surface-variant/20 hover:text-surface-bright transition-colors">
         <span class="material-symbols-outlined text-[20px]">campaign</span><span class="font-label-md text-label-md">Marketing</span>
+      </a>
+      <a data-path="plans" href="#" class="nav-lien flex items-center gap-space-sm px-space-sm py-space-sm min-h-[44px] rounded text-inverse-on-surface/80 hover:bg-surface-variant/20 hover:text-surface-bright transition-colors">
+        <span class="material-symbols-outlined text-[20px]">description</span><span class="font-label-md text-label-md">Plans à exporter</span>
       </a>
       <a data-path="infra" href="#" class="nav-lien flex items-center gap-space-sm px-space-sm py-space-sm min-h-[44px] rounded text-inverse-on-surface/80 hover:bg-surface-variant/20 hover:text-surface-bright transition-colors">
         <span class="material-symbols-outlined text-[20px]">dns</span><span class="font-label-md text-label-md">Infrastructure</span>
@@ -1373,6 +1376,57 @@
         </div>
       </section>
 
+      <!-- ═══════ VUE : Plans à exporter (service « plan d'entretien » pour un logiciel tiers) ═══════ -->
+      <section id="vue-plans" class="hidden flex flex-col gap-space-lg">
+        <div>
+          <div class="flex items-center gap-space-xs text-primary font-code-sm text-code-sm uppercase tracking-wider mb-1">
+            <span class="material-symbols-outlined text-[16px]">description</span><span>Service client</span>
+          </div>
+          <h1 class="font-headline-lg text-headline-lg text-on-surface">Plans à exporter</h1>
+          <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl mt-1">Un manuel (PDF ou photos) devient un fichier CSV que le client importe dans son logiciel. Rien n'est enregistré dans KALEA. Chaque analyse est décomptée du quota de votre société.</p>
+        </div>
+        <div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-md grid grid-cols-1 md:grid-cols-3 gap-space-md">
+          <label class="flex flex-col gap-1 font-label-md text-label-md text-on-surface">Client
+            <input id="pex-client" class="w-full h-10 px-space-sm rounded bg-surface-container-low text-on-surface font-body-sm text-body-sm" autocomplete="off" >
+          </label>
+          <label class="flex flex-col gap-1 font-label-md text-label-md text-on-surface">Machine
+            <input id="pex-machine" class="w-full h-10 px-space-sm rounded bg-surface-container-low text-on-surface font-body-sm text-body-sm" autocomplete="off" placeholder="Pelle sur chenilles">
+          </label>
+          <label class="flex flex-col gap-1 font-label-md text-label-md text-on-surface">Marque
+            <input id="pex-marque" class="w-full h-10 px-space-sm rounded bg-surface-container-low text-on-surface font-body-sm text-body-sm" autocomplete="off" >
+          </label>
+          <label class="flex flex-col gap-1 font-label-md text-label-md text-on-surface">Modèle
+            <input id="pex-modele" class="w-full h-10 px-space-sm rounded bg-surface-container-low text-on-surface font-body-sm text-body-sm" autocomplete="off" >
+          </label>
+          <label class="flex flex-col gap-1 font-label-md text-label-md text-on-surface">Numéro de série
+            <input id="pex-serie" class="w-full h-10 px-space-sm rounded bg-surface-container-low text-on-surface font-body-sm text-body-sm" autocomplete="off" >
+          </label>
+          <label class="flex flex-col gap-1 font-label-md text-label-md text-on-surface">Compteur horaire actuel (facultatif)
+            <input id="pex-compteur" class="w-full h-10 px-space-sm rounded bg-surface-container-low text-on-surface font-body-sm text-body-sm" autocomplete="off" inputmode="decimal">
+          </label>
+          <label class="md:col-span-3 flex flex-col gap-1 font-label-md text-label-md text-on-surface">Manuel : un PDF (30 Mo au plus) ou jusqu'à 6 photos des pages d'entretien
+            <input id="pex-fichiers" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" class="font-body-sm text-body-sm text-on-surface">
+          </label>
+          <div class="md:col-span-3 flex flex-wrap items-center gap-space-md">
+            <button id="pex-analyser" type="button" class="h-11 px-space-md rounded bg-primary text-on-primary font-label-md text-label-md">Analyser le manuel</button>
+            <p id="pex-etat" role="status" class="font-body-sm text-body-sm text-on-surface-variant"></p>
+          </div>
+        </div>
+        <div id="pex-resultat" class="hidden bg-surface-container-lowest rounded-xl shadow-sm p-space-md flex flex-col gap-space-md">
+          <p id="pex-notes" class="hidden rounded bg-surface-container-low p-space-sm font-body-sm text-body-sm text-on-surface"></p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead><tr class="font-label-md text-label-md text-on-surface-variant"><th class="p-1">N°</th><th class="p-1">Opération</th><th class="p-1">Type</th><th class="p-1">Intervalle</th><th class="p-1">Unité</th><th class="p-1">Fréquence (texte du manuel)</th><th class="p-1">Produit ou spécification</th><th class="p-1">Quantité</th><th class="p-1">Remarque</th><th class="p-1"></th></tr></thead>
+              <tbody id="pex-corps"></tbody>
+            </table>
+          </div>
+          <button id="pex-ajouter" type="button" class="self-start h-10 px-space-md rounded bg-surface-container-low text-on-surface font-label-md text-label-md">Ajouter une ligne</button>
+          <p id="pex-manques" class="font-body-sm text-body-sm text-error"></p>
+          <label class="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface"><input id="pex-relu" type="checkbox"> J'ai comparé chaque ligne au manuel.</label>
+          <button id="pex-telecharger" type="button" disabled class="self-start h-11 px-space-md rounded bg-primary text-on-primary font-label-md text-label-md disabled:opacity-50">Télécharger le fichier CSV</button>
+        </div>
+      </section>
+
       <!-- ═══════ VUE : Bientôt disponible ═══════ -->
       <section id="vue-bientot" class="hidden flex flex-col items-center justify-center gap-3 p-space-xl rounded-lg bg-surface-container-lowest shadow-sm text-center">
         <span class="material-symbols-outlined text-4xl text-on-surface-variant">construction</span>
@@ -1888,7 +1942,7 @@ function allerA(chemin, depuisHistorique = false) {
   }
   el('console').classList.remove('menu-ouvert'); // téléphone : le tiroir se referme après le choix
   document.querySelectorAll('main > div > section[id^="vue-"]').forEach((s) => s.classList.add('hidden'));
-  const cible = chemin === 'clients' ? 'vue-clients' : chemin === 'support' ? 'vue-support' : chemin === 'parc' ? 'vue-parc' : chemin === 'tco' ? 'vue-tco' : chemin === 'ocr' ? 'vue-ocr' : chemin === 'stock' ? 'vue-stock' : chemin === 'telemetrie' ? 'vue-telemetrie' : chemin === 'ia' ? 'vue-ia' : chemin === 'infra' ? 'vue-infra' : chemin === 'marketing' ? 'vue-marketing' : 'vue-bientot';
+  const cible = chemin === 'clients' ? 'vue-clients' : chemin === 'support' ? 'vue-support' : chemin === 'parc' ? 'vue-parc' : chemin === 'tco' ? 'vue-tco' : chemin === 'ocr' ? 'vue-ocr' : chemin === 'stock' ? 'vue-stock' : chemin === 'telemetrie' ? 'vue-telemetrie' : chemin === 'ia' ? 'vue-ia' : chemin === 'infra' ? 'vue-infra' : chemin === 'marketing' ? 'vue-marketing' : chemin === 'plans' ? 'vue-plans' : 'vue-bientot';
   el(cible).classList.remove('hidden');
   if (chemin === 'parc') chargerParc();
   if (chemin === 'tco') chargerTco();
@@ -4348,6 +4402,7 @@ el('correction-valider')?.addEventListener('click', async () => {
 
 demarrer();
 </script>
+<script src="./admin-plan-export.js?v=08a70701120d"></script>
 <script src="./bouton-theme.js"></script>
 </body>
 </html>

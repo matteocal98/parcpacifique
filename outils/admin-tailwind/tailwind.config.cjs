@@ -246,6 +246,7 @@ module.exports = {
   "./marketing-sequences.js",
   "./marketing-tri.js",
   "./bouton-theme.js",
+  "./admin-plan-export.js",
   "./theme.js"
  ]
 };
