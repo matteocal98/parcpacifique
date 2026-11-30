@@ -18,22 +18,37 @@
  */
 // ───────────────────────── début du code ─────────────────────────
 // ── BARRE DE PROGRESSION PENDANT L'ANALYSE IA ──────────────────────────
-// L'appel à `extract-maintenance-plan` (pages repérées, document entier ou
-// gros document par référence) est un SEUL `await` réseau, sans le moindre
-// signal intermédiaire renvoyé par le serveur (pas de flux, pas de
-// pourcentage). Afficher une progression qui « avance avec les pages »
-// serait donc une donnée inventée — interdit ici. La barre est donc
-// délibérément INDÉTERMINÉE (un segment qui défile en boucle), posée et
-// retirée juste autour de l'appel, à côté du message déjà présent dans
-// `#f-analysis` (elle ne le remplace pas, elle le renforce visuellement).
-function demarrerBarreAnalyse(overlay) {
+// L'appel à `extract-maintenance-plan` est un SEUL `await` réseau, sans signal
+// intermédiaire. La barre se remplit donc d'après la DURÉE HABITUELLE d'une
+// analyse : c'est une estimation, annoncée comme telle (« environ »). Elle ne
+// dépasse jamais 98 % — seul le résultat termine l'analyse — et dit clairement
+// quand c'est plus long que prévu.
+
+// Secondes attendues. Mesures du 30/11/2026 : pages envoyées en images, 35 à 45 s
+// pour 9 à 12 pages ; PDF entier de 2 à 15 Mo, 40 à 90 s. Le serveur abandonne à 140 s.
+function dureeEstimeeAnalyse({ pages = 0, octets = 0 } = {}) {
+  if (pages > 0) return Math.round(20 + 2 * pages);
+  return Math.round(Math.min(100, 40 + 2.5 * (octets / (1024 * 1024))));
+}
+
+// Où en est la barre : 0 → 90 % au rythme de l'estimation, puis de plus en plus
+// lentement. `restantes` est arrondi aux 5 s supérieures ; 0 = estimation atteinte.
+function avancementAnalyse(ecoulees, estimees) {
+  const part = ecoulees < estimees
+    ? 0.9 * (ecoulees / estimees)
+    : 0.9 + 0.08 * (1 - Math.exp(-(ecoulees - estimees) / 40));
+  return {
+    pourcent: Math.max(0, Math.min(98, Math.floor(part * 100))),
+    restantes: estimees - ecoulees > 3 ? Math.ceil((estimees - ecoulees) / 5) * 5 : 0,
+    enRetard: ecoulees - estimees > 30,
+  };
+}
+
+function demarrerBarreAnalyse(overlay, mesure) {
   if (!overlay) return;
   const analyse = overlay.querySelector('#f-analysis');
   if (!analyse) return;
-  // Même carte centrale que l'écran 3 du mockup (icône + double anneau qui
-  // tourne), mais SANS pourcentage ni étapes chiffrées — voir la barre
-  // juste en dessous, déjà indéterminée pour la même raison réelle (aucun
-  // signal intermédiaire de l'appel réseau).
+  // Carte centrale (icône + double anneau qui tourne), au-dessus du message.
   let spin = overlay.querySelector('.pplan-analyse-spin');
   if (!spin) {
     spin = document.createElement('div');
@@ -46,16 +61,54 @@ function demarrerBarreAnalyse(overlay) {
   if (!barre) {
     barre = document.createElement('div');
     barre.className = 'analyse-progress';
+    barre.setAttribute('role', 'progressbar');
+    barre.setAttribute('aria-valuemin', '0');
+    barre.setAttribute('aria-valuemax', '100');
     barre.innerHTML = '<div class="analyse-progress-remplissage"></div>';
     analyse.insertAdjacentElement('afterend', barre);
   }
+  let legende = overlay.querySelector('.analyse-progress-texte');
+  if (!legende) {
+    legende = document.createElement('div');
+    legende.className = 'analyse-progress-texte';
+    barre.insertAdjacentElement('afterend', legende);
+  }
+  const remplissage = barre.querySelector('.analyse-progress-remplissage');
+  const estimees = dureeEstimeeAnalyse(mesure);
+  const depart = Date.now();
+  const dessiner = () => {
+    const a = avancementAnalyse((Date.now() - depart) / 1000, estimees);
+    remplissage.style.width = a.pourcent + '%';
+    barre.setAttribute('aria-valuenow', String(a.pourcent));
+    const suite = a.restantes ? tR('environ {n} secondes restantes', { n: a.restantes })
+      : a.enRetard ? trad('plus long que d\'habitude, patientez encore…')
+      : trad('encore quelques instants…');
+    legende.textContent = a.pourcent + ' % — ' + suite;
+  };
+  clearInterval(barre._minuteur);
+  barre._minuteur = setInterval(() => {
+    // Fenêtre fermée pendant l'analyse : le minuteur s'arrête de lui-même.
+    if (!barre.isConnected) { clearInterval(barre._minuteur); return; }
+    dessiner();
+  }, 500);
+  dessiner();
   barre.hidden = false;
+  legende.hidden = false;
+  // Sous une longue liste de pages, la barre serait hors de l'écran.
+  legende.scrollIntoView({ block: 'nearest' });
 }
 function arreterBarreAnalyse(overlay) {
   const spin = overlay && overlay.querySelector('.pplan-analyse-spin');
   if (spin) spin.hidden = true;
   const barre = overlay && overlay.querySelector('.analyse-progress');
-  if (barre) barre.hidden = true;
+  if (barre) {
+    clearInterval(barre._minuteur);
+    barre.hidden = true;
+    // Remise à zéro : une nouvelle analyse repart du début, sans reculer à l'écran.
+    barre.querySelector('.analyse-progress-remplissage').style.width = '0%';
+  }
+  const legende = overlay && overlay.querySelector('.analyse-progress-texte');
+  if (legende) legende.hidden = true;
 }
 
 // ── CHOIX DU PLAN APRÈS ANALYSE — fiche « Modifier une machine » ───────
@@ -442,8 +495,8 @@ function openManualUploadModal(presetMachine, presetFile) {
   // du coût avant d'appeler cette fonction.
   async function analyserDocumentEntier(contexte) {
     const analyse = overlay.querySelector('#f-analysis');
-    if (analyse) { analyse.style.color = 'var(--ok)'; analyse.textContent = trad('Analyse automatique du carnet… (jusqu\'à 20 secondes, ne fermez pas cette fenêtre)'); }
-    demarrerBarreAnalyse(overlay);
+    if (analyse) { analyse.style.color = 'var(--ok)'; analyse.textContent = trad('Analyse automatique du carnet… Ne fermez pas cette fenêtre.'); }
+    demarrerBarreAnalyse(overlay, { octets: file.size });
     try {
       const base64 = await fileToBase64(file);
       const { data, error } = await sb.functions.invoke('extract-maintenance-plan', {
@@ -860,9 +913,9 @@ async function analyzeManualAndFill(overlay, fileOrBlob, mode = 'days', context 
   analysisEl.style.color = 'var(--ok)';
   analysisEl.style.fontWeight = '600';
   analysisEl.textContent = grosDocument
-    ? trad('Manuel volumineux : envoi du document pour analyse… (cela peut prendre une minute, ne fermez pas cette fenêtre)')
-    : trad('Analyse automatique du carnet d\'entretien… (jusqu\'à 15-20 secondes, ne fermez pas cette fenêtre)');
-  demarrerBarreAnalyse(overlay);
+    ? trad('Manuel volumineux : envoi du document pour analyse… Ne fermez pas cette fenêtre.')
+    : trad('Analyse automatique du carnet d\'entretien… Ne fermez pas cette fenêtre.');
+  demarrerBarreAnalyse(overlay, { octets: fileOrBlob.size });
 
   try {
     let data;
@@ -1041,7 +1094,7 @@ async function analyserPagesCarnet(overlay, contexte, apresAnalyse) {
   const pages = pagesCarnet(overlay);
   if (!pages.length) return null;
   if (analyse) { analyse.style.color = 'var(--ok)'; analyse.textContent = tR('Analyse de {n} page(s)…', { n: pages.length }); }
-  demarrerBarreAnalyse(overlay);
+  demarrerBarreAnalyse(overlay, { pages: pages.length });
   try {
     const envoyees = await Promise.all(pages.map(async (p) => ({
       mimeType: 'image/jpeg',

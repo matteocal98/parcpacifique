@@ -60,7 +60,22 @@ function nomFichier(infos, date) {
   return ['plan-entretien', ...morceaux, (date || new Date()).toISOString().slice(0, 10)].join('_') + '.csv';
 }
 
-const API = { lignesDepuisAnalyse, celluleCsv, planVersCsv, lignesIncompletes, nomFichier, COLONNES };
+// Le serveur ne renvoie rien avant la fin : l'avancement suit la durée habituelle (mesures du 30/11/2026), sans jamais
+// atteindre 100 %. Même règle que la barre de l'application (app-11).
+function dureeEstimee({ photos = 0, octets = 0 } = {}) {
+  if (photos > 0) return Math.round(20 + 2 * photos);
+  return Math.round(Math.min(100, 40 + 2.5 * (octets / (1024 * 1024))));
+}
+
+function avancement(ecoulees, estimees) {
+  const part = ecoulees < estimees ? 0.9 * (ecoulees / estimees) : 0.9 + 0.08 * (1 - Math.exp(-(ecoulees - estimees) / 40));
+  const pourcent = Math.max(0, Math.min(98, Math.floor(part * 100)));
+  const suite = estimees - ecoulees > 3 ? `environ ${Math.ceil((estimees - ecoulees) / 5) * 5} secondes restantes`
+    : ecoulees - estimees > 30 ? 'plus long que d\'habitude, patientez encore…' : 'encore quelques instants…';
+  return { pourcent, texte: `${pourcent} % — ${suite}` };
+}
+
+const API = { dureeEstimee, avancement, lignesDepuisAnalyse, celluleCsv, planVersCsv, lignesIncompletes, nomFichier, COLONNES };
 if (typeof module !== 'undefined' && module.exports) { module.exports = API; return; }
 
 // ── Écran ────────────────────────────────────────────────────────────────────
@@ -99,6 +114,22 @@ async function reduirePhoto(fichier) {
   toile.getContext('2d').drawImage(image, 0, 0, toile.width, toile.height);
   const blob = await new Promise((ok) => toile.toBlob(ok, 'image/jpeg', 0.85));
   return { mimeType: 'image/jpeg', data: await lireBase64(blob) };
+}
+
+// Lance la barre et rend la fonction qui l'arrête.
+function suivre(fichiers) {
+  const pdf = fichiers.find((f) => f.type === 'application/pdf');
+  const estimees = dureeEstimee(pdf ? { octets: pdf.size } : { photos: fichiers.length });
+  const depart = Date.now();
+  const dessiner = () => {
+    const a = avancement((Date.now() - depart) / 1000, estimees);
+    $('pex-barre').value = a.pourcent;
+    $('pex-reste').textContent = a.texte;
+  };
+  dessiner();
+  $('pex-avancement').classList.remove('hidden');
+  const minuteur = setInterval(dessiner, 500);
+  return () => { clearInterval(minuteur); $('pex-avancement').classList.add('hidden'); };
 }
 
 async function analyser(fichiers, compteur) {
@@ -174,7 +205,8 @@ function brancher() {
     if (!fichiers.length) { dire('Choisissez d\'abord un manuel (PDF) ou des photos des pages d\'entretien.', true); return; }
     const bouton = $('pex-analyser');
     bouton.disabled = true;
-    dire('Analyse en cours : cela peut prendre une à deux minutes.');
+    dire('Analyse en cours : ne fermez pas cette page.');
+    const arreter = suivre(fichiers);
     try {
       const donnees = await analyser(fichiers, Number(String($('pex-compteur').value).replace(',', '.')) || 0);
       lignes = lignesDepuisAnalyse(donnees.items);
@@ -187,6 +219,7 @@ function brancher() {
     } catch (err) {
       dire(err.message || 'Analyse impossible.', true);
     } finally {
+      arreter();
       bouton.disabled = false;
     }
   });
