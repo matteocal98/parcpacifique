@@ -1933,14 +1933,14 @@ function blocReglagesRappelsHtml() {
 // jamais réclamée avant le clic explicite).
 function blocPushHtml() {
   if (!pushDisponible()) {
-    return `<p class="ui-aide">${trad('Les notifications push nécessitent l\'application Android : installez-la sur votre téléphone pour les recevoir.')}</p>`;
+    return `<p class="ui-aide">${trad('Les notifications push nécessitent l\'application mobile : installez-la sur votre téléphone pour les recevoir.')}</p>`;
   }
   const actif = !!monTokenPushConnu();
   return `
     <div class="switch-row rappel-switch-row">
       <span class="switch-label">
         <span class="rappel-switch-titre">${trad('Recevoir les rappels d\'échéance par notification push')}</span>
-        <span class="rappel-switch-sous">${trad('Envoyée par le serveur, même application fermée — nécessite votre autorisation Android')}</span>
+        <span class="rappel-switch-sous">${trad('Envoyée par le serveur, même application fermée — nécessite votre autorisation')}</span>
       </span>
       <button type="button" class="switch${actif ? ' on' : ''}" id="acc-push" role="switch" aria-checked="${actif ? 'true' : 'false'}" aria-label="${trad('Recevoir les rappels d\'échéance par notification push')}"><span></span></button>
     </div>
@@ -2028,7 +2028,7 @@ function wirePush(root) {
     if (actif) {
       const resultat = await activerPush();
       if (resultat.refuse) {
-        if (msg) msg.textContent = trad('Autorisation refusée : Android n\'affichera aucune notification. Vous pouvez l\'accorder dans les réglages de l\'application.');
+        if (msg) msg.textContent = trad('Autorisation refusée : le téléphone n\'affichera aucune notification. Vous pouvez l\'accorder dans les réglages de l\'application.');
       } else if (resultat.erreur) {
         if (msg) msg.textContent = tR('Activation impossible : {erreur}', { erreur: resultat.erreur });
       } else {
@@ -2089,7 +2089,7 @@ function carteRappelsTelephoneHtml() {
   const disponible = rappelsDisponibles();
   return `
     <section class="ui-section">
-      ${teteSectionKit('telephone', trad('Rappels sur le téléphone & tablettes d\'atelier'), trad('Notifications natives Android (Alarm Manager) : elles sont gérées directement par le terminal, sans dépendre de la couverture réseau ni d\'un compte cloud tiers.'), `<span class="ui-statut ${disponible ? 'is-ok' : ''}">${disponible ? trad('Appareil local') : trad('Application requise')}</span>`)}
+      ${teteSectionKit('telephone', trad('Rappels sur le téléphone & tablettes d\'atelier'), trad('Notifications du téléphone : elles sont gérées directement par l\'appareil, sans dépendre de la couverture réseau ni d\'un compte cloud tiers.'), `<span class="ui-statut ${disponible ? 'is-ok' : ''}">${disponible ? trad('Appareil local') : trad('Application requise')}</span>`)}
       <div class="ui-section-corps">
         ${blocRappelsHtml()}
       </div>
@@ -2103,7 +2103,7 @@ function blocFonctionnementRappelsHtml() {
   const tuiles = [
     { titre: trad('Anticipation mesurée'), texte: trad('KALEA envoie un e-mail avant chaque échéance, puis rien de plus le même jour : un rappel qui arrive au bon moment se lit, une série de messages finit par être ignorée.') },
     { titre: trad('Délai réglable par machine'), texte: trad('Le délai se règle sur le plan de maintenance de chaque machine : 7 jours avant l\'échéance par défaut quand elle est datée, et la fenêtre de rappel du compteur pour un engin suivi en heures ou en kilomètres — ces machines-là n\'ont pas de date à annoncer.') },
-    { titre: trad('Indépendance réseau'), texte: trad('L\'envoi est fait par le serveur : le rappel part même si l\'application n\'est pas ouverte. Sur le téléphone, l\'application Android programme en plus ses propres notifications, sans réseau ni compte tiers. Les notifications push suivent le même principe, avec en plus un délai d\'anticipation réglable par rôle.') },
+    { titre: trad('Indépendance réseau'), texte: trad('L\'envoi est fait par le serveur : le rappel part même si l\'application n\'est pas ouverte. Sur le téléphone, l\'application mobile programme en plus ses propres notifications, sans réseau ni compte tiers. Les notifications push suivent le même principe, avec en plus un délai d\'anticipation réglable par rôle.') },
   ];
   return `
     <section class="ui-section">
@@ -2142,11 +2142,11 @@ function apercuRappelsHtml() {
       <div class="ui-grille is-3">
         ${tuile(parEmail, trad('Canal d\'alerte e-mail'), parEmail ? trad('Actif') : trad('Inactif'), trad('Avant chaque échéance datée'), null, 'data-tuile="email"')}
         ${surTelephone
-          ? tuile(true, trad('App mobile Android'), trad('Actif'), trad('Service d\'arrière-plan · indépendant du réseau'), 'rappel-tuile-file')
-          : tuile(UI.appareilsPush > 0, trad('App mobile Android'), UI.appareilsPush > 0 ? trad('Actif') : trad('À installer'), trad('Service d\'arrière-plan · indépendant du réseau'), null, 'data-tuile="telephone"')}
+          ? tuile(true, trad('App mobile'), trad('Actif'), trad('Service d\'arrière-plan · indépendant du réseau'), 'rappel-tuile-file')
+          : tuile(UI.appareilsPush > 0, trad('App mobile'), UI.appareilsPush > 0 ? trad('Actif') : trad('À installer'), trad('Service d\'arrière-plan · indépendant du réseau'), null, 'data-tuile="telephone"')}
         ${pushDisponible()
           ? tuile(parPush, trad('Notifications push'), parPush ? trad('Actif sur ce téléphone') : trad('Inactif sur ce téléphone'), trad('Ciblage et délai réglables par droit d\'accès'))
-          : tuile(pushSociete, trad('Notifications push'), pushSociete ? trad('Activé pour la société') : trad('Désactivé'), trad('Reçues sur l\'application Android'), null, 'data-tuile="push-societe"')}
+          : tuile(pushSociete, trad('Notifications push'), pushSociete ? trad('Activé pour la société') : trad('Désactivé'), trad('Reçues sur l\'application mobile'), null, 'data-tuile="push-societe"')}
         ${tuile(false, trad('Anticipation d\'atelier'), tR('{n} jours', { n: FALLBACK_REMINDER_DAYS }), trad('Réglable individuellement sur chaque machine'))}
       </div>
     </section>`;
@@ -2234,7 +2234,7 @@ function wireReglagesRappelsEmail(root) {
 VIEWS.reminders = {
   fondBlanc: true,
   title: trad('Rappels et notifications'),
-  subtitle: () => trad('Gestion des alertes préventives envoyées par le serveur, sur terminal mobile Android et par e-mail avant chaque seuil d\'entretien critique.'),
+  subtitle: () => trad('Gestion des alertes préventives envoyées par le serveur, sur l\'application mobile et par e-mail avant chaque seuil d\'entretien critique.'),
   render() {
     return `
       <div class="ui-page rappels-page">
@@ -2304,7 +2304,7 @@ VIEWS.reminders = {
       if (resultat.erreur) {
         msg.textContent = tR('Rappels non programmés : {erreur}', { erreur: resultat.erreur });
       } else if (resultat.refuse) {
-        msg.textContent = trad('Autorisation refusée : Android n\'affichera aucun rappel. Vous pouvez l\'accorder dans les réglages de l\'application.');
+        msg.textContent = trad('Autorisation refusée : le téléphone n\'affichera aucun rappel. Vous pouvez l\'accorder dans les réglages de l\'application.');
         bouton.classList.remove('on');
         bouton.setAttribute('aria-checked', 'false');
         activerRappels(false);

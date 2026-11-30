@@ -30,7 +30,7 @@ async function chargerReglageSignature() {
 }
 
 const SIG_ROLES = () => ({ executant: trad('Exécutant'), responsable: trad('Responsable / client') });
-const sigAppareil = () => String((window.Capacitor ? 'Application KALEA (Android) · ' : '') + (navigator.userAgent || '')).slice(0, 190);
+const sigAppareil = () => String((window.Capacitor ? 'Application KALEA (' + (window.Capacitor.getPlatform?.() === 'ios' ? 'iOS' : 'Android') + ') · ' : '') + (navigator.userAgent || '')).slice(0, 190);
 
 // ── La fenêtre de tracé ──
 // Rend { image (PNG en data:), nom, fonction } ou null si la personne renonce. `obligatoire` : pas de bouton pour renoncer.

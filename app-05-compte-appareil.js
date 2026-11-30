@@ -1140,7 +1140,7 @@ function messageActivation(el, resultat) {
   if (!el) return;
   const code = resultat && resultat.code;
   if (resultat && resultat.annule) el.textContent = trad('Vérification annulée : rien n\'a été enregistré.');
-  else if (code === 1 || code === 3 || code === 14) el.textContent = trad('Le téléphone ne propose ni biométrie ni code de verrouillage : configurez-les dans les réglages Android, puis réessayez.');
+  else if (code === 1 || code === 3 || code === 14) el.textContent = trad('Le téléphone ne propose ni biométrie ni code de verrouillage : configurez-les dans les réglages du téléphone, puis réessayez.');
   else if (resultat && resultat.echec === 'greffon') el.textContent = trad('Ce téléphone ne propose pas la vérification d\'identité : la reconnexion automatique reste indisponible.');
   else el.textContent = trad('La vérification n\'a pas abouti : rien n\'a été enregistré. Réessayez, ou utilisez votre mot de passe.');
 }
@@ -1151,7 +1151,7 @@ function messageVerrou(el, resultat) {
   if (!el) return;
   const code = resultat && resultat.code;
   if (resultat && resultat.annule) el.textContent = trad('Vérification annulée : le verrou n\'a pas été activé.');
-  else if (code === 1 || code === 3 || code === 14) el.textContent = trad('Le téléphone ne propose ni biométrie ni code de verrouillage : configurez-les dans les réglages Android, puis réessayez.');
+  else if (code === 1 || code === 3 || code === 14) el.textContent = trad('Le téléphone ne propose ni biométrie ni code de verrouillage : configurez-les dans les réglages du téléphone, puis réessayez.');
   else if (resultat && resultat.echec === 'greffon') el.textContent = trad('Ce téléphone ne propose pas la vérification d\'identité : le verrouillage reste indisponible.');
   else el.textContent = trad('La vérification n\'a pas abouti : le verrou n\'a pas été activé. Réessayez.');
 }
@@ -1483,7 +1483,7 @@ async function programmerRappels(options) {
 // On affiche donc l'état en clair, EN PERMANENCE, même quand la case est cochée.
 function texteAutorisation(etat) {
   if (etat === 'granted') return trad('Autorisation accordée : les rappels peuvent être programmés.');
-  if (etat === 'denied') return trad('Autorisation refusée — Android n\'affichera aucun rappel. Accordez-la dans les réglages de l\'application.');
+  if (etat === 'denied') return trad('Autorisation refusée — le téléphone n\'affichera aucun rappel. Accordez-la dans les réglages de l\'application.');
   return trad('Autorisation non encore demandée : cochez l\'interrupteur ou utilisez le bouton de test.');
 }
 
@@ -1584,7 +1584,7 @@ async function testerRappelLocal(root) {
   const plugin = pluginRappels();
   const msg = root ? root.querySelector('#acc-rappels-msg') : null;
   const dire = (texte) => { if (msg) msg.textContent = texte; };
-  if (!plugin) { dire(trad('Les rappels n\'existent que dans l\'application Android.')); return { natif: false }; }
+  if (!plugin) { dire(trad('Les rappels n\'existent que dans l\'application mobile.')); return { natif: false }; }
 
   try {
     let etat = await plugin.checkPermissions();
@@ -1592,7 +1592,7 @@ async function testerRappelLocal(root) {
       etat = await plugin.requestPermissions();
     }
     if (!etat || etat.display !== 'granted') {
-      dire(trad('Autorisation refusée : Android n\'affichera aucun rappel. Vous pouvez l\'accorder dans les réglages de l\'application.'));
+      dire(trad('Autorisation refusée : le téléphone n\'affichera aucun rappel. Vous pouvez l\'accorder dans les réglages de l\'application.'));
       majRappelsLocaux(root);
       return { refuse: true };
     }
@@ -1632,7 +1632,7 @@ const ID_TEST_NOTIFICATION = 987654;
 
 function blocRappelsHtml() {
   if (!rappelsDisponibles()) {
-    return `<p class="ui-aide">${trad('Les notifications locales sont gérées directement par le terminal Android, sans dépendre de la couverture réseau ni d\'un compte cloud tiers. Elles n\'existent que dans l\'application Android : installez-la sur votre téléphone pour les recevoir.')}</p>`;
+    return `<p class="ui-aide">${trad('Les notifications locales sont gérées directement par le téléphone, sans dépendre de la couverture réseau ni d\'un compte cloud tiers. Elles n\'existent que dans l\'application mobile : installez-la sur votre téléphone pour les recevoir.')}</p>`;
   }
   const actif = rappelsActifs();
   return `
@@ -1644,7 +1644,7 @@ function blocRappelsHtml() {
         </span>
         <button type="button" class="switch${actif ? ' on' : ''}" id="acc-rappels" role="switch" aria-checked="${actif ? 'true' : 'false'}" aria-label="${trad('Me rappeler les échéances datées sur cet appareil')}"><span></span></button>
       </div>
-      <div class="ui-aide">${trad('Les rappels peuvent arriver avec quelques minutes de retard : l\'application n\'utilise pas les alarmes exactes d\'Android, pour ne pas demander une permission sensible.')}</div>
+      <div class="ui-aide">${trad('Les rappels peuvent arriver avec quelques minutes de retard.')}</div>
     </div>
     <div class="ui-encadre" id="acc-rappels-autorisation" role="status" hidden></div>
 

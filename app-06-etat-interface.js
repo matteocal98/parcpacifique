@@ -1369,11 +1369,11 @@ function remindersCardHtml() {
         <div class="ui-liste">
           ${surTelephone
             ? canal('telephone', trad('Sur le téléphone'), trad('Service d\'arrière-plan actif'), true, trad('Actif'), trad('À installer'))
-            : canal('telephone', trad('Sur le téléphone'), (UI.appareilsPush > 0) ? libelleTelephonesLies(UI.appareilsPush) : trad('Application Android KALEA'), UI.appareilsPush > 0, trad('Actif'), trad('À installer'), 'data-tel-statut', 'data-tel-sous="' + esc(trad('Application Android KALEA')) + '"')}
+            : canal('telephone', trad('Sur le téléphone'), (UI.appareilsPush > 0) ? libelleTelephonesLies(UI.appareilsPush) : trad('Application mobile KALEA'), UI.appareilsPush > 0, trad('Actif'), trad('À installer'), 'data-tel-statut', 'data-tel-sous="' + esc(trad('Application mobile KALEA')) + '"')}
           ${canal('mail', trad('E-mail'), trad('Avant chaque échéance'), parEmail, trad('Actif'), trad('Inactif'))}
           ${pushDisponible()
             ? canal('cloche', trad('Notification push'), trad('Ciblage par droit d\'accès'), parPush, trad('Actif'), trad('Inactif'))
-            : canal('cloche', trad('Notification push'), trad('Reçues sur l\'application Android'), !!(UI.company && UI.company.reminders_push), trad('Actif'), trad('Inactif'))}
+            : canal('cloche', trad('Notification push'), trad('Reçues sur l\'application mobile'), !!(UI.company && UI.company.reminders_push), trad('Actif'), trad('Inactif'))}
         </div>
         <p class="ui-aide">${parEmail ? trad('E-mail actif : le serveur envoie le rappel avant chaque échéance, même application fermée.') : trad('Aucun e-mail ne partira tant que l\'adresse et la case ne sont pas réglées dans Rappels.')}</p>
       </div>
