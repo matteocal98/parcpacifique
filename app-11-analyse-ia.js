@@ -1125,8 +1125,10 @@ function blobEnBase64(blob) {
 // pdf.js est la bibliothèque DÉJÀ employée par l'application (aperçu de la
 // première page d'un carnet) : aucune dépendance ajoutée, aucune adresse nouvelle
 // dans la politique de sécurité. Elle vient de la même source qu'aujourd'hui.
-const REPERAGE_PAGES_MAX = 200;      // au-delà : on lit les 200 premières, et on le dit
-const REPERAGE_PAGES_RETENUES = 6;   // le plafond du chemin photo : 6 pages, 1 crédit
+// 200 pages ne suffisaient pas : sur un manuel de mini-pelle de 312 pages, le plan d'entretien commence page 211.
+const REPERAGE_PAGES_MAX = 600;      // au-delà : on lit les 600 premières, et on le dit
+const REPERAGE_PAGES_RETENUES = 12;  // le plafond d'une analyse (côté serveur : PAGES_MAX), 1 crédit
+const REPERAGE_ECART_BLOC = 3;       // deux tableaux à 3 pages ou moins forment un même chapitre
 // Un vrai tableau d'entretien, c'est une FORME, pas un mot : plusieurs périodicités
 // alignées. On exige donc les deux à la fois — plusieurs nombres avec unité, ET au
 // moins un mot SPÉCIFIQUE d'entretien. Sans ces deux conditions, aucune page n'est
@@ -1197,6 +1199,28 @@ function scorePageCarnet(texte) {
   return { score, trouves, nombres, nombresChiffres, periodesEnMots, motsForts, tableau };
 }
 
+// QUELLES PAGES ENVOYER. Les tableaux repérés d'abord (les mieux notés), puis leurs VOISINES : un tableau continue
+// souvent sur la page suivante, les contrôles quotidiens le précèdent, et filtres ou lubrifiants se glissent entre
+// deux tableaux sans en avoir la forme. Fonction pure : « lues » = pages notées, « total » = nombre de pages.
+function choisirPagesCarnet(lues, total, maximum) {
+  const tableaux = lues.filter((p) => p.tableau).sort((a, b) => b.score - a.score);
+  const choisies = new Set();
+  const ajouter = (n) => { if (n >= 1 && n <= total && choisies.size < maximum) choisies.add(n); };
+  tableaux.forEach((p) => ajouter(p.numero));
+  const blocs = [];
+  [...tableaux].sort((a, b) => a.numero - b.numero).forEach((p) => {
+    const dernier = blocs[blocs.length - 1];
+    if (dernier && p.numero - dernier.fin <= REPERAGE_ECART_BLOC) { dernier.fin = p.numero; dernier.score += p.score; }
+    else blocs.push({ debut: p.numero, fin: p.numero, score: p.score });
+  });
+  blocs.sort((a, b) => b.score - a.score);
+  // L'intérieur des chapitres d'abord ; puis TOUT l'entourage du mieux noté (la suite, puis l'amont, où se trouvent
+  // souvent les contrôles quotidiens) ; les autres chapitres n'ont que ce qui reste.
+  blocs.forEach((b) => { for (let n = b.debut + 1; n < b.fin; n++) ajouter(n); });
+  blocs.forEach((b) => { ajouter(b.fin + 1); ajouter(b.debut - 1); ajouter(b.debut - 2); });
+  return [...choisies].sort((a, b) => a - b);
+}
+
 // Aperçu COURT et lisible : on part du premier mot-clé (ou du premier nombre avec
 // unité) pour montrer au client POURQUOI cette page est proposée.
 function apercuPageCarnet(texte, trouves) {
@@ -1244,13 +1268,10 @@ async function repererPagesCarnet(file, surProgres) {
     }
     if (typeof surProgres === 'function') surProgres(numero, aLire);
   }
-  // SEULES LES PAGES QUI ONT LA FORME D'UN TABLEAU sont proposées. Si aucune ne
-  // l'a, on ne retient RIEN : « aucune page repérée » est une réponse honnête, six
-  // pages hors sujet n'en sont pas une.
-  const retenues = lues.filter((p) => p.tableau)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, REPERAGE_PAGES_RETENUES)
-    .sort((a, b) => a.numero - b.numero);
+  // Les propositions partent TOUJOURS d'un tableau : si aucune page n'en a la forme, on ne retient RIEN —
+  // « aucune page repérée » est une réponse honnête, des pages hors sujet n'en sont pas une.
+  const retenues = choisirPagesCarnet(lues, total, REPERAGE_PAGES_RETENUES)
+    .map((numero) => lues.find((p) => p.numero === numero) || { numero, score: 0, trouves: [], nombres: 0, apercu: '' });
   return { total, lues: aLire, avecTexte: lues.length, retenues, texteTrouve: lues.length > 0, pdf };
 }
 
@@ -1666,7 +1687,7 @@ function afficherReperage(overlay, reperage, contexte, apresAnalyse) {
         </span>
       </label>`).join('');
     const trouvees = reperage.retenues.length
-      ? tR('{n} pages du tableau d\'entretien trouvées — pages {liste}', { n: reperage.retenues.length, liste: listeCourte(reperage.retenues.map((p) => p.numero)) })
+      ? tR('{n} pages d\'entretien proposées — pages {liste}', { n: reperage.retenues.length, liste: listeCourte(reperage.retenues.map((p) => p.numero)) })
       : trad('Aucune page de tableau d\'entretien repérée dans ce document.');
     const plafond = reperage.total > reperage.lues
       ? ' ' + tR('{n} pages au maximum : les suivantes ont été ignorées.', { n: reperage.lues })
@@ -1828,7 +1849,7 @@ async function brancherCarnetPdf(overlay, file, contexte, apresAnalyse, analyser
     if (analyse) {
       analyse.style.color = 'var(--ok)';
       analyse.textContent = reperage.retenues.length
-        ? tR('{n} pages du tableau d\'entretien trouvées — vérifiez et confirmez ci-dessous.', { n: reperage.retenues.length })
+        ? tR('{n} pages d\'entretien proposées — vérifiez et confirmez ci-dessous.', { n: reperage.retenues.length })
         : trad('Aucune page de tableau d\'entretien repérée : choisissez les pages vous-même, ou analysez tout le document.');
     }
     return;
