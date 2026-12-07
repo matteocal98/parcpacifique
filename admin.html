@@ -21,7 +21,7 @@
   conditions réelles.
 -->
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gAlXPLXWGDXFVOGuRuZI7SwMHBQ9tCTADmPyP6xyHp0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tiayvmnodsbygmuemeuy.supabase.co; connect-src 'self' https://tiayvmnodsbygmuemeuy.supabase.co wss://tiayvmnodsbygmuemeuy.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-mX2z19qpqaGlRTmzrWpCqAKNfsmtl2r+U1Fe8RVnKAo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tiayvmnodsbygmuemeuy.supabase.co; connect-src 'self' https://tiayvmnodsbygmuemeuy.supabase.co wss://tiayvmnodsbygmuemeuy.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
 <link rel="stylesheet" href="./admin-sombre.css">
 <script src="./theme.js"></script>
@@ -1099,15 +1099,21 @@
         <!-- Audience -->
         <div id="mk-panneau-audience" class="flex flex-col gap-space-lg">
           <div id="mk-alerte" class="hidden rounded-xl p-space-md font-body-sm text-body-sm bg-error-container text-on-error-container"></div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-space-md">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-md">
             <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
               <div class="flex items-center justify-between text-on-surface-variant"><span class="font-label-sm text-label-sm uppercase tracking-wider">Pages vues</span><span class="p-1.5 rounded-lg bg-surface-container-low text-primary material-symbols-outlined text-[20px]">visibility</span></div>
               <span id="mk-kpi-visites" class="font-headline-md text-headline-md text-on-surface mt-space-md">—</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Avant le 8 décembre 2026, programmes et essais sont comptés aussi.</span>
             </div>
             <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
               <div class="flex items-center justify-between text-on-surface-variant"><span class="font-label-sm text-label-sm uppercase tracking-wider">Visiteurs par jour</span><span class="p-1.5 rounded-lg bg-surface-container-low text-secondary material-symbols-outlined text-[20px]">group</span></div>
               <span id="mk-kpi-visiteurs" class="font-headline-md text-headline-md text-on-surface mt-space-md">—</span>
               <span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Un visiteur qui revient un autre jour compte à nouveau.</span>
+            </div>
+            <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between text-on-surface-variant"><span class="font-label-sm text-label-sm uppercase tracking-wider">Inscription ouverte</span><span class="p-1.5 rounded-lg bg-surface-container-low text-secondary material-symbols-outlined text-[20px]">person_add</span></div>
+              <span id="mk-kpi-formulaire" class="font-headline-md text-headline-md text-on-surface mt-space-md">—</span>
+              <span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Formulaire « créer un compte » affiché, sur le site web.</span>
             </div>
             <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
               <div class="flex items-center justify-between text-on-surface-variant"><span class="font-label-sm text-label-sm uppercase tracking-wider">Sociétés inscrites</span><span class="p-1.5 rounded-lg bg-surface-container-low text-primary material-symbols-outlined text-[20px]">how_to_reg</span></div>
@@ -3207,12 +3213,14 @@ async function chargerAudienceMk() {
   const alerte = el('mk-alerte');
   alerte.classList.add('hidden');
   const depuis = mkJour(-(Number(el('mk-periode').value) || 30));
-  const [src, pages, ent] = await Promise.all([
+  const [src, pages, ent, form] = await Promise.all([
     sb.rpc('marketing_visites_par_source', { p_depuis: depuis }),
     sb.rpc('marketing_pages_vues', { p_depuis: depuis }),
     sb.rpc('marketing_entonnoir', { p_depuis: depuis }),
+    // Compté directement : la liste des pages est limitée à 100 lignes, cette page fictive pourrait en sortir.
+    sb.from('marketing_visites').select('id', { count: 'exact', head: true }).eq('page', '/app.html/inscription').gte('jour', depuis),
   ]);
-  const erreur = src.error || pages.error || ent.error;
+  const erreur = src.error || pages.error || ent.error || form.error;
   if (erreur) {
     alerte.textContent = mkAbsent(erreur) ? MK_ABSENT_TEXTE : 'Lecture impossible : ' + erreur.message;
     alerte.classList.remove('hidden');
@@ -3224,7 +3232,10 @@ async function chargerAudienceMk() {
   const visiteursParOrigine = new Map();
   sources.forEach((s) => visiteursParOrigine.set(s.source, (visiteursParOrigine.get(s.source) || 0) + Number(s.visiteurs_jours)));
   const somme = (liste, cle) => liste.reduce((t, x) => t + (Number(x[cle]) || 0), 0);
-  el('mk-kpi-visites').textContent = nbFr(somme(sources, 'visites'));
+  // L'ouverture du formulaire est enregistrée comme une page fictive : on la sort du total des pages vues pour l'afficher à part.
+  const formulaire = form.count || 0;
+  el('mk-kpi-formulaire').textContent = nbFr(formulaire);
+  el('mk-kpi-visites').textContent = nbFr(Math.max(0, somme(sources, 'visites') - formulaire));
   el('mk-kpi-visiteurs').textContent = nbFr(somme(sources, 'visiteurs_jours'));
   el('mk-kpi-inscrits').textContent = nbFr(somme(entonnoir, 'inscrits'));
   el('mk-kpi-machine').textContent = nbFr(somme(entonnoir, 'avec_machine'));

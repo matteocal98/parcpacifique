@@ -1686,7 +1686,7 @@ async function enregistrerNomDuProfil(nomComplet) {
 }
 
 // MESURE : combien de personnes OUVRENT le formulaire de création de compte. Mêmes règles que mesure.js (pages publiques) : aucun cookie, rien d'écrit
-// dans le navigateur, « Ne pas me suivre » respecté, uniquement sur kalea.pro (jamais l'appli Android/iPhone ni les essais locaux, jamais un navigateur
+// dans le navigateur, « Ne pas me suivre » respecté, choix « ne pas me compter » respecté, compté seulement après un signe humain (5 s ou action), uniquement sur kalea.pro (jamais l'appli Android/iPhone ni les essais locaux, jamais un navigateur
 // piloté). Compté une seule fois par chargement, sous la page fictive /app.html/inscription. AUCUNE saisie n'est transmise. Jamais bloquant.
 let ouvertureInscriptionNotee = false;
 function noterOuvertureInscription() {
@@ -1694,17 +1694,43 @@ function noterOuvertureInscription() {
     if (ouvertureInscriptionNotee) return;
     if (location.hostname !== 'kalea.pro' && location.hostname !== 'www.kalea.pro') return;
     if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.webdriver === true) return;
+    try { if (localStorage.getItem('kalea-sans-mesure') === '1') return; } catch (e) { /* stockage refusé : on compte */ }
     ouvertureInscriptionNotee = true;
-    fetch(SUPABASE_URL + '/rest/v1/rpc/marketing_noter_visite', {
-      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, keepalive: true, credentials: 'omit',
-      body: JSON.stringify({
-        p_page: '/app.html/inscription',
-        p_source: ORIGINE_MARKETING.source || null, p_medium: ORIGINE_MARKETING.medium || null,
-        p_campagne: ORIGINE_MARKETING.campagne || null, p_referent: ORIGINE_MARKETING.referent || null,
-        p_langue: LANGUE === 'en' ? 'en' : 'fr',
-      }),
-    }).catch(() => {});
+    const envoyer = () => {
+      fetch(SUPABASE_URL + '/rest/v1/rpc/marketing_noter_visite', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, keepalive: true, credentials: 'omit',
+        body: JSON.stringify({
+          p_page: '/app.html/inscription',
+          p_source: ORIGINE_MARKETING.source || null, p_medium: ORIGINE_MARKETING.medium || null,
+          p_campagne: ORIGINE_MARKETING.campagne || null, p_referent: ORIGINE_MARKETING.referent || null,
+          p_langue: LANGUE === 'en' ? 'en' : 'fr',
+        }),
+      }).catch(() => {});
+    };
+    auSigneHumain(envoyer);
   } catch (err) { /* la mesure ne doit JAMAIS gêner l'inscription */ }
+}
+
+// N'exécute l'action qu'après un signe de présence : page affichée 5 secondes, ou clic, toucher, molette, souris, clavier (comme mesure.js).
+function auSigneHumain(action) {
+  const SIGNES = ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'];
+  let fait = false, minuterie = null;
+  const lancer = () => {
+    if (fait) return;
+    fait = true;
+    clearTimeout(minuterie);
+    SIGNES.forEach((n) => window.removeEventListener(n, signe, true));
+    document.removeEventListener('visibilitychange', minuter);
+    action();
+  };
+  function signe(ev) { if (ev.isTrusted !== false) lancer(); }
+  function minuter() {
+    clearTimeout(minuterie);
+    if (document.visibilityState === 'visible') minuterie = setTimeout(lancer, 5000);
+  }
+  SIGNES.forEach((n) => window.addEventListener(n, signe, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', minuter);
+  minuter();
 }
 
 function openSignupWizard() {
