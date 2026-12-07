@@ -18,11 +18,11 @@ export const IMAGE_PARTAGE = {
 export const ACCUEIL = {
   fr: {
     titre: 'KALEA — Logiciel GMAO pour parc d\'engins et de machines',
-    description: 'Évitez les pannes faute de suivi : plans d\'entretien tirés de vos manuels, suivi aux heures, km ou calendrier, rappels, QR codes. Gratuit pour 2 machines.',
+    description: 'Évitez les pannes faute de suivi : plans d\'entretien tirés de vos manuels, suivi aux heures, km ou calendrier, rappels. Gratuit pour 2 machines.',
   },
   en: {
     titre: 'KALEA — Maintenance software for equipment fleets',
-    description: 'Avoid breakdowns caused by weak tracking: maintenance plans from your manuals, tracking by hours, km or calendar, reminders, QR codes. Free for 2 machines.',
+    description: 'Avoid breakdowns caused by weak tracking: maintenance plans from your manuals, tracking by hours, km or calendar, due-date reminders. Free for 2 machines.',
   },
 };
 

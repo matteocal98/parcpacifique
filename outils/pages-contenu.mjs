@@ -21,7 +21,7 @@ export const PAGES = [
     fr: {
       fichier: 'logiciel-gmao-parc-engins.html',
       titre: 'Logiciel GMAO pour parc d\'engins et de machines | KALEA',
-      description: 'GMAO simple pour engins, véhicules et machines : plans d\'entretien tirés des manuels, rappels, QR codes, stocks de pièces et coûts. Gratuit pour 2 machines.',
+      description: 'GMAO simple pour engins, véhicules et machines : plans d\'entretien tirés des manuels, rappels d\'échéance et historique. Gratuit pour 2 machines.',
       fil: 'Logiciel GMAO',
       h1: 'Un logiciel GMAO simple pour votre parc d\'engins, de véhicules et de machines',
       intro: 'Une GMAO (gestion de la maintenance assistée par ordinateur) sert à savoir <strong>quelle machine doit être entretenue, quand, par qui, avec quelles pièces et pour quel coût</strong>. Beaucoup de solutions sont pensées pour de grandes usines. KALEA est conçue pour les entreprises qui ont <strong>de quelques machines à quelques dizaines</strong> : travaux publics, espaces verts, transport, location, collectivités.',
@@ -31,10 +31,10 @@ export const PAGES = [
           '<strong>Suivi à l\'heure, au kilomètre ou au calendrier</strong> : la première échéance atteinte déclenche l\'alerte. Voir <a href="{{lien:suivi}}">le suivi des engins de chantier</a>.',
           '<strong>Rappels avant l\'échéance</strong> par e-mail et notifications sur téléphone, pour le gérant comme pour le mécanicien.',
           '<strong>Agenda et interventions</strong> : planning des entretiens, checklist de ce qui est fait, historique de chaque machine.',
-          '<strong>Pièces et stock</strong> : liste des pièces à commander regroupée par famille, kits d\'entretien, alertes de rupture (module Stocks &amp; SAV).',
-          '<strong>Coûts et TCO</strong> : coût horaire par machine, amortissement, seuils de rentabilité.',
-          '<strong>QR codes</strong> collés sur les machines : un scan ouvre la fiche de l\'engin sur le téléphone.',
-          '<strong>Compteurs automatiques</strong> (télémétrie) pour mettre à jour les heures et les kilomètres sans saisie.',
+          '<strong>Pièces et stock</strong> : liste des pièces à commander regroupée par famille, kits d\'entretien, alertes de rupture (module Stocks &amp; SAV, offre Enterprise).',
+          '<strong>Coûts et TCO</strong> : coût horaire par machine, amortissement, seuils de rentabilité (à partir de l\'offre Business).',
+          '<strong>QR codes</strong> collés sur les machines : un scan ouvre la fiche de l\'engin sur le téléphone (à partir de l\'offre Business).',
+          '<strong>Compteurs automatiques</strong> (télémétrie) pour mettre à jour les heures et les kilomètres sans saisie (offre Enterprise, matériel en sus).',
         ] },
         { h2: 'Pour qui ?', paras: [
           'Pour les entreprises de travaux, les paysagistes, les loueurs de matériel, les transporteurs et les collectivités qui gèrent un parc d\'engins et de véhicules <strong>sans service maintenance dédié</strong>, ou avec un seul responsable d\'atelier. L\'application fonctionne sur ordinateur et sur téléphone, avec ' + MOBILE.fr.avec + '.',
@@ -79,7 +79,7 @@ export const PAGES = [
     en: {
       fichier: 'en/cmms-fleet-maintenance-software.html',
       titre: 'CMMS software for equipment and vehicle fleets | KALEA',
-      description: 'Simple CMMS for equipment, vehicles and machines: maintenance plans built from manuals, reminders, QR codes, spare-parts stock and costs. Free for 2 machines.',
+      description: 'Simple CMMS for equipment, vehicles and machines: maintenance plans built from manuals, due-date reminders and history. Free for 2 machines.',
       fil: 'CMMS software',
       h1: 'Simple CMMS software for your equipment, vehicle and machine fleet',
       intro: 'A CMMS (computerised maintenance management system) tells you <strong>which machine needs servicing, when, by whom, with which parts and at what cost</strong>. Many tools are designed for large plants. KALEA is built for companies with <strong>a few machines up to a few dozen</strong>: civil works, landscaping, transport, rental, local authorities.',
@@ -89,10 +89,10 @@ export const PAGES = [
           '<strong>Tracking by hours, kilometres or calendar</strong>: the first interval reached triggers the alert. See <a href="{{lien:suivi}}">construction equipment tracking</a>.',
           '<strong>Reminders before the due date</strong> by e-mail and phone notifications, for the manager and the mechanic alike.',
           '<strong>Schedule and service jobs</strong>: maintenance planning, a checklist of what was done, and a full history for each machine.',
-          '<strong>Parts and stock</strong>: the list of parts to order grouped by family, maintenance kits, stock-out alerts (Stock &amp; Service module).',
-          '<strong>Costs and TCO</strong>: hourly cost per machine, depreciation, break-even thresholds.',
-          '<strong>QR codes</strong> stuck on the machines: one scan opens the machine sheet on the phone.',
-          '<strong>Automatic meters</strong> (telemetry) to update hours and kilometres without manual entry.',
+          '<strong>Parts and stock</strong>: the list of parts to order grouped by family, maintenance kits, stock-out alerts (Stock &amp; Service module, Enterprise plan).',
+          '<strong>Costs and TCO</strong>: hourly cost per machine, depreciation, break-even thresholds (from the Business plan).',
+          '<strong>QR codes</strong> stuck on the machines: one scan opens the machine sheet on the phone (from the Business plan).',
+          '<strong>Automatic meters</strong> (telemetry) to update hours and kilometres without manual entry (Enterprise plan, hardware extra).',
         ] },
         { h2: 'Who is it for?', paras: [
           'For construction companies, landscapers, equipment rental firms, carriers and local authorities that run a fleet of machines and vehicles <strong>without a dedicated maintenance department</strong>, or with a single workshop manager. It works on computer and phone, and there is ' + MOBILE.en.avec + '.',
@@ -217,7 +217,7 @@ export const PAGES = [
     fr: {
       fichier: 'suivi-engins-chantier.html',
       titre: 'Suivi des engins de chantier : entretien, heures, km | KALEA',
-      description: 'Suivi des engins de chantier : heures, km et calendrier, rappels d\'entretien, QR codes, pannes et historique de chaque machine. Gratuit pour 2 machines.',
+      description: 'Suivi des engins de chantier : heures, km et calendrier, rappels d\'entretien, pannes et historique de chaque machine. Gratuit pour 2 machines.',
       fil: 'Suivi des engins de chantier',
       h1: 'Suivi des engins de chantier : heures, entretien et pannes',
       intro: 'Un engin arrêté, c\'est du travail qui attend, un chantier décalé ou une location à payer à la place. Le <strong>suivi des engins de chantier</strong> consiste à savoir, pour chaque machine, où en est son compteur, quel entretien arrive et ce qui a déjà été fait. KALEA suit chaque engin <strong>à son rythme réel</strong> : au compteur horaire, au kilométrage, au calendrier, ou compteur et calendrier à la fois, et prévient avant que l\'échéance ne soit dépassée.',
@@ -278,7 +278,7 @@ export const PAGES = [
     en: {
       fichier: 'en/construction-equipment-maintenance-tracking.html',
       titre: 'Construction equipment maintenance tracking: hours, km | KALEA',
-      description: 'Track construction equipment maintenance by hours, km or calendar: reminders, QR codes, breakdowns and each machine\'s history. Free for 2 machines.',
+      description: 'Track construction equipment maintenance by hours, km or calendar: reminders, breakdowns and each machine\'s history. Free for 2 machines.',
       fil: 'Equipment maintenance tracking',
       h1: 'Construction equipment maintenance tracking: hours, service and breakdowns',
       intro: 'A machine that is stopped means work waiting, a delayed site or a rental to pay for instead. <strong>Construction equipment tracking</strong> means knowing, for each machine, where its meter stands, which service is coming and what has already been done. KALEA tracks each machine <strong>at its real pace</strong>: by hour meter, by mileage, by calendar, or meter and calendar at once, and warns you before the due date is missed.',
@@ -439,7 +439,7 @@ export const PAGES = [
     fr: {
       fichier: 'gmao-transport-flotte-vehicules.html',
       titre: 'GMAO transport : entretien d\'une flotte de véhicules | KALEA',
-      description: 'GMAO pour transporteurs et flottes : entretien au kilomètre et à la date, rappels du contrôle technique, pannes et coût au km. Gratuit pour 2 véhicules.',
+      description: 'GMAO pour transporteurs et flottes : entretien au kilomètre et à la date, rappels du contrôle technique, pannes, historique. Gratuit pour 2 véhicules.',
       fil: 'GMAO transport',
       h1: 'GMAO transport : camions, fourgons et utilitaires entretenus à temps',
       intro: 'Un véhicule immobilisé, c\'est une tournée à réorganiser et un client qui attend. Pour une entreprise de transport ou de livraison, la <strong>GMAO</strong> sert à une chose : savoir quel véhicule doit passer à l\'atelier avant que la panne ou la date limite ne décide à votre place. KALEA suit chaque véhicule <strong>au kilomètre et au calendrier</strong>.',
@@ -477,7 +477,7 @@ export const PAGES = [
     en: {
       fichier: 'en/fleet-maintenance-software-transport.html',
       titre: 'Fleet maintenance software for transport companies | KALEA',
-      description: 'Maintenance software for carriers and fleets: service by mileage and date, inspection reminders, breakdowns and cost per km. Free for 2 vehicles.',
+      description: 'Maintenance software for carriers and fleets: service by mileage and date, inspection reminders, breakdowns and history. Free for 2 vehicles.',
       fil: 'Transport fleet maintenance',
       h1: 'Fleet maintenance software: trucks and vans serviced on time',
       intro: 'A vehicle off the road means a round to reorganise and a customer waiting. For a transport or delivery company, a <strong>fleet CMMS</strong> has one job: telling you which vehicle must go to the workshop before a breakdown or a deadline decides for you. KALEA tracks each vehicle <strong>by mileage and by calendar</strong>.',

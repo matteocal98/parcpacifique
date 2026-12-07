@@ -77,8 +77,8 @@ const FAITS         = [
   { id: 'tco', sujet: 'fonction', statut: 'verifie', verifie_le: '2026-11-02', mots: ['tco', 'coût de possession', 'cout de possession', 'cost of ownership'], offre_min: 'business',
     fr: 'Coût de possession (TCO) par machine, à partir de l\'offre Business.', en: 'Total cost of ownership (TCO) per machine, from the Business plan.',
     preuve: 'seo-config.mjs APPLICATION.fonctions[4] ; mémoire « TCO plan gating » (Business et Enterprise seulement)' },
-  { id: 'qr-codes', sujet: 'fonction', statut: 'verifie', verifie_le: '2026-11-02', mots: ['qr'],
-    fr: 'QR codes sur les machines.', en: 'QR codes on machines.', preuve: 'seo-config.mjs APPLICATION.fonctions[5]' },
+  { id: 'qr-codes', sujet: 'fonction', statut: 'verifie', verifie_le: '2026-12-08', mots: ['qr'], offre_min: 'business',
+    fr: 'QR codes sur les machines.', en: 'QR codes on machines.', preuve: 'code : planCouvreQr() = Business ou Enterprise (app-03-services.js), relu le 2026-12-08' },
   // Historique : repassé « à vérifier » le 2026-11-12 (compte Google Play désactivé le 2026-11-07, applications retirées), REMIS « vérifié » le 2026-11-13 :
   // la fiche https://play.google.com/store/apps/details?id=pro.kalea.app répond de nouveau au public (HTTP 200, titre « KALEA – Applications sur Google Play »,
   // éditeur « Matthieu COURTOIS »). Si elle disparaît de nouveau : remettre 'a_verifier', puis relancer `node outils/generer-controle-marketing.mjs` (site).
