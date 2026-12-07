@@ -40,8 +40,8 @@ export const PAGES = [
           'Pour les entreprises de travaux, les paysagistes, les loueurs de matériel, les transporteurs et les collectivités qui gèrent un parc d\'engins et de véhicules <strong>sans service maintenance dédié</strong>, ou avec un seul responsable d\'atelier. L\'application fonctionne sur ordinateur et sur téléphone, avec ' + MOBILE.fr.avec + '.',
         ] },
         { h2: 'GMAO pour le BTP, le transport, l\'agricole', liste: [
-          '<strong>BTP et terrassement</strong> : pelles, chargeuses, compacteurs suivis aux heures, QR code sur la machine, saisie sans réseau sur le chantier.',
-          '<strong>Transport et livraison</strong> : camions et utilitaires suivis au kilomètre, avec une échéance au calendrier en plus quand il le faut.',
+          '<strong>BTP et terrassement</strong> : pelles, chargeuses, compacteurs suivis aux heures, QR code sur la machine, saisie sans réseau sur le chantier. Voir <a href="{{lien:btp}}">la GMAO pour le BTP</a>.',
+          '<strong>Transport et livraison</strong> : camions et utilitaires suivis au kilomètre, avec une échéance au calendrier en plus quand il le faut. Voir <a href="{{lien:transport}}">la GMAO transport</a>.',
           '<strong>Agricole et espaces verts</strong> : tracteurs et matériels saisonniers suivis aux heures ou au calendrier.',
           '<strong>Location de matériel</strong> : historique et prochaine échéance de chaque machine, consultables avant qu\'elle reparte.',
         ] },
@@ -98,8 +98,8 @@ export const PAGES = [
           'For construction companies, landscapers, equipment rental firms, carriers and local authorities that run a fleet of machines and vehicles <strong>without a dedicated maintenance department</strong>, or with a single workshop manager. It works on computer and phone, and there is ' + MOBILE.en.avec + '.',
         ] },
         { h2: 'CMMS for construction, transport and farming', liste: [
-          '<strong>Construction and earthworks</strong>: excavators, loaders and compactors tracked in hours, a QR code on the machine, offline entry on site.',
-          '<strong>Transport and delivery</strong>: trucks and vans tracked in kilometres, with a calendar due date on top when needed.',
+          '<strong>Construction and earthworks</strong>: excavators, loaders and compactors tracked in hours, a QR code on the machine, offline entry on site. See <a href="{{lien:btp}}">the construction CMMS</a>.',
+          '<strong>Transport and delivery</strong>: trucks and vans tracked in kilometres, with a calendar due date on top when needed. See <a href="{{lien:transport}}">fleet maintenance for transport</a>.',
           '<strong>Farming and landscaping</strong>: tractors and seasonal equipment tracked in hours or by calendar.',
           '<strong>Equipment rental</strong>: each machine\'s history and next due date, readable before it goes out again.',
         ] },
@@ -334,6 +334,182 @@ export const PAGES = [
         { q: 'Do I need a box on every machine?', r: 'No. Manual or photo reading is enough. Automatic meters are an option (Enterprise plan, hardware extra).' },
         { q: 'Are QR codes included?', r: 'Yes, from the Business plan. You print the label from the application.' },
         { q: 'Does it work on a phone?', r: 'Yes, in the browser and as ' + MOBILE.en.en + '. The phone is used for meter reading, QR code scanning and breakdown reporting.' },
+      ],
+    },
+  },
+
+  // ───────────────────────────────────────────────────────── GMAO pour le BTP
+  {
+    id: 'btp',
+    fr: {
+      fichier: 'gmao-btp-engins-chantier.html',
+      titre: 'GMAO BTP : entretien des engins et du matériel | KALEA',
+      description: 'GMAO pour entreprises du BTP et de terrassement : engins suivis aux heures, pannes signalées depuis le chantier, VGP rappelées. Gratuit pour 2 machines.',
+      fil: 'GMAO BTP',
+      h1: 'GMAO pour le BTP : l\'entretien de vos engins, depuis le chantier jusqu\'au bureau',
+      intro: 'Dans le bâtiment et les travaux publics, les machines sont rarement à l\'atelier : elles sont sur les chantiers, avec des conducteurs qui changent et un réseau qui ne passe pas partout. Une <strong>GMAO pour le BTP</strong> doit donc être saisie sur place, en quelques secondes, et prévenir le bureau sans attendre le vendredi. C\'est pour des entreprises de <strong>quelques engins à quelques dizaines</strong> que KALEA est conçue.',
+      sections: [
+        { h2: 'Le matériel d\'une entreprise du BTP, dans une seule liste', paras: [
+          'Pelles, mini-pelles, chargeuses, compacteurs, groupes électrogènes, compresseurs, remorques, fourgons : chaque matériel a sa fiche, sa catégorie et son mode de suivi. Les engins se suivent <strong>aux heures</strong>, les véhicules <strong>aux kilomètres</strong>, le petit matériel plutôt <strong>au calendrier</strong>, avec un second suivi quand le carnet mélange les unités.',
+          'Vous partez d\'une liste tenue dans un tableur ? Le gérant l\'importe en une fois au format CSV. Pour les échéances, déposez le manuel constructeur : voir <a href="{{lien:plan}}">le plan d\'entretien automatique</a>.',
+        ] },
+        { h2: 'Qui fait quoi, entre le chantier et le bureau', liste: [
+          '<strong>Le conducteur d\'engin</strong> relève le compteur, signale une panne en indiquant sa gravité et si la machine est à l\'arrêt, et traite les ordres de travail qui lui sont confiés.',
+          '<strong>Le chef d\'atelier ou le mécanicien</strong> suit les pannes, planifie les entretiens, enregistre les interventions et prépare les pièces.',
+          '<strong>Le gérant</strong> voit les retards, les machines immobilisées et ce que coûte chaque engin.',
+          'Les offres Gratuit et Starter comptent un seul utilisateur. Pour travailler à plusieurs, chacun avec son <strong>droit d\'accès</strong>, il faut l\'offre Business : utilisateurs illimités et ordres de travail inclus.',
+        ] },
+        { h2: 'Sur le chantier, avec ou sans réseau', paras: [
+          'Un <strong>QR code</strong> collé sur la machine ouvre sa fiche avec l\'appareil photo du téléphone (offre Business). Sans réseau, KALEA garde une copie des dernières données reçues : le signalement de panne et l\'intervention s\'enregistrent sur place et <strong>partent au retour du réseau</strong>.',
+        ] },
+        { h2: 'VGP et contrôles périodiques', paras: [
+          'Les vérifications générales périodiques (VGP) des engins de levage et de chantier concernés ont leurs propres dates. Vous pouvez les <strong>ajouter comme tâches au calendrier</strong> sur la machine : KALEA vous les rappelle et garde la trace de ce qui est fait. Leur coût peut être enregistré avec la machine (module Coûts &amp; TCO, à partir de l\'offre Business).',
+          'KALEA ne dit pas quels matériels sont soumis à VGP, ni à quelle fréquence, et ne remplace pas la personne ou l\'organisme qui fait la vérification.',
+        ] },
+        { h2: 'Panne, arrêt et coût réel', liste: [
+          '<strong>Panne signalée</strong> : le gérant est prévenu dans l\'application et peut en faire un ordre de travail (offre Business).',
+          '<strong>Coût d\'arrêt</strong> : ce que coûte un engin immobilisé s\'ajoute à son analyse (offre Business et au-delà).',
+          '<strong>Dépenses</strong> : pièces, main-d\'œuvre, gazole de chantier, transport au porte-char.',
+          '<strong>Coût à l\'heure</strong> par engin, pour décider s\'il faut réparer, remplacer ou louer. Pour un premier chiffre sans compte : le <a href="{{lien:calculateur}}">calculateur gratuit de coût horaire</a>.',
+        ] },
+        { h2: 'Pièces, kits et signature', paras: [
+          'La <strong>préparation des pièces</strong> regroupe ce que les entretiens à venir vont consommer (offre Business). L\'offre Enterprise ajoute le <strong>stock de pièces</strong> avec seuils d\'alerte, la <strong>signature à l\'écran</strong> des interventions avec rapport PDF (signature électronique simple, preuve de suivi interne) et le suivi des <strong>habilitations</strong> des personnes qui interviennent.',
+        ] },
+        { h2: 'Combien ça coûte', paras: [
+          'Gratuit pour <strong>2 machines</strong>, puis <strong>12 €/mois</strong> (Starter, 5 machines, 1 utilisateur), <strong>39 €/mois</strong> (Business, 20 machines) ou <strong>79 €/mois</strong> (Enterprise, 40 machines), toutes taxes comprises et sans engagement. Voir <a href="{{accueil}}#tarifs">les tarifs détaillés</a> et ce que fait <a href="{{lien:gmao}}">le logiciel GMAO</a> dans son ensemble.',
+        ] },
+      ],
+      faq: [
+        { q: 'Quelle GMAO pour une petite entreprise du BTP ?', r: 'Cherchez une saisie rapide sur téléphone, un fonctionnement sans réseau, des plans d\'entretien qui ne sont pas à retaper et un prix affiché sans devis. KALEA répond à ces points et se teste gratuitement sur 2 machines.' },
+        { q: 'Les conducteurs ont-ils besoin d\'un compte ?', r: 'Oui, pour relever un compteur ou signaler une panne à leur nom. Le droit de saisie ne leur permet pas de modifier les machines. À partir de l\'offre Business, les utilisateurs sont illimités.' },
+        { q: 'KALEA suit-elle les VGP ?', r: 'Vous pouvez créer l\'échéance au calendrier sur chaque matériel concerné et être prévenu. KALEA ne remplace ni l\'organisme ni la personne qui réalise la vérification.' },
+        { q: 'KALEA gère-t-elle le planning des chantiers ?', r: 'Non. KALEA suit l\'entretien des machines : ce n\'est ni un logiciel de planning de chantier, ni de devis ou de facturation.' },
+      ],
+    },
+    en: {
+      fichier: 'en/construction-cmms-plant-maintenance.html',
+      titre: 'Construction CMMS: plant and equipment maintenance | KALEA',
+      description: 'CMMS for construction and earthworks firms: plant tracked in hours, breakdowns reported from site, inspection reminders. Free for 2 machines.',
+      fil: 'Construction CMMS',
+      h1: 'Construction CMMS: maintaining your plant, from the site to the office',
+      intro: 'In construction and civil works, machines are rarely in the workshop: they are out on sites, with changing operators and patchy signal. A <strong>construction CMMS</strong> therefore has to be filled in on the spot, in seconds, and warn the office without waiting for Friday. KALEA is built for companies with <strong>a few machines up to a few dozen</strong>.',
+      sections: [
+        { h2: 'All your plant and equipment in one list', paras: [
+          'Excavators, mini excavators, loaders, compactors, generators, compressors, trailers, vans: each item has its sheet, its category and its way of being tracked. Plant is tracked <strong>in hours</strong>, vehicles <strong>in kilometres</strong>, small equipment rather <strong>by calendar</strong>, with a second tracking unit when the manual mixes them.',
+          'Starting from a spreadsheet? The manager can import it in one go as a CSV file. For service intervals, upload the manufacturer manual: see <a href="{{lien:plan}}">the automatic maintenance plan</a>.',
+        ] },
+        { h2: 'Who does what, between site and office', liste: [
+          '<strong>The operator</strong> enters the meter reading, reports a breakdown with its severity and whether the machine is stopped, and handles the work orders assigned to them.',
+          '<strong>The workshop manager or mechanic</strong> follows up breakdowns, schedules services, records the work and prepares parts.',
+          '<strong>The owner or manager</strong> sees what is overdue, which machines are stopped and what each one costs.',
+          'Free and Starter include a single user. To work as a team, each with their own <strong>access level</strong>, you need the Business plan: unlimited users and work orders included.',
+        ] },
+        { h2: 'On site, with or without signal', paras: [
+          'A <strong>QR code</strong> on the machine opens its sheet from the phone camera (Business plan). With no signal, KALEA keeps a copy of the last data received: breakdown reports and service records are entered on the spot and <strong>sent when the network comes back</strong>.',
+        ] },
+        { h2: 'Periodic and statutory inspections', paras: [
+          'Lifting and site equipment subject to periodic inspection has its own dates. You can <strong>add them as calendar tasks</strong> on the machine: KALEA reminds you and keeps a record of what was done. Their cost can be logged against the machine (Costs &amp; TCO module, from the Business plan).',
+          'KALEA does not tell you which equipment must be inspected, or how often, and does not replace the person or body carrying out the inspection.',
+        ] },
+        { h2: 'Breakdowns, downtime and true cost', liste: [
+          '<strong>Breakdown reported</strong>: the manager is alerted in the app and can turn it into a work order (Business plan).',
+          '<strong>Downtime cost</strong>: what a stopped machine costs is added to its analysis (Business plan and above).',
+          '<strong>Spending</strong>: parts, labour, site diesel, low-loader transport.',
+          '<strong>Cost per hour</strong> for each machine, to decide whether to repair, replace or hire. For a first figure with no account: the <a href="{{lien:calculateur}}">free hourly cost calculator</a>.',
+        ] },
+        { h2: 'Parts, kits and signature', paras: [
+          '<strong>Parts preparation</strong> groups what the coming services will consume (Business plan). The Enterprise plan adds <strong>parts stock</strong> with low-level alerts, <strong>on-screen signature</strong> of service jobs with a PDF report (simple electronic signature, internal tracking evidence) and the tracking of <strong>qualifications</strong> of the people doing the work.',
+        ] },
+        { h2: 'What it costs', paras: [
+          'Free for <strong>2 machines</strong>, then <strong>€12/month</strong> (Starter, 5 machines, 1 user), <strong>€39/month</strong> (Business, 20 machines) or <strong>€79/month</strong> (Enterprise, 40 machines), all taxes included, no commitment. See <a href="{{accueil}}#tarifs">detailed pricing</a> and what <a href="{{lien:gmao}}">the CMMS software</a> does as a whole.',
+        ] },
+      ],
+      faq: [
+        { q: 'Which CMMS for a small construction company?', r: 'Look for quick entry on a phone, offline use, maintenance plans you do not have to retype and a published price with no quote. KALEA covers these and can be tried free on 2 machines.' },
+        { q: 'Do operators need an account?', r: 'Yes, to enter a reading or report a breakdown under their name. The data-entry access level does not let them edit machines. From the Business plan, users are unlimited.' },
+        { q: 'Does KALEA track statutory inspections?', r: 'You can create the calendar due date on each item concerned and be reminded. KALEA does not replace the body or person who carries out the inspection.' },
+        { q: 'Does KALEA plan construction sites?', r: 'No. KALEA tracks machine maintenance: it is not site scheduling, quoting or invoicing software.' },
+      ],
+    },
+  },
+
+  // ───────────────────────────────────────────────────────── GMAO pour le transport
+  {
+    id: 'transport',
+    fr: {
+      fichier: 'gmao-transport-flotte-vehicules.html',
+      titre: 'GMAO transport : entretien d\'une flotte de véhicules | KALEA',
+      description: 'GMAO pour transporteurs et flottes : entretien au kilomètre et à la date, rappels du contrôle technique, pannes et coût au km. Gratuit pour 2 véhicules.',
+      fil: 'GMAO transport',
+      h1: 'GMAO transport : camions, fourgons et utilitaires entretenus à temps',
+      intro: 'Un véhicule immobilisé, c\'est une tournée à réorganiser et un client qui attend. Pour une entreprise de transport ou de livraison, la <strong>GMAO</strong> sert à une chose : savoir quel véhicule doit passer à l\'atelier avant que la panne ou la date limite ne décide à votre place. KALEA suit chaque véhicule <strong>au kilomètre et au calendrier</strong>.',
+      sections: [
+        { h2: 'Au kilomètre et à la date : la première échéance l\'emporte', paras: [
+          'Une vidange se compte en kilomètres, mais aussi en mois pour un véhicule qui roule peu. KALEA gère ce <strong>double suivi</strong> : « tous les 30 000 km ou tous les ans » devient une seule alerte, déclenchée par ce qui arrive en premier.',
+          'Les intervalles se tirent du carnet du constructeur : vous le déposez en PDF, vous relisez le plan proposé, vous validez. Voir <a href="{{lien:plan}}">le plan d\'entretien automatique</a>.',
+        ] },
+        { h2: 'Contrôle technique et échéances à date fixe', paras: [
+          'Ajoutez le <strong>contrôle technique</strong> et les autres échéances à date de vos véhicules comme tâches au calendrier, avec leur fréquence. En enregistrant le contrôle effectué à sa date, la prochaine échéance se calcule : la fiche du véhicule et le tableau de bord la signalent à l\'approche, et vous recevez le rappel. C\'est à vous d\'indiquer la fréquence qui s\'applique à chaque véhicule.',
+        ] },
+        { h2: 'Le kilométrage relevé par ceux qui conduisent', liste: [
+          '<strong>Le chauffeur</strong>, avec un droit de saisie, relève le compteur et signale une panne depuis son téléphone, sans pouvoir modifier la fiche du véhicule (à partir de l\'offre Business : les offres Gratuit et Starter comptent un seul utilisateur).',
+          '<strong>Relevé en photo</strong> : le compteur est photographié, KALEA lit la valeur (selon l\'offre).',
+          '<strong>Relevés oubliés</strong> : le tableau de bord signale un véhicule sans relevé depuis plus longtemps que d\'habitude.',
+          '<strong>Relevé automatique</strong> avec un boîtier de télémétrie compatible (offre Enterprise, matériel en sus) : écrivez-nous avant d\'en acheter un.',
+        ] },
+        { h2: 'Ce que coûte chaque véhicule au kilomètre', paras: [
+          'Avec le module <strong>Coûts &amp; TCO</strong> (offre Business et au-delà), enregistrez les interventions, les pleins et les autres frais : KALEA calcule le <strong>coût de revient au kilomètre</strong> de chaque véhicule renseigné avec son prix d\'achat, et aide à repérer celui qu\'il faudrait remplacer. Les montants viennent de ce que vous saisissez.',
+        ] },
+        { h2: 'Ce que KALEA ne fait pas', paras: [
+          'KALEA est une GMAO, pas un logiciel de gestion du transport : <strong>pas de planification de tournées, pas de chronotachygraphe ni de temps de conduite, pas de facturation des courses</strong>. Elle se concentre sur l\'état et l\'entretien du parc, et laisse vos autres outils faire le reste.',
+        ] },
+        { h2: 'Pour quelle taille de flotte, et à quel prix', paras: [
+          'De l\'artisan avec quelques utilitaires au transporteur avec quelques dizaines de véhicules. Gratuit pour <strong>2 véhicules</strong>, puis <strong>12 €/mois</strong> (5), <strong>39 €/mois</strong> (20, utilisateurs illimités) ou <strong>79 €/mois</strong> (40), toutes taxes comprises, sans engagement, avec des véhicules supplémentaires facturés à l\'unité selon l\'offre. Voir <a href="{{accueil}}#tarifs">les tarifs</a>. Votre parc compte aussi des engins ? Voir <a href="{{lien:btp}}">la GMAO pour le BTP</a>.',
+        ] },
+      ],
+      faq: [
+        { q: 'Qu\'est-ce qu\'une GMAO transport ?', r: 'Un logiciel de maintenance appliqué à une flotte : il suit le kilométrage et les dates de chaque véhicule, prévient avant les entretiens, garde l\'historique des interventions et aide à mesurer les coûts.' },
+        { q: 'KALEA remplace-t-elle un logiciel de transport (TMS) ?', r: 'Non. KALEA ne planifie pas les tournées et ne gère ni les temps de conduite ni la facturation. Elle s\'occupe de l\'entretien des véhicules.' },
+        { q: 'Peut-on suivre camions, remorques et chariots ensemble ?', r: 'Oui : chaque matériel choisit son mode de suivi, au kilomètre, à l\'heure ou au calendrier.' },
+        { q: 'Comment démarrer avec une flotte existante ?', r: 'Le gérant importe la liste des véhicules depuis un fichier CSV, puis saisit ou fait relever les kilométrages actuels et dépose les carnets.' },
+      ],
+    },
+    en: {
+      fichier: 'en/fleet-maintenance-software-transport.html',
+      titre: 'Fleet maintenance software for transport companies | KALEA',
+      description: 'Maintenance software for carriers and fleets: service by mileage and date, inspection reminders, breakdowns and cost per km. Free for 2 vehicles.',
+      fil: 'Transport fleet maintenance',
+      h1: 'Fleet maintenance software: trucks and vans serviced on time',
+      intro: 'A vehicle off the road means a round to reorganise and a customer waiting. For a transport or delivery company, a <strong>fleet CMMS</strong> has one job: telling you which vehicle must go to the workshop before a breakdown or a deadline decides for you. KALEA tracks each vehicle <strong>by mileage and by calendar</strong>.',
+      sections: [
+        { h2: 'Mileage and date: whichever comes first', paras: [
+          'An oil change is counted in kilometres, but also in months for a vehicle that does little distance. KALEA handles this <strong>dual tracking</strong>: “every 30,000 km or every year” becomes one alert, triggered by whatever comes first.',
+          'Intervals come from the manufacturer\'s logbook: upload the PDF, review the proposed plan and validate it. See <a href="{{lien:plan}}">the automatic maintenance plan</a>.',
+        ] },
+        { h2: 'Roadworthiness tests and fixed dates', paras: [
+          'Add the <strong>roadworthiness test</strong> and your vehicles\' other dated deadlines as calendar tasks, with their frequency. When you record the completed test with its date, the next due date is worked out: the vehicle sheet and the dashboard flag it as it approaches, and you get the reminder. Setting the frequency that applies to each vehicle is up to you.',
+        ] },
+        { h2: 'Mileage entered by the people who drive', liste: [
+          '<strong>The driver</strong>, with data-entry access, records the odometer and reports a breakdown from their phone, without being able to edit the vehicle sheet (from the Business plan: Free and Starter include a single user).',
+          '<strong>Photo reading</strong>: photograph the meter and KALEA reads the value (depending on the plan).',
+          '<strong>Forgotten readings</strong>: the dashboard flags a vehicle with no reading for longer than usual.',
+          '<strong>Automatic reading</strong> with a compatible telemetry box (Enterprise plan, hardware extra): write to us before buying one.',
+        ] },
+        { h2: 'What each vehicle costs per kilometre', paras: [
+          'With the <strong>Costs &amp; TCO</strong> module (Business plan and above), record service jobs, fuel fills and other expenses: KALEA works out the <strong>cost per kilometre</strong> of each vehicle that has a purchase price, and helps spot the one to replace. The figures come from what you enter.',
+        ] },
+        { h2: 'What KALEA does not do', paras: [
+          'KALEA is a maintenance system, not transport management software: <strong>no route planning, no tachograph or driving hours, no job invoicing</strong>. It focuses on the condition and maintenance of the fleet and leaves the rest to your other tools.',
+        ] },
+        { h2: 'Fleet size and price', paras: [
+          'From a tradesperson with a few vans to a carrier with a few dozen vehicles. Free for <strong>2 vehicles</strong>, then <strong>€12/month</strong> (5), <strong>€39/month</strong> (20, unlimited users) or <strong>€79/month</strong> (40), all taxes included, no commitment; extra vehicles are billed individually depending on the plan. See <a href="{{accueil}}#tarifs">pricing</a>. Got plant as well? See <a href="{{lien:btp}}">the construction CMMS</a>.',
+        ] },
+      ],
+      faq: [
+        { q: 'What is a transport CMMS?', r: 'Maintenance software applied to a fleet: it follows each vehicle\'s mileage and dates, warns before services, keeps the work history and helps measure costs.' },
+        { q: 'Does KALEA replace a transport management system (TMS)?', r: 'No. KALEA does not plan routes and does not manage driving hours or invoicing. It looks after vehicle maintenance.' },
+        { q: 'Can trucks, trailers and forklifts be tracked together?', r: 'Yes: each item picks its way of being tracked, by mileage, hours or calendar.' },
+        { q: 'How do I start with an existing fleet?', r: 'The manager imports the vehicle list from a CSV file, then enters or collects the current odometer readings and uploads the logbooks.' },
       ],
     },
   },
