@@ -827,8 +827,8 @@ export const ARTICLES_DEMARRER = [
         { titre: `Vérifiez le message`, texte: `KALEA affiche {{ui:Notifications activées.}} sous l'interrupteur.` },
       ],
       notes: [
-        `Sur ordinateur ou dans un navigateur, l'interrupteur n'existe pas : KALEA affiche {{ui:Les notifications push nécessitent l'application Android : installez-la sur votre téléphone pour les recevoir.}}`,
-        `Si vous refusez l'autorisation, KALEA affiche {{ui:Autorisation refusée : Android n'affichera aucune notification. Vous pouvez l'accorder dans les réglages de l'application.}}`,
+        `Sur ordinateur ou dans un navigateur, l'interrupteur n'existe pas : KALEA affiche {{ui:Les notifications push nécessitent l'application mobile : installez-la sur votre téléphone pour les recevoir.}}`,
+        `Si vous refusez l'autorisation, KALEA affiche {{ui:Autorisation refusée : le téléphone n'affichera aucune notification. Vous pouvez l'accorder dans les réglages de l'application.}}`,
         `Pour couper les notifications sur ce téléphone, touchez de nouveau l'interrupteur : {{ui:Notifications désactivées sur cet appareil.}}`,
         `L'interrupteur est personnel, mais il ne suffit pas pour recevoir les rappels d'échéance : ils ne partent que si la société a activé le push et ciblé votre droit d'accès. Qui est prévenu, et avec quelle avance, se règle séparément : voir <a href="{{lien:dem-push-qui-est-prevenu}}">choisir qui reçoit les notifications</a>.`,
         `Toucher une notification ouvre directement l'écran concerné : la fiche de la machine, l'ordre de travail ou la demande au support.`,
@@ -851,8 +851,8 @@ export const ARTICLES_DEMARRER = [
         { titre: `Check the message`, texte: `KALEA shows {{ui:Notifications activées.}} under the switch.` },
       ],
       notes: [
-        `On a computer or in a browser, the switch does not exist: KALEA shows {{ui:Les notifications push nécessitent l'application Android : installez-la sur votre téléphone pour les recevoir.}}`,
-        `If you refuse the permission, KALEA shows {{ui:Autorisation refusée : Android n'affichera aucune notification. Vous pouvez l'accorder dans les réglages de l'application.}}`,
+        `On a computer or in a browser, the switch does not exist: KALEA shows {{ui:Les notifications push nécessitent l'application mobile : installez-la sur votre téléphone pour les recevoir.}}`,
+        `If you refuse the permission, KALEA shows {{ui:Autorisation refusée : le téléphone n'affichera aucune notification. Vous pouvez l'accorder dans les réglages de l'application.}}`,
         `To turn notifications off on this phone, tap the switch again: {{ui:Notifications désactivées sur cet appareil.}}`,
         `The switch is personal, but it is not enough to receive due-date reminders: they are only sent if the company has turned push on and targeted your access level. Who is notified, and how far ahead, is set separately: see <a href="{{lien:dem-push-qui-est-prevenu}}">choose who receives notifications</a>.`,
         `Tapping a notification opens the relevant screen directly: the machine's page, the work order or the support request.`,

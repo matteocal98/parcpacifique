@@ -39,6 +39,23 @@ export const PAGES = [
         { h2: 'Pour qui ?', paras: [
           'Pour les entreprises de travaux, les paysagistes, les loueurs de matériel, les transporteurs et les collectivités qui gèrent un parc d\'engins et de véhicules <strong>sans service maintenance dédié</strong>, ou avec un seul responsable d\'atelier. L\'application fonctionne sur ordinateur et sur téléphone, avec ' + MOBILE.fr.avec + '.',
         ] },
+        { h2: 'GMAO pour le BTP, le transport, l\'agricole', liste: [
+          '<strong>BTP et terrassement</strong> : pelles, chargeuses, compacteurs suivis aux heures, QR code sur la machine, saisie sans réseau sur le chantier.',
+          '<strong>Transport et livraison</strong> : camions et utilitaires suivis au kilomètre, avec une échéance au calendrier en plus quand il le faut.',
+          '<strong>Agricole et espaces verts</strong> : tracteurs et matériels saisonniers suivis aux heures ou au calendrier.',
+          '<strong>Location de matériel</strong> : historique et prochaine échéance de chaque machine, consultables avant qu\'elle reparte.',
+        ] },
+        { h2: 'Choisir une GMAO pour un petit parc : les bonnes questions', liste: [
+          '<strong>Qui saisira les compteurs ?</strong> Si la saisie n\'est pas rapide sur téléphone, elle ne sera pas faite.',
+          '<strong>D\'où viennent les plans d\'entretien ?</strong> Tout retaper à la main prend des jours : vérifiez ce que le logiciel fait des manuels.',
+          '<strong>Fonctionne-t-elle sans réseau</strong>, là où travaillent vos machines ?',
+          '<strong>Qui est prévenu</strong>, et comment, avant une échéance ?',
+          '<strong>Le prix est-il affiché</strong>, par machine et par utilisateur, sans devis ni engagement ?',
+          '<strong>Pouvez-vous récupérer vos données</strong> si vous changez d\'outil ?',
+        ] },
+        { h2: 'GMAO ou tableur ?', paras: [
+          'Un tableur convient pour démarrer avec très peu de machines. La GMAO devient utile quand les échéances se multiplient et que plusieurs personnes interviennent : elle prévient, garde l\'historique de chaque machine et évite les fichiers en double. Voir aussi <a href="{{lien:suivi}}">le suivi des engins de chantier</a>.',
+        ] },
         { h2: 'Une GMAO pensée pour démarrer vite', paras: [
           'Pas de paramétrage interminable : <strong>vous importez le manuel, vous relisez le plan proposé, vous validez</strong>. Le plan reste modifiable ; chaque tâche peut avoir sa propre échéance. Si vous ne trouvez pas le carnet de votre modèle, nous pouvons établir le plan à votre place (29 € TTC par plan, sur demande).',
         ] },
@@ -54,6 +71,9 @@ export const PAGES = [
         { q: 'KALEA est-elle une vraie GMAO ?', r: 'Oui, pour la maintenance préventive d\'un parc d\'engins, de véhicules et de machines : plans, échéances, rappels, interventions, pièces et coûts. Elle vise la simplicité plutôt que la couverture d\'un site industriel complet.' },
         { q: 'Faut-il installer quelque chose ?', r: 'Non. KALEA fonctionne dans le navigateur, sur ordinateur et sur téléphone, et ' + MOBILE.fr.existe + '.' },
         { q: 'Puis-je l\'essayer gratuitement ?', r: 'Oui : l\'offre Gratuit couvre 2 machines, sans carte bancaire.' },
+        { q: 'Combien coûte une GMAO comme KALEA ?', r: 'Gratuit pour 2 machines, puis 12 € par mois pour 5 machines, 39 € pour 20 machines et 79 € pour 40 machines, toutes taxes comprises et sans engagement.' },
+        { q: 'Peut-on reprendre la liste de machines que nous avons déjà ?', r: 'Oui : le gérant peut importer plusieurs machines depuis un fichier CSV préparé dans un tableur, avec un aperçu avant création.' },
+        { q: 'La GMAO fonctionne-t-elle sans réseau ?', r: 'Les dernières données restent consultables et vous pouvez enregistrer une intervention ou signaler une panne ; l\'envoi se fait au retour du réseau.' },
       ],
     },
     en: {
@@ -77,6 +97,23 @@ export const PAGES = [
         { h2: 'Who is it for?', paras: [
           'For construction companies, landscapers, equipment rental firms, carriers and local authorities that run a fleet of machines and vehicles <strong>without a dedicated maintenance department</strong>, or with a single workshop manager. It works on computer and phone, and there is ' + MOBILE.en.avec + '.',
         ] },
+        { h2: 'CMMS for construction, transport and farming', liste: [
+          '<strong>Construction and earthworks</strong>: excavators, loaders and compactors tracked in hours, a QR code on the machine, offline entry on site.',
+          '<strong>Transport and delivery</strong>: trucks and vans tracked in kilometres, with a calendar due date on top when needed.',
+          '<strong>Farming and landscaping</strong>: tractors and seasonal equipment tracked in hours or by calendar.',
+          '<strong>Equipment rental</strong>: each machine\'s history and next due date, readable before it goes out again.',
+        ] },
+        { h2: 'Choosing a CMMS for a small fleet: the right questions', liste: [
+          '<strong>Who will enter the readings?</strong> If entry is not quick on a phone, it won\'t happen.',
+          '<strong>Where do the maintenance plans come from?</strong> Retyping everything takes days: check what the software does with manuals.',
+          '<strong>Does it work offline</strong>, where your machines work?',
+          '<strong>Who gets warned</strong>, and how, before a due date?',
+          '<strong>Is the price published</strong>, per machine and per user, with no quote or commitment?',
+          '<strong>Can you get your data back</strong> if you change tools?',
+        ] },
+        { h2: 'CMMS or spreadsheet?', paras: [
+          'A spreadsheet is fine to start with very few machines. A CMMS becomes useful when due dates multiply and several people are involved: it warns you, keeps each machine\'s history and avoids duplicate files. See also <a href="{{lien:suivi}}">construction equipment tracking</a>.',
+        ] },
         { h2: 'A CMMS designed to get started fast', paras: [
           'No endless set-up: <strong>you import the manual, review the proposed plan and validate it</strong>. The plan stays editable, and each task can have its own interval. If you can\'t find the manual for your model, we can build the plan for you (€29 including tax per plan, on request).',
         ] },
@@ -92,6 +129,9 @@ export const PAGES = [
         { q: 'Is KALEA a real CMMS?', r: 'Yes, for preventive maintenance of a fleet of equipment, vehicles and machines: plans, intervals, reminders, service jobs, parts and costs. It favours simplicity over covering a full industrial site.' },
         { q: 'Do I need to install anything?', r: 'No. KALEA runs in the browser, on computer and phone, and ' + MOBILE.en.existe + '.' },
         { q: 'Can I try it for free?', r: 'Yes: the Free plan covers 2 machines, with no credit card.' },
+        { q: 'How much does a CMMS like KALEA cost?', r: 'Free for 2 machines, then €12 per month for 5 machines, €39 for 20 machines and €79 for 40 machines, all taxes included and with no commitment.' },
+        { q: 'Can we reuse the machine list we already have?', r: 'Yes: the manager can import several machines from a CSV file prepared in a spreadsheet, with a preview before creation.' },
+        { q: 'Does the CMMS work offline?', r: 'The latest data stays readable and you can record a service job or report a breakdown; it is sent when the network comes back.' },
       ],
     },
   },
@@ -176,14 +216,22 @@ export const PAGES = [
     id: 'suivi',
     fr: {
       fichier: 'suivi-engins-chantier.html',
-      titre: 'Suivi d\'entretien des engins de chantier : heures, km | KALEA',
-      description: 'Suivez l\'entretien de vos engins de chantier aux heures, aux km ou au calendrier : QR codes, relevé du compteur en photo, rappels, signalement de panne.',
+      titre: 'Suivi des engins de chantier : entretien, heures, km | KALEA',
+      description: 'Suivi des engins de chantier : heures, km et calendrier, rappels d\'entretien, QR codes, pannes et historique de chaque machine. Gratuit pour 2 machines.',
       fil: 'Suivi des engins de chantier',
-      h1: 'Suivi d\'entretien des engins de chantier : heures, kilomètres, calendrier',
-      intro: 'Un engin arrêté, c\'est du travail qui attend, un chantier décalé ou une location à payer à la place. KALEA suit chaque machine <strong>à son rythme réel</strong> : au compteur horaire, à l\'odomètre, au calendrier, ou aux deux à la fois, et prévient avant que l\'échéance ne soit dépassée.',
+      h1: 'Suivi des engins de chantier : heures, entretien et pannes',
+      intro: 'Un engin arrêté, c\'est du travail qui attend, un chantier décalé ou une location à payer à la place. Le <strong>suivi des engins de chantier</strong> consiste à savoir, pour chaque machine, où en est son compteur, quel entretien arrive et ce qui a déjà été fait. KALEA suit chaque engin <strong>à son rythme réel</strong> : au compteur horaire, au kilométrage, au calendrier, ou compteur et calendrier à la fois, et prévient avant que l\'échéance ne soit dépassée.',
       sections: [
-        { h2: 'Le bon suivi pour chaque machine', paras: [
-          'Une pelle se suit aux heures, un fourgon aux kilomètres, un groupe électrogène au calendrier. KALEA gère <strong>les trois</strong>, et un <strong>double suivi</strong> quand il le faut (par exemple heures et calendrier) : la première échéance atteinte déclenche l\'alerte et prépare la checklist de l\'intervention.',
+        { h2: 'Ce qu\'il faut suivre pour chaque engin', liste: [
+          '<strong>Le compteur</strong> : heures moteur ou kilomètres, relevé assez souvent pour que les échéances restent justes.',
+          '<strong>Les échéances d\'entretien</strong> : vidanges, filtres, graissage, contrôles, selon le carnet du constructeur.',
+          '<strong>L\'historique</strong> : qui a fait quoi, quand, à quel compteur, avec quelles pièces.',
+          '<strong>Les pannes</strong> : ce qui a été signalé, ce qui est résolu, ce qui attend.',
+          '<strong>Les dépenses</strong> : pièces, main-d\'œuvre, frais, pour savoir ce que coûte vraiment chaque machine.',
+        ] },
+        { h2: 'Heures, kilomètres ou calendrier selon la machine', paras: [
+          'Une pelle, une chargeuse ou un compacteur se suivent aux heures, un camion ou un fourgon aux kilomètres, une remorque ou un équipement peu utilisé plutôt au calendrier. KALEA gère <strong>les trois</strong>, et un <strong>double suivi</strong> quand il le faut (par exemple heures et calendrier) : la première échéance atteinte déclenche l\'alerte et prépare la checklist de l\'intervention.',
+          'Les intervalles ne sont pas à inventer : KALEA les tire du manuel de la machine, et vous les relisez avant de valider. Voir <a href="{{lien:plan}}">le plan d\'entretien automatique</a>.',
         ] },
         { h2: 'Relever le compteur, sans y passer du temps', liste: [
           '<strong>Saisie en un geste</strong> depuis la fiche de la machine.',
@@ -194,15 +242,33 @@ export const PAGES = [
           'Collez un QR code sur la machine : <strong>un scan avec l\'appareil photo du téléphone ouvre directement sa fiche</strong> (compteur, prochaine échéance, historique, bouton d\'intervention). Pratique sur un chantier, où personne n\'a le temps de chercher dans une liste. Les QR codes équipements et chantiers sont inclus à partir de l\'offre Business.',
         ] },
         { h2: 'Rappels et pannes', liste: [
-          '<strong>Rappels avant l\'échéance</strong> par e-mail et notifications, adressés au bon rôle : gérant, mécanicien, chauffeur.',
-          '<strong>Signalement de panne</strong> depuis le téléphone par l\'opérateur, avec suivi côté gérant.',
-          '<strong>Coût d\'immobilisation</strong> d\'une panne, pour mesurer ce que coûte vraiment un engin à l\'arrêt.',
+          '<strong>Rappels avant l\'échéance</strong> par e-mail et notifications.',
+          '<strong>Signalement de panne</strong> depuis le téléphone, en quelques secondes ; le gérant est prévenu dans l\'application.',
+          '<strong>Coût d\'arrêt</strong> d\'une panne, pour mesurer ce que coûte un engin immobilisé (module Coûts &amp; TCO, à partir de l\'offre Business).',
+          '<strong>Travail en équipe</strong> : à partir de l\'offre Business, les utilisateurs sont illimités ; chacun a son droit d\'accès et peut recevoir des ordres de travail.',
+        ] },
+        { h2: 'Sur un chantier sans réseau', paras: [
+          'Là où le téléphone ne capte pas, KALEA garde une copie des dernières données reçues : vous les consultez, vous enregistrez une intervention ou vous signalez une panne, et <strong>l\'envoi se fait au retour du réseau</strong>.',
+        ] },
+        { h2: 'Tableur, carnet papier ou logiciel de suivi ?', paras: [
+          'Pour deux ou trois machines et une seule personne, un tableur bien tenu peut suffire. Il atteint ses limites quand le parc grandit : personne ne pense à ouvrir le fichier, les compteurs ne sont plus à jour, l\'historique est dispersé entre le carnet de la cabine et le bureau, et <strong>rien ne vous prévient</strong>. Un logiciel de suivi envoie les rappels, garde l\'historique sur la fiche de chaque engin et le rend lisible depuis le chantier.',
+        ] },
+        { h2: 'Mettre le suivi en place', liste: [
+          '<strong>Créez vos engins</strong>, un par un ou en important la liste que vous avez déjà dans un tableur (fichier CSV).',
+          '<strong>Déposez le manuel</strong> de chaque machine, puis relisez et validez le plan proposé.',
+          '<strong>Relevez les compteurs</strong> actuels : les échéances se calculent à partir d\'eux.',
+          '<strong>Collez les QR codes</strong> sur les engins (à partir de l\'offre Business).',
+        ] },
+        { h2: 'Et les contrôles réglementaires ?', paras: [
+          'Si le plan ne contient pas un contrôle périodique que vous devez faire (vérification d\'un équipement de levage, par exemple), vous pouvez <strong>ajouter la tâche manquante</strong>, suivie au calendrier avec le double suivi quand la machine est déjà suivie au compteur. KALEA vous la rappelle ; elle ne remplace ni la personne ni l\'organisme habilité à faire la vérification.',
         ] },
         { h2: 'Aller plus loin', paras: [
-          'Tout part du plan d\'entretien : voir <a href="{{lien:plan}}">le plan automatique depuis le manuel</a>. Pour les pièces, les stocks et les coûts, voir <a href="{{lien:gmao}}">le logiciel GMAO complet</a>.',
+          'Pour les pièces, les stocks et les coûts, voir <a href="{{lien:gmao}}">le logiciel GMAO complet</a>. Pour chiffrer une machine tout de suite : le <a href="{{lien:calculateur}}">calculateur gratuit de coût horaire</a>.',
         ] },
       ],
       faq: [
+        { q: 'Peut-on suivre ses engins de chantier avec Excel ?', r: 'Oui pour un très petit parc, à condition de tenir le fichier à jour et de penser à le consulter. Un logiciel de suivi ajoute les rappels automatiques, l\'historique par machine et l\'accès depuis le téléphone. Vous pouvez importer votre liste de machines au format CSV pour ne pas repartir de zéro.' },
+        { q: 'KALEA localise-t-elle les engins ?', r: 'KALEA sert d\'abord à suivre l\'entretien. La position d\'une machine demande un boîtier de télémétrie compatible (offre Enterprise, matériel en sus) : écrivez-nous avant d\'acheter un boîtier.' },
         { q: 'Puis-je suivre des véhicules et des engins dans le même outil ?', r: 'Oui : chaque machine choisit son unité de suivi (heures ou kilomètres), avec un calendrier en plus si besoin.' },
         { q: 'Faut-il un boîtier sur chaque machine ?', r: 'Non. Le relevé manuel ou en photo suffit. Les compteurs automatiques sont une option (offre Enterprise, matériel en sus).' },
         { q: 'Les QR codes sont-ils inclus ?', r: 'Oui à partir de l\'offre Business. Vous imprimez l\'étiquette depuis l\'application.' },
@@ -212,13 +278,21 @@ export const PAGES = [
     en: {
       fichier: 'en/construction-equipment-maintenance-tracking.html',
       titre: 'Construction equipment maintenance tracking: hours, km | KALEA',
-      description: 'Track your construction equipment maintenance by hours, km or calendar: QR codes, meter reading by photo, reminders and breakdown reporting.',
+      description: 'Track construction equipment maintenance by hours, km or calendar: reminders, QR codes, breakdowns and each machine\'s history. Free for 2 machines.',
       fil: 'Equipment maintenance tracking',
-      h1: 'Construction equipment maintenance tracking: hours, kilometres, calendar',
-      intro: 'A machine that is stopped means work waiting, a delayed site or a rental to pay for instead. KALEA tracks each machine <strong>at its real pace</strong>: by hour meter, by odometer, by calendar, or both at once, and warns you before the due date is missed.',
+      h1: 'Construction equipment maintenance tracking: hours, service and breakdowns',
+      intro: 'A machine that is stopped means work waiting, a delayed site or a rental to pay for instead. <strong>Construction equipment tracking</strong> means knowing, for each machine, where its meter stands, which service is coming and what has already been done. KALEA tracks each machine <strong>at its real pace</strong>: by hour meter, by mileage, by calendar, or meter and calendar at once, and warns you before the due date is missed.',
       sections: [
-        { h2: 'The right tracking for each machine', paras: [
-          'An excavator is tracked in hours, a van in kilometres, a generator by calendar. KALEA handles <strong>all three</strong>, with <strong>dual tracking</strong> when needed (for example hours and calendar): the first interval reached triggers the alert and prepares the service checklist.',
+        { h2: 'What to track for each machine', liste: [
+          '<strong>The meter</strong>: engine hours or kilometres, read often enough for due dates to stay right.',
+          '<strong>Service due dates</strong>: oil changes, filters, greasing, inspections, following the manufacturer\'s logbook.',
+          '<strong>The history</strong>: who did what, when, at which reading, with which parts.',
+          '<strong>Breakdowns</strong>: what was reported, what is fixed, what is waiting.',
+          '<strong>Spending</strong>: parts, labour, expenses, to know what each machine really costs.',
+        ] },
+        { h2: 'Hours, kilometres or calendar, depending on the machine', paras: [
+          'An excavator, a loader or a compactor is tracked in hours, a truck or a van in kilometres, a trailer or rarely used equipment rather by calendar. KALEA handles <strong>all three</strong>, with <strong>dual tracking</strong> when needed (for example hours and calendar): the first interval reached triggers the alert and prepares the service checklist.',
+          'You don\'t have to invent the intervals: KALEA extracts them from the machine\'s manual, and you review them before validating. See <a href="{{lien:plan}}">the automatic maintenance plan</a>.',
         ] },
         { h2: 'Reading the meter without wasting time', liste: [
           '<strong>One-step entry</strong> from the machine sheet.',
@@ -229,15 +303,33 @@ export const PAGES = [
           'Stick a QR code on the machine: <strong>one scan with the phone camera opens its sheet directly</strong> (meter, next due date, history, service button). Handy on a site, where nobody has time to search a list. Equipment and site QR codes are included from the Business plan.',
         ] },
         { h2: 'Reminders and breakdowns', liste: [
-          '<strong>Reminders before the due date</strong> by e-mail and notifications, sent to the right role: manager, mechanic, driver.',
-          '<strong>Breakdown reporting</strong> from the phone by the operator, with follow-up on the manager\'s side.',
-          '<strong>Downtime cost</strong> of a breakdown, to measure what a stopped machine really costs.',
+          '<strong>Reminders before the due date</strong> by e-mail and notifications.',
+          '<strong>Breakdown reporting</strong> from the phone, in a few seconds; the manager is alerted in the app.',
+          '<strong>Downtime cost</strong> of a breakdown, to measure what a stopped machine costs (Costs &amp; TCO module, from the Business plan).',
+          '<strong>Teamwork</strong>: from the Business plan, users are unlimited; each one has their own access level and can be given work orders.',
+        ] },
+        { h2: 'On a site with no signal', paras: [
+          'Where the phone gets no signal, KALEA keeps a copy of the last data received: you can read it, record a service job or report a breakdown, and <strong>it is sent when the network comes back</strong>.',
+        ] },
+        { h2: 'Spreadsheet, paper logbook or tracking software?', paras: [
+          'For two or three machines and a single person, a well-kept spreadsheet may be enough. It reaches its limits as the fleet grows: nobody thinks of opening the file, readings are out of date, history is split between the cab logbook and the office, and <strong>nothing warns you</strong>. Tracking software sends reminders, keeps the history on each machine\'s sheet and makes it readable from the site.',
+        ] },
+        { h2: 'Setting up your tracking', liste: [
+          '<strong>Create your machines</strong>, one by one or by importing the list you already have in a spreadsheet (CSV file).',
+          '<strong>Upload the manual</strong> of each machine, then review and validate the proposed plan.',
+          '<strong>Enter the current readings</strong>: due dates are worked out from them.',
+          '<strong>Stick the QR codes</strong> on the machines (from the Business plan).',
+        ] },
+        { h2: 'What about statutory inspections?', paras: [
+          'If the plan lacks a periodic inspection you have to carry out (a lifting equipment check, for example), you can <strong>add the missing task</strong>, tracked by calendar with dual tracking when the machine is already tracked by meter. KALEA reminds you; it does not replace the person or body authorised to carry out the inspection.',
         ] },
         { h2: 'Going further', paras: [
-          'Everything starts from the maintenance plan: see <a href="{{lien:plan}}">the automatic plan from the manual</a>. For parts, stock and costs, see <a href="{{lien:gmao}}">the full CMMS</a>.',
+          'For parts, stock and costs, see <a href="{{lien:gmao}}">the full CMMS</a>. To put a figure on a machine right away: the <a href="{{lien:calculateur}}">free hourly cost calculator</a>.',
         ] },
       ],
       faq: [
+        { q: 'Can I track construction equipment with Excel?', r: 'Yes for a very small fleet, provided the file is kept up to date and someone remembers to check it. Tracking software adds automatic reminders, a history per machine and access from the phone. You can import your machine list as a CSV file so you don\'t start from scratch.' },
+        { q: 'Does KALEA locate the machines?', r: 'KALEA is first of all for maintenance tracking. A machine\'s position requires a compatible telemetry box (Enterprise plan, hardware extra): write to us before buying one.' },
         { q: 'Can I track vehicles and equipment in the same tool?', r: 'Yes: each machine picks its tracking unit (hours or kilometres), with a calendar on top if needed.' },
         { q: 'Do I need a box on every machine?', r: 'No. Manual or photo reading is enough. Automatic meters are an option (Enterprise plan, hardware extra).' },
         { q: 'Are QR codes included?', r: 'Yes, from the Business plan. You print the label from the application.' },

@@ -286,7 +286,7 @@ export const ARTICLES_ORDRES = [
       description: 'Gagner du temps dans KALEA : créer un ordre de travail directement depuis la fiche d\'une machine ou depuis une panne signalée, avec les tâches déjà proposées.',
       intro: 'Pas besoin de tout ressaisir : depuis la fiche d\'une machine ou depuis une panne signalée, KALEA prépare l\'ordre pour vous.',
       etapes: [
-        { titre: 'Depuis la fiche d\'une machine : ouvrez la fiche', texte: 'Ouvrez la fiche de la machine ({{ui:Plan d\'entretien & historique}}) et cliquez sur {{ui:Créer un ordre}}. Si le plan a des tâches en retard ou bientôt dues, elles sont déjà cochées.',
+        { titre: 'Depuis la fiche d\'une machine : ouvrez la fiche', texte: 'Ouvrez la fenêtre {{ui:Fiche machine}} de la machine et cliquez sur {{ui:Créer un ordre}}. Si le plan a des tâches en retard ou bientôt dues, elles sont déjà cochées.',
           image: { nom: 'fiche', alt: 'La fiche d\'une machine : le bouton Créer un ordre est repéré par le numéro 1, à côté de Enregistrer une intervention.' } },
         { titre: 'Vérifiez l\'ordre proposé', texte: 'La fenêtre {{ui:Nouvel ordre de travail}} s\'ouvre sur la machine. Ajustez les tâches, la {{ui:Priorité}} et la personne dans {{ui:Assigné à}}.',
           image: { nom: 'ordre', alt: 'La fenêtre Nouvel ordre de travail ouverte depuis la fiche : les tâches du plan à cocher (1), la priorité (2) et Assigné à (3).' } },
@@ -311,7 +311,7 @@ export const ARTICLES_ORDRES = [
       description: 'Save time in KALEA: create a work order straight from a machine\'s page or from a reported breakdown, with the tasks already suggested.',
       intro: 'No need to retype everything: from a machine\'s page or from a reported breakdown, KALEA prepares the order for you.',
       etapes: [
-        { titre: 'From a machine page: open the page', texte: 'Open the machine\'s page ({{ui:Plan d\'entretien & historique}}) and click {{ui:Créer un ordre}}. If the plan has late or soon-due tasks, they are already ticked.',
+        { titre: 'From a machine page: open the page', texte: 'Open the machine\'s {{ui:Fiche machine}} window and click {{ui:Créer un ordre}}. If the plan has late or soon-due tasks, they are already ticked.',
           image: { nom: 'fiche', alt: 'A machine\'s page: the Create an order button is marked with number 1, next to Log an intervention.' } },
         { titre: 'Check the suggested order', texte: 'The {{ui:Nouvel ordre de travail}} window opens on the machine. Adjust the tasks, the {{ui:Priorité}} and the person in {{ui:Assigné à}}.',
           image: { nom: 'ordre', alt: 'The New work order window opened from the page: the plan tasks to tick (1), the priority (2) and Assigned to (3).' } },

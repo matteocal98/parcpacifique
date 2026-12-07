@@ -24,7 +24,9 @@ const avertissements = controle.nonTraduits.map((t) => `libellé affiché en fra
 
 // 2. Enveloppes : une page de contenu déjà générée par langue.
 const COQUILLES = { fr: 'plan-entretien-automatique.html', en: 'en/automatic-maintenance-plan.html' };
-const coquille = { fr: lire(COQUILLES.fr), en: lire(COQUILLES.en) };
+// Les enveloppes sont à la racine du site : leurs liens « ./x » deviendraient « /aide/x » (page introuvable) une fois copiés dans un sous-dossier.
+const depuisLaRacine = (html) => html.replace(/\b(href|src)="\.\//g, '$1="/');
+const coquille = { fr: depuisLaRacine(lire(COQUILLES.fr)), en: depuisLaRacine(lire(COQUILLES.en)) };
 const manifeste = JSON.parse(lire('aide/img/manifest.json'));
 
 // 3. Adresses.
