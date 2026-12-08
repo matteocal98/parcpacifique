@@ -1876,7 +1876,7 @@ function openUpgradeNotice(companyId, message) {
     });
   });
   overlay.querySelectorAll('.js-abo-gerer').forEach((bouton) => {
-    bouton.addEventListener('click', () => { overlay.remove(); UI.view = 'account'; renderApp(); });
+    bouton.addEventListener('click', () => { overlay.remove(); goTo('abonnement'); });
   });
   overlay.querySelectorAll('.js-abo-souscrire').forEach((bouton) => {
     bouton.addEventListener('click', () => { overlay.remove(); ouvrirSouscription(bouton.dataset.offre); });

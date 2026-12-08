@@ -4078,3 +4078,10 @@ html[data-theme="dark"] [style*="background:#FFFFFF" i],html[data-theme="dark"] 
    (align-items:stretch). Le corps de la carte remplit la carte, et le bouton « Intervention » + les pictos restent calés en bas,
    pour que les boutons soient alignés d'une carte à l'autre. Inchangé : la liste à une colonne (téléphone, ordinateur). ── */
 .mstrip-liste:not(.is-tuiles) .mstrip-corps > .mstrip-actions{margin-top:auto;}
+
+/* Mon abonnement — fenêtre « Toutes les factures » : la liste défile seule (« Fermer » reste visible). Sur la page comme dans la
+   fenêtre, le bouton PDF reste à droite, même sur un écran étroit. */
+.overlay .modal .abo-fenetre{display:block;margin:0;padding:10px;max-height:min(56vh,480px);overflow-y:auto;}
+#acc-factures .ui-ligne.is-deux,.overlay .modal .abo-fenetre .ui-ligne.is-deux{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 12px;}
+@media (max-width:380px){#acc-factures .ui-ligne-icone,.overlay .modal .abo-fenetre .ui-ligne-icone{display:none;}}
+.abo-montant{white-space:nowrap;}

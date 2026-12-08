@@ -51,6 +51,7 @@ const NAV_ITEMS = [
   { id: 'telemetrie', label: trad('Télémétrie'), short: trad('Télémétrie'), icon: 'telemetrie' },
   { id: 'support', label: trad('Aide & support'), short: trad('Aide'), icon: 'support' },
   { id: 'account', label: trad('Mon compte'), short: trad('Compte'), icon: 'compte' },
+  { id: 'abonnement', label: trad('Mon abonnement'), short: trad('Abonnement'), icon: 'paiement' },
 ];
 // NAV_ITEMS est une constante évaluée une seule fois, AVANT que tcoActif()
 // ne soit connu (la sonde tourne au boot, bien après) : on ne peut donc pas
@@ -92,6 +93,8 @@ function navItemsVisibles() {
     // Télémétrie : migration en place (SCHEMA) ET offre Enterprise ET gérant — la
     // création des sources et la liaison des machines sont réservées au gérant.
     if (item.id === 'telemetrie') return telemetrieActif() && estGerant();
+    // Mon abonnement : seulement quand le paiement de la société passe par Stancer (app-22).
+    if (item.id === 'abonnement') return typeof aboSectionVisible === 'function' && aboSectionVisible();
     return true;
   });
 }
@@ -107,15 +110,15 @@ const RUBRIQUES = [
   { id: 'stock', label: trad('Stock & achats'), short: trad('Stock'), icon: 'stock', vues: ['stock', 'tco'] },
   { id: 'stats', label: trad('Statistiques'), short: trad('Stats'), icon: 'graphique', vues: ['stats'] },
   { id: 'support', label: trad('Aide & support'), short: trad('Aide'), icon: 'support', vues: ['support'] },
-  { id: 'compte', label: trad('Compte'), short: trad('Compte'), icon: 'compte', vues: ['account', 'reminders'] },
+  { id: 'compte', label: trad('Compte'), short: trad('Compte'), icon: 'compte', vues: ['account', 'abonnement', 'reminders'] },
 ];
 const LIBELLE_SOUS_VUE = () => ({
   machines: trad('Machines'), manuals: trad('Plans d\'entretien'), telemetrie: trad('Télémétrie'),
   agenda: trad('Agenda et préparation'), ordres: trad('Ordres de travail'), stock: trad('Stocks & SAV'), tco: trad('Coûts & TCO'), stats: trad('Statistiques'),
-  account: trad('Mon compte'), reminders: trad('Rappels et notifications'),
+  account: trad('Mon compte'), abonnement: trad('Mon abonnement'), reminders: trad('Rappels et notifications'),
 });
 const LIBELLE_SOUS_VUE_COURT = () => ({
-  manuals: trad('Plans'), agenda: trad('Agenda'), ordres: trad('Ordres'), stock: trad('Stock'), tco: trad('Coûts'), stats: trad('Stats'), account: trad('Compte'), reminders: trad('Rappels'),
+  manuals: trad('Plans'), agenda: trad('Agenda'), ordres: trad('Ordres'), stock: trad('Stock'), tco: trad('Coûts'), stats: trad('Stats'), account: trad('Compte'), abonnement: trad('Abonnement'), reminders: trad('Rappels'),
 });
 function rubriqueDe(viewId) { return RUBRIQUES.find((r) => r.vues.includes(viewId)) || null; }
 function rubriquesVisibles() {
@@ -184,6 +187,7 @@ function tabsPourRole() {
 // percent des TROUS dans la silhouette. Superposer un second trait ne creuserait
 // rien — à 15 px, une maison sans trou est un pâté plein.
 const NAV_ICONES = {
+  paiement: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
   accueil: '<path fill-rule="evenodd" d="M9 3.2 1.2 10.5V21h21.6V10.5Z M3.2 11.5 9 6.1l5.8 5.4v7.5H3.2Z M9.8 13.5h3.2v5.5H9.8Z"/>',
   parc: '<circle cx="6.4" cy="17.4" r="3"/><circle cx="15" cy="17.4" r="3"/><path d="M3.4 17.4V13a1 1 0 0 1 1-1H8.4"/><path d="M5.2 12V9.2"/><path d="M8.4 12V6.4a1 1 0 0 1 1-1h2.8a1 1 0 0 1 1 1V12"/><path d="M9.4 17.4H11.7"/><path d="M13.2 8.8l4.6 4.2"/><path d="M17.8 13l1.4-3.4 2.6 1-1.2 5.8h-3.6z"/>',
   manuels: '<path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8.5 3v18"/>',
@@ -634,6 +638,8 @@ function renderApp() {
   if (typeof tenterViderPhotosEnAttente === 'function') tenterViderPhotosEnAttente();
   UI.counts = machineCounts(UI.machines);
   if (!vueAutoriseePourRole(UI.view)) UI.view = 'dashboard';
+  // Onglet qui n'existe plus pour cette société (autre compte, paiement par Stripe) : retour à « Mon compte ».
+  if (UI.view === 'abonnement' && !aboSectionVisible()) UI.view = 'account';
   const view = VIEWS[UI.view] || VIEWS.dashboard;
   // Charte : les écrans migrés vers le kit (kit.css) reposent sur une page BLANCHE ; les autres gardent leur fond teinté.
   document.body.classList.toggle('fond-blanc', !!view.fondBlanc);

@@ -278,7 +278,6 @@ VIEWS.account = {
       </div>
       <div class="ui-colonne">
 
-      ${aboSectionHtml()}
 
       <!-- ── ÉQUIPE ────────────────────────────────────────────────
            Qui peut quoi, et ce que l'écran a le droit de proposer. Les rôles et
@@ -441,8 +440,7 @@ VIEWS.account = {
     });
   }
     root.querySelector('#acc-portail')?.addEventListener('click', () => ouvrirPortailAbonnement());
-    brancherAbonnement(root);
-    rafraichirAbonnement();
+    rafraichirAbonnement(); // fait apparaître l'onglet « Mon abonnement » le cas échéant
     habillerSelect(root.querySelector('#acc-activity'), trad('Activité principale'));
     // ★ LE NAVIGATEUR NE DOIT PAS REMPLIR CES DEUX CHAMPS À LA PLACE DE L'UTILISATEUR. Chrome reconnaît « un champ
     //   e-mail + un champ mot de passe » comme un formulaire de connexion et y recopie l'identifiant enregistré : le
@@ -1686,6 +1684,7 @@ function openPlusSheet() {
           <div class="plus-sheet-section-tete"><span class="plus-sheet-section-titre">${trad('Compte & organisation')}</span></div>
           ${itemHtml('support', 'support', 'is-signature', trad('Aide & support'), trad('Vos demandes au support et leurs réponses'), pastilleSupportHtml())}
           ${itemHtml('account', 'compte', 'is-neutre', trad('Mon compte'), trad('Société, équipe et licences matérielles'), '')}
+          ${aboSectionVisible() ? itemHtml('abonnement', 'paiement', 'is-neutre', trad('Mon abonnement'), trad('Offre, carte et factures'), '') : ''}
           ${itemHtml('reminders', 'rappels', 'is-amber', trad('Rappels et notifications'), trad('Notifications push et périodicités'), alerteRappels ? `<span class="plus-sheet-item-pastille"><span></span><span></span></span>` : '')}
           <button type="button" class="plus-sheet-item is-deconnexion" id="plus-sheet-logout">
             <span class="plus-sheet-item-gauche">

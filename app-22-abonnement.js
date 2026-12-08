@@ -19,7 +19,7 @@ function aboEnCours() {
   return aboStancer() && d && (d.statut === 'actif' || d.statut === 'en_retard') ? d : null;
 }
 
-// La section « Mon abonnement » remplace les lignes d'offre de « Mon compte » pour l'administrateur seulement.
+// L'onglet « Mon abonnement » (à côté de « Mon compte ») remplace les lignes d'offre, pour l'administrateur seulement.
 // Jamais sur iPhone (Apple interdit d'y vendre), jamais pour une institution (facturée sur facture).
 function aboSectionVisible() {
   return aboStancer() && estAdministrateur() && !estInstitution() && !estAppliIOS();
@@ -44,11 +44,11 @@ async function chargerAbonnement() {
   } catch (err) { /* réseau : voir ci-dessus */ }
 }
 
-// Relit, et ne redessine « Mon compte » que si quelque chose a changé.
+// Relit, et ne redessine « Mon compte » ou « Mon abonnement » que si quelque chose a changé.
 async function rafraichirAbonnement() {
   const avant = JSON.stringify(ABO);
   await chargerAbonnement();
-  if (JSON.stringify(ABO) !== avant && UI.view === 'account') renderApp();
+  if (JSON.stringify(ABO) !== avant && (UI.view === 'account' || UI.view === 'abonnement')) renderApp();
 }
 
 // ── Mise en forme ─────────────────────────────────────────────────────────────
@@ -69,7 +69,7 @@ function aboCarte(carte) {
   return { nom: `${marque} •••• ${carte.fin}`, fin };
 }
 
-// ── La section de « Mon compte » ──────────────────────────────────────────────
+// ── L'onglet « Mon abonnement » ───────────────────────────────────────────────
 // data-essentiel : sur téléphone, montants, dates et messages ne sont jamais repliés derrière la pastille « i ».
 function aboLigne(icone, nom, sous, action, classe) {
   return `
@@ -146,36 +146,73 @@ function aboSectionHtml() {
     lignes = [aboLigne('reglages', esc(libellePalier(plan)), esc(raison), aboBouton('offre', trad('Choisir une offre')))];
   }
 
-  const factures = ABO.factures.length ? `
-    <span class="ui-etiquette">${trad('Factures')}</span>
-    <div class="ui-liste${ABO.factures.length > 5 ? ' is-defilant' : ''}">
-      ${ABO.factures.map((f, i) => `
-        <div class="ui-ligne">
-          <div class="ui-ligne-id">
-            <div class="ui-ligne-icone">${picto('carnet')}</div>
-            <div class="ui-ligne-textes" style="flex:1"><span class="ui-ligne-nom">${esc(f.numero)}</span><span class="ui-ligne-sous" data-essentiel>${esc(aboDate(f.date_emission))} — ${esc(aboEuros(f.total_ttc_centimes))}</span></div>
-            <button type="button" class="ui-btn ui-btn-pastille" data-facture="${i}" aria-label="${esc(tR('Télécharger la facture {numero}', { numero: f.numero }))}">${picto('export')}<span>PDF</span></button>
-          </div>
-        </div>`).join('')}
-    </div>` : '';
-
   return `
     <section class="ui-section" id="acc-abonnement">
-      ${teteSectionKit('paiement', trad('Mon abonnement'), trad('Offre, prélèvement mensuel, carte et factures.'),
+      ${teteSectionKit('paiement', trad('Offre et paiement'), trad('Prélèvement mensuel et carte.'),
         d && d.mode === 'test' ? `<span class="ui-tag">${trad('MODE ESSAI')}</span>` : '')}
       <div class="ui-section-corps">
         <div class="ui-liste">${lignes.join('')}</div>
         <div class="ui-aide" data-essentiel id="acc-abo-msg" role="status" aria-live="polite"></div>
-        ${factures}
         ${fin}
       </div>
     </section>`;
 }
 
+// ── Les factures : celles des 3 derniers mois sur la page, toutes dans une fenêtre ──
+function aboFacturesRecentes() {
+  const t = new Date();
+  const limite = new Date(t.getFullYear(), t.getMonth() - 3, t.getDate());
+  return ABO.factures.filter((f) => {
+    const [a, m, j] = String(f.date_emission || '').slice(0, 10).split('-').map(Number);
+    return new Date(a, m - 1, j) > limite;
+  });
+}
+
+function aboListeFactures(factures) {
+  return `<div class="ui-liste">${factures.map((f) => aboLigne('carnet', esc(f.numero),
+    `${esc(aboDate(f.date_emission))} — <span class="abo-montant">${esc(aboEuros(f.total_ttc_centimes))}</span>`,
+    `<button type="button" class="ui-btn ui-btn-pastille" data-facture="${esc(f.numero)}" aria-label="${esc(tR('Télécharger la facture {numero}', { numero: f.numero }))}">${picto('export')}<span>PDF</span></button>`)).join('')}</div>`;
+}
+
+function brancherFactures(racine) {
+  racine.querySelectorAll('[data-facture]').forEach((bouton) => {
+    bouton.addEventListener('click', () => telechargerFacture(ABO.factures.find((f) => f.numero === bouton.dataset.facture), bouton));
+  });
+}
+
+function aboFacturesHtml() {
+  if (!aboSectionVisible()) return '';
+  const recentes = aboFacturesRecentes();
+  const total = ABO.factures.length;
+  const vide = total ? trad('Aucune facture sur les 3 derniers mois.') : trad('Votre première facture apparaîtra ici après votre premier paiement.');
+  return `
+    <section class="ui-section" id="acc-factures">
+      ${teteSectionKit('carnet', trad('Factures'), trad('Les 3 derniers mois.'), '')}
+      <div class="ui-section-corps">
+        ${recentes.length ? aboListeFactures(recentes) : `<div class="ui-aide" data-essentiel>${esc(vide)}</div>`}
+        ${total ? `<div><button type="button" class="ui-btn ui-btn-pastille" id="acc-toutes-factures">${esc(tR('Toutes les factures ({n})', { n: total }))}</button></div>` : ''}
+      </div>
+    </section>`;
+}
+
+function ouvrirToutesLesFactures() {
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="abo-factures-titre">
+      <h2 id="abo-factures-titre">${esc(trad('Toutes les factures'))}</h2>
+      <div class="ui-section abo-fenetre">${aboListeFactures(ABO.factures)}</div>
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="abo-factures-fermer">${trad('Fermer')}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  brancherFactures(overlay);
+  overlay.querySelector('#abo-factures-fermer').addEventListener('click', () => overlay.remove());
+}
+
 function brancherAbonnement(root) {
-  const section = root.querySelector('#acc-abonnement');
-  if (!section) return;
-  section.querySelectorAll('[data-abo]').forEach((bouton) => {
+  root.querySelectorAll('[data-abo]').forEach((bouton) => {
     bouton.addEventListener('click', () => {
       const action = bouton.dataset.abo;
       if (action === 'offre') openUpgradeNotice(UI.companyId);
@@ -185,10 +222,28 @@ function brancherAbonnement(root) {
       else if (action === 'regler') agirAbonnement(bouton, { action: 'regler' });
     });
   });
-  section.querySelectorAll('[data-facture]').forEach((bouton) => {
-    bouton.addEventListener('click', () => telechargerFacture(ABO.factures[Number(bouton.dataset.facture)], bouton));
-  });
+  brancherFactures(root);
+  root.querySelector('#acc-toutes-factures')?.addEventListener('click', ouvrirToutesLesFactures);
 }
+
+VIEWS.abonnement = {
+  fondBlanc: true,
+  title: trad('Mon abonnement'),
+  subtitle: () => UI.company.name || UI.companyName || trad('Société'),
+  render() {
+    return `
+      <div class="ui-page abo-page"><div class="ui-colonnes">
+        <div class="ui-colonne">${aboSectionHtml()}</div>
+        <div class="ui-colonne">${aboFacturesHtml()}</div>
+      </div></div>`;
+  },
+  mount() {
+    const root = document.getElementById('view-root');
+    if (!root) return;
+    brancherAbonnement(root);
+    rafraichirAbonnement();
+  },
+};
 
 // ── Les demandes au serveur ───────────────────────────────────────────────────
 // Renvoie toujours un objet : { statut: 'ok' | 'deja_paye' | 'en_cours' | 'refuse' | 'erreur', url?, raison? }.
@@ -332,14 +387,21 @@ async function annoncerPaiement(id) {
 
 // ── La facture en PDF ─────────────────────────────────────────────────────────
 // Écrite dans la langue de la facture (celle de la société au moment du paiement), pas celle de l'écran.
+// Le vendeur : son adresse en tête de facture, ses mentions légales en pied de page.
 const ABO_VENDEUR = [
-  'SAMPORIA SAS - société par actions simplifiée au capital de 20 000 F CFP',
-  '29 chemin de la Haute Couvelée (BP 490 - 98836 Dumbéa), 98835 Dumbéa, Nouvelle-Calédonie',
-  'RCS Nouméa n° 1 684 349 - support@kalea.pro',
+  'SAMPORIA SAS',
+  '29 chemin de la Haute Couvelée',
+  'BP 490 - 98836 Dumbéa',
+  '98835 Dumbéa, Nouvelle-Calédonie',
+  'support@kalea.pro',
+];
+const ABO_MENTIONS = [
+  'SAMPORIA SAS - société par actions simplifiée au capital de 20 000 F CFP - RCS Nouméa n° 1 684 349',
+  '29 chemin de la Haute Couvelée (BP 490 - 98836 Dumbéa), 98835 Dumbéa, Nouvelle-Calédonie - support@kalea.pro',
 ];
 const ABO_FACTURE = {
-  fr: { titre: 'FACTURE', essai: 'FACTURE D\'ESSAI - SANS VALEUR', numero: 'Numéro', date: 'Date', client: 'Facturé à', designation: 'Désignation', montant: 'Montant', total: 'Total payé', tgc: 'dont TGC', paye: 'Payée par carte bancaire.', forfait: 'Abonnement KALEA {offre} - un mois', machines: 'Machines supplémentaires ({n})', carte: 'Validation d\'une nouvelle carte (déduite de la mensualité suivante)', ajustement: 'Régularisation (prorata, report)' },
-  en: { titre: 'INVOICE', essai: 'TEST INVOICE - NOT VALID', numero: 'Number', date: 'Date', client: 'Billed to', designation: 'Description', montant: 'Amount', total: 'Total paid', tgc: 'incl. TGC (tax)', paye: 'Paid by bank card.', forfait: 'KALEA {offre} subscription - one month', machines: 'Additional machines ({n})', carte: 'New card check (deducted from the next monthly payment)', ajustement: 'Adjustment (pro rata, carry-over)' },
+  fr: { titre: 'FACTURE', essai: 'FACTURE D\'ESSAI - SANS VALEUR', numero: 'Numéro', date: 'Date', emetteur: 'Émetteur', client: 'Facturé à', designation: 'Désignation', montant: 'Montant', total: 'Total payé', tgc: 'dont TGC', paye: 'Payée par carte bancaire.', forfait: 'Abonnement KALEA {offre} - un mois', machines: 'Machines supplémentaires ({n})', carte: 'Validation d\'une nouvelle carte (déduite de la mensualité suivante)', ajustement: 'Régularisation (prorata, report)' },
+  en: { titre: 'INVOICE', essai: 'TEST INVOICE - NOT VALID', numero: 'Number', date: 'Date', emetteur: 'From', client: 'Billed to', designation: 'Description', montant: 'Amount', total: 'Total paid', tgc: 'incl. TGC (tax)', paye: 'Paid by bank card.', forfait: 'KALEA {offre} subscription - one month', machines: 'Additional machines ({n})', carte: 'New card check (deducted from the next monthly payment)', ajustement: 'Adjustment (pro rata, carry-over)' },
 };
 const ABO_NOMS = { eco: 'Starter', pro: 'Business', paid: 'Enterprise' };
 
@@ -349,36 +411,99 @@ function aboLibelleLigne(ligne, t) {
   return ligne.raison === 'carte' ? t.carte : t.ajustement;
 }
 
+// La marque KALEA dessinée en vecteurs (mêmes formes que marque.svg) : nette à toute taille, aucune image à charger.
+function dessinerMarque(doc, x0, y0, taille) {
+  const k = taille / 1228;
+  const X = (x) => x0 + (x - 338) * k;
+  const Y = (y) => y0 + (y - 248) * k;
+  const courbe = (couleur, [px, py], segments) => {
+    let x = px;
+    let y = py;
+    const relatifs = segments.map(([a, b, c, d, e, f]) => {
+      const r = [(a - x) * k, (b - y) * k, (c - x) * k, (d - y) * k, (e - x) * k, (f - y) * k];
+      x = e;
+      y = f;
+      return r;
+    });
+    doc.setFillColor(...couleur);
+    doc.lines(relatifs, X(px), Y(py), [1, 1], 'F', true);
+  };
+  doc.setFillColor(255, 255, 255); doc.setDrawColor(104, 100, 223); doc.setLineWidth(31 * k);
+  doc.circle(X(952), Y(862), 598 * k, 'FD');
+  doc.setFillColor(24, 24, 58);
+  doc.roundedRect(X(694), Y(528), 92 * k, 700 * k, 46 * k, 46 * k, 'F');
+  courbe([22, 178, 203], [742, 872], [[850, 780, 1000, 660, 1130, 625], [1190, 610, 1225, 630, 1205, 662], [1185, 700, 1140, 725, 1080, 732], [960, 745, 850, 800, 742, 872]]);
+  courbe([231, 139, 32], [742, 872], [[860, 940, 1000, 1010, 1110, 1025], [1180, 1035, 1235, 1055, 1233, 1080], [1230, 1110, 1170, 1118, 1120, 1105], [1000, 1075, 870, 960, 742, 872]]);
+  doc.setFillColor(104, 100, 223);
+  doc.circle(X(946), Y(878), 73 * k, 'F');
+}
+
+// Une page A4 : en-tête en haut, les deux adresses, le détail et le total au milieu, les mentions légales en pied.
+function composerFacture(doc, f) {
+  const t = ABO_FACTURE[f.langue === 'en' ? 'en' : 'fr'];
+  const locale = f.langue === 'en' ? 'en-GB' : 'fr-FR';
+  const euros = (c) => `${(c / 100).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+  const jour = String(f.date_emission).split('-').reverse().join('/');
+  const ecrire = (texte, x, y, options) => doc.text(pdfTexteSain(texte), x, y, options);
+  const police = (taille, gras, gris) => {
+    doc.setFont('helvetica', gras ? 'bold' : 'normal'); doc.setFontSize(taille);
+    if (gris) doc.setTextColor(105, 110, 125); else doc.setTextColor(24, 24, 58);
+  };
+  const trait = (y, epaisseur) => { doc.setDrawColor(0, 82, 106); doc.setLineWidth(epaisseur); doc.line(18, y, 192, y); };
+
+  dessinerMarque(doc, 18, 16, 20);
+  police(24, true); ecrire('KALEA', 43, 29.5);
+  police(22, true); ecrire(t.titre, 192, 23, { align: 'right' });
+  police(10); ecrire(`${t.numero} : ${f.numero}`, 192, 30, { align: 'right' }); ecrire(`${t.date} : ${jour}`, 192, 35.5, { align: 'right' });
+  trait(43, 0.8);
+
+  const bloc = (x, titre, lignes) => {
+    police(9, true, true); ecrire(titre.toUpperCase(), x, 58);
+    let y = 58;
+    lignes.forEach((ligne, i) => {
+      police(i ? 10 : 11, !i);
+      doc.splitTextToSize(pdfTexteSain(ligne), 77).forEach((morceau) => { y += 5.5; doc.text(morceau, x, y); });
+    });
+  };
+  const client = f.client || {};
+  bloc(18, t.emetteur, ABO_VENDEUR);
+  bloc(115, t.client, [client.nom, client.immatriculation, client.pays, client.email].filter(Boolean));
+
+  if (String(f.numero).startsWith('TEST-')) {
+    doc.setFillColor(253, 238, 222); doc.rect(18, 96, 174, 11, 'F');
+    police(12, true); ecrire(t.essai, 105, 103, { align: 'center' });
+  }
+
+  let y = 126;
+  doc.setFillColor(238, 243, 245); doc.rect(18, y, 174, 11, 'F');
+  police(10, true); ecrire(t.designation, 22, y + 7); ecrire(t.montant, 188, y + 7, { align: 'right' });
+  y += 11;
+  (f.lignes || []).forEach((ligne) => {
+    police(10.5);
+    const morceaux = doc.splitTextToSize(pdfTexteSain(aboLibelleLigne(ligne, t)), 130);
+    y += 9;
+    ecrire(euros(ligne.centimes), 188, y, { align: 'right' });
+    morceaux.forEach((morceau, i) => { if (i) y += 5.5; doc.text(morceau, 22, y); });
+  });
+  y += 7; trait(y, 0.3);
+  y += 6; doc.setFillColor(238, 243, 245); doc.rect(105, y, 87, 14, 'F');
+  police(13, true); ecrire(t.total, 109, y + 9); ecrire(euros(f.total_ttc_centimes), 188, y + 9, { align: 'right' });
+  y += 14;
+  if (Number(f.taux_tgc) > 0) { y += 7; police(10); ecrire(`${t.tgc} ${Number(f.taux_tgc)} %`, 109, y); ecrire(euros(f.tgc_centimes), 188, y, { align: 'right' }); }
+  y += 22; police(10); ecrire(t.paye, 18, y);
+
+  trait(272, 0.3);
+  police(8, false, true);
+  ABO_MENTIONS.forEach((ligne, i) => ecrire(ligne, 105, 278 + i * 4.5, { align: 'center' }));
+}
+
 async function telechargerFacture(f, bouton) {
   if (!f) return;
   bouton.disabled = true;
   try {
     const jsPDF = await loadJsPdfLib();
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-    const t = ABO_FACTURE[f.langue === 'en' ? 'en' : 'fr'];
-    const locale = f.langue === 'en' ? 'en-GB' : 'fr-FR';
-    const euros = (c) => `${(c / 100).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
-    const jour = String(f.date_emission).split('-').reverse().join('/');
-    const ecrire = (texte, x, y, options) => doc.text(pdfTexteSain(texte), x, y, options);
-    let y = 22;
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(20); ecrire('KALEA', 18, y);
-    ecrire(t.titre, 192, y, { align: 'right' });
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
-    ABO_VENDEUR.forEach((ligne) => { y += 5; ecrire(ligne, 18, y); });
-    if (String(f.numero).startsWith('TEST-')) { y += 10; doc.setFont('helvetica', 'bold'); doc.setFontSize(12); ecrire(t.essai, 18, y); doc.setFont('helvetica', 'normal'); }
-    y += 12; doc.setFontSize(10);
-    ecrire(`${t.numero} : ${f.numero}`, 18, y); ecrire(`${t.date} : ${jour}`, 192, y, { align: 'right' });
-    y += 10; doc.setFont('helvetica', 'bold'); ecrire(t.client, 18, y); doc.setFont('helvetica', 'normal');
-    const client = f.client || {};
-    [client.nom, client.immatriculation, client.pays, client.email].filter(Boolean).forEach((ligne) => { y += 5; ecrire(ligne, 18, y); });
-    y += 14; doc.setFont('helvetica', 'bold'); ecrire(t.designation, 18, y); ecrire(t.montant, 192, y, { align: 'right' });
-    doc.setLineWidth(0.4); doc.line(18, y + 2.5, 192, y + 2.5); doc.setFont('helvetica', 'normal'); y += 3;
-    (f.lignes || []).forEach((ligne) => { y += 7; ecrire(aboLibelleLigne(ligne, t), 18, y); ecrire(euros(ligne.centimes), 192, y, { align: 'right' }); });
-    y += 5; doc.line(18, y, 192, y);
-    y += 8; doc.setFont('helvetica', 'bold'); ecrire(t.total, 18, y); ecrire(euros(f.total_ttc_centimes), 192, y, { align: 'right' });
-    doc.setFont('helvetica', 'normal');
-    if (Number(f.taux_tgc) > 0) { y += 6; ecrire(`${t.tgc} ${Number(f.taux_tgc)} %`, 18, y); ecrire(euros(f.tgc_centimes), 192, y, { align: 'right' }); }
-    y += 12; ecrire(t.paye, 18, y);
+    composerFacture(doc, f);
     await telechargerFichierBinaire(doc.output('blob'), `facture-${f.numero}.pdf`, 'application/pdf');
   } catch (err) {
     showToast(trad('Impossible de préparer la facture :') + ' ' + (err && err.message ? err.message : ''));
