@@ -21,7 +21,7 @@
   conditions réelles.
 -->
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-mX2z19qpqaGlRTmzrWpCqAKNfsmtl2r+U1Fe8RVnKAo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tiayvmnodsbygmuemeuy.supabase.co; connect-src 'self' https://tiayvmnodsbygmuemeuy.supabase.co wss://tiayvmnodsbygmuemeuy.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-j64K32e6+wKAa51B4svqy9aykpTgbVJt7ul/oHQ0H5k='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tiayvmnodsbygmuemeuy.supabase.co; connect-src 'self' https://tiayvmnodsbygmuemeuy.supabase.co wss://tiayvmnodsbygmuemeuy.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
 <link rel="stylesheet" href="./admin-sombre.css">
 <script src="./theme.js"></script>
@@ -192,6 +192,9 @@
       </a>
       <a data-path="tco" href="#" class="nav-lien flex items-center gap-space-sm px-space-sm py-space-sm min-h-[44px] rounded text-inverse-on-surface/80 hover:bg-surface-variant/20 hover:text-surface-bright transition-colors">
         <span class="material-symbols-outlined text-[20px]">receipt_long</span><span class="font-label-md text-label-md">Audit TCO &amp; Facturation</span>
+      </a>
+      <a data-path="abonnements" href="#" class="nav-lien flex items-center gap-space-sm px-space-sm py-space-sm min-h-[44px] rounded text-inverse-on-surface/80 hover:bg-surface-variant/20 hover:text-surface-bright transition-colors">
+        <span class="material-symbols-outlined text-[20px]">credit_card</span><span class="font-label-md text-label-md">Abonnements</span>
       </a>
       <a data-path="ocr" href="#" class="nav-lien flex items-center gap-space-sm px-space-sm py-space-sm min-h-[44px] rounded text-inverse-on-surface/80 hover:bg-surface-variant/20 hover:text-surface-bright transition-colors">
         <span class="material-symbols-outlined text-[20px]">document_scanner</span><span class="font-label-md text-label-md">Carnets &amp; OCR</span>
@@ -754,6 +757,132 @@
               </thead>
               <tbody id="ocr-corps-tableau" class="divide-y divide-surface-container-low"></tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════ VUE : Abonnements (Stancer) — logique dans admin-abonnements.js ═══════ -->
+      <section id="vue-abonnements" class="hidden flex flex-col gap-space-lg">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+          <div>
+            <div class="flex items-center gap-space-xs text-primary font-code-sm text-code-sm uppercase tracking-wider mb-1">
+              <span class="material-symbols-outlined text-[16px]">credit_card</span><span>Paiements gérés par KALEA</span>
+            </div>
+            <h1 class="font-headline-lg text-headline-lg text-on-surface">Abonnements</h1>
+            <p class="font-body-md text-body-md text-on-surface-variant max-w-3xl mt-1">Les abonnements prélevés par carte via Stancer. Les abonnés Stripe restent listés dans « Audit TCO &amp; Facturation ».</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-space-sm self-start md:self-auto">
+            <div class="flex items-center p-1 gap-1 rounded bg-surface-container-lowest shadow-sm" role="group" aria-label="Abonnements affichés">
+              <button type="button" data-abo-mode="live" class="min-h-[44px] px-space-md rounded font-label-md text-label-md">Réels</button>
+              <button type="button" data-abo-mode="test" class="min-h-[44px] px-space-md rounded font-label-md text-label-md">Essais</button>
+            </div>
+            <button id="abo-rafraichir" type="button" class="h-11 px-space-md rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md shadow-sm flex items-center gap-space-xs transition-colors">
+              <span class="material-symbols-outlined text-[18px]">sync</span><span>Actualiser</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="abo-erreur" role="alert" class="hidden p-space-md rounded-xl bg-error-container text-on-error-container font-body-md text-body-md"></div>
+
+        <div id="abo-contenu" class="flex flex-col gap-space-lg">
+          <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+            <div class="min-w-0">
+              <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Nouveaux abonnés encaissés par</span>
+              <div id="abo-prestataire" class="font-headline-md text-headline-md text-on-surface">—</div>
+              <p id="abo-prestataire-detail" class="font-body-sm text-body-sm text-on-surface-variant max-w-2xl"></p>
+              <p id="abo-reglages" class="font-body-sm text-body-sm text-on-surface-variant mt-space-xs"></p>
+            </div>
+            <button id="abo-bascule" type="button" disabled class="min-h-[44px] px-space-md rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors flex items-center justify-center gap-space-xs shrink-0 disabled:opacity-50">
+              <span class="material-symbols-outlined text-[18px]">swap_horiz</span><span id="abo-bascule-libelle">Interrupteur</span>
+            </button>
+          </div>
+
+          <p id="abo-avertissement-essais" class="hidden p-space-md rounded-xl bg-surface-container text-on-surface font-body-sm text-body-sm">Vous regardez les <strong>essais</strong> : cartes factices, aucun argent réel.</p>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-space-md">
+            <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-space-sm text-on-surface-variant">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider">Abonnés en cours</span>
+                <span class="p-1.5 rounded-lg bg-surface-container-low text-primary material-symbols-outlined text-[20px]">group</span>
+              </div>
+              <span id="abo-kpi-actifs" class="font-headline-md text-headline-md text-on-surface mt-space-md">—</span>
+              <span id="abo-kpi-actifs-detail" class="font-body-sm text-body-sm text-on-surface-variant">Actifs et en retard</span>
+            </div>
+            <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-space-sm text-on-surface-variant">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider">Revenu mensuel</span>
+                <span class="p-1.5 rounded-lg bg-surface-container-low text-secondary material-symbols-outlined text-[20px]">trending_up</span>
+              </div>
+              <span id="abo-kpi-revenu" class="font-headline-md text-headline-md text-on-surface mt-space-md">—</span>
+              <span id="abo-kpi-revenu-detail" class="font-body-sm text-body-sm text-on-surface-variant">Mensualités des abonnements en cours</span>
+            </div>
+            <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-space-sm text-on-surface-variant">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider">Encaissé ce mois</span>
+                <span class="p-1.5 rounded-lg bg-surface-container-low text-secondary material-symbols-outlined text-[20px]">payments</span>
+              </div>
+              <span id="abo-kpi-encaisse" class="font-headline-md text-headline-md text-on-surface mt-space-md">—</span>
+              <span id="abo-kpi-encaisse-detail" class="font-body-sm text-body-sm text-on-surface-variant"></span>
+            </div>
+            <div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-space-sm text-on-surface-variant">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider">À traiter</span>
+                <span class="p-1.5 rounded-lg bg-surface-container-low text-error material-symbols-outlined text-[20px]">warning</span>
+              </div>
+              <span id="abo-kpi-traiter" class="font-headline-md text-headline-md text-on-surface mt-space-md">—</span>
+              <span id="abo-kpi-traiter-detail" class="font-body-sm text-body-sm text-on-surface-variant">Détail ci-dessous</span>
+            </div>
+          </div>
+
+          <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm">
+            <h2 class="font-headline-md text-headline-md text-on-surface">À traiter</h2>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">Paiements refusés, échéances oubliées depuis plus de 7 jours, remboursements à faire (90 derniers jours).</p>
+            <ul id="abo-a-traiter" class="flex flex-col gap-space-sm"></ul>
+          </div>
+
+          <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+            <div class="p-space-lg">
+              <h2 class="font-headline-md text-headline-md text-on-surface">Abonnements</h2>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">Les paiements en retard en premier, puis par date d’échéance.</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left font-body-sm text-body-sm">
+                <thead>
+                  <tr class="bg-surface-container-low text-on-surface-variant uppercase font-label-sm text-label-sm">
+                    <th class="py-3 px-space-md">Organisation</th>
+                    <th class="py-3 px-space-md">Offre</th>
+                    <th class="py-3 px-space-md text-right">Mensualité</th>
+                    <th class="py-3 px-space-md text-right">Prochain prélèvement</th>
+                    <th class="py-3 px-space-md">Statut</th>
+                    <th class="py-3 px-space-md">Échéance</th>
+                    <th class="py-3 px-space-md">Carte</th>
+                  </tr>
+                </thead>
+                <tbody id="abo-corps-abonnements" class="divide-y divide-surface-container-low"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+            <div class="p-space-lg">
+              <h2 class="font-headline-md text-headline-md text-on-surface">Derniers paiements</h2>
+              <p class="font-body-sm text-body-sm text-on-surface-variant">Les 50 plus récents.</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left font-body-sm text-body-sm">
+                <thead>
+                  <tr class="bg-surface-container-low text-on-surface-variant uppercase font-label-sm text-label-sm">
+                    <th class="py-3 px-space-md">Date</th>
+                    <th class="py-3 px-space-md">Organisation</th>
+                    <th class="py-3 px-space-md">Motif</th>
+                    <th class="py-3 px-space-md text-right">Montant</th>
+                    <th class="py-3 px-space-md">Résultat</th>
+                    <th class="py-3 px-space-md">Facture</th>
+                  </tr>
+                </thead>
+                <tbody id="abo-corps-paiements" class="divide-y divide-surface-container-low"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
@@ -1952,11 +2081,12 @@ function allerA(chemin, depuisHistorique = false) {
   }
   el('console').classList.remove('menu-ouvert'); // téléphone : le tiroir se referme après le choix
   document.querySelectorAll('main > div > section[id^="vue-"]').forEach((s) => s.classList.add('hidden'));
-  const cible = chemin === 'clients' ? 'vue-clients' : chemin === 'support' ? 'vue-support' : chemin === 'parc' ? 'vue-parc' : chemin === 'tco' ? 'vue-tco' : chemin === 'ocr' ? 'vue-ocr' : chemin === 'stock' ? 'vue-stock' : chemin === 'telemetrie' ? 'vue-telemetrie' : chemin === 'ia' ? 'vue-ia' : chemin === 'infra' ? 'vue-infra' : chemin === 'marketing' ? 'vue-marketing' : chemin === 'plans' ? 'vue-plans' : 'vue-bientot';
+  const cible = chemin === 'clients' ? 'vue-clients' : chemin === 'support' ? 'vue-support' : chemin === 'parc' ? 'vue-parc' : chemin === 'tco' ? 'vue-tco' : chemin === 'ocr' ? 'vue-ocr' : chemin === 'abonnements' ? 'vue-abonnements' : chemin === 'stock' ? 'vue-stock' : chemin === 'telemetrie' ? 'vue-telemetrie' : chemin === 'ia' ? 'vue-ia' : chemin === 'infra' ? 'vue-infra' : chemin === 'marketing' ? 'vue-marketing' : chemin === 'plans' ? 'vue-plans' : 'vue-bientot';
   el(cible).classList.remove('hidden');
   if (chemin === 'parc') chargerParc();
   if (chemin === 'tco') chargerTco();
   if (chemin === 'ocr') chargerOcr();
+  if (chemin === 'abonnements') chargerAbonnements();
   if (chemin === 'stock') chargerStock();
   if (chemin === 'telemetrie') chargerTelemetrie();
   if (chemin === 'ia') chargerIa();
@@ -4420,6 +4550,7 @@ el('correction-valider')?.addEventListener('click', async () => {
 demarrer();
 </script>
 <script src="./admin-plan-export.js?v=8301b4cc4d70"></script>
+<script src="./admin-abonnements.js?v=9b72ddb2abc9"></script>
 <script src="./bouton-theme.js"></script>
 </body>
 </html>
