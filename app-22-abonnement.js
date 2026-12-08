@@ -128,7 +128,7 @@ function aboLignesEnCours(d) {
     const ajustement = !solde ? ''
       : total > 0 && total < 50 ? tR('les {montant} restants seront ajoutés au mois suivant', { montant: aboEuros(total) })
       : total < 0 ? tR('{montant} resteront à déduire les mois suivants', { montant: aboEuros(-total) })
-      : solde > 0 ? tR('dont {montant} de régularisation au prorata', { montant: aboEuros(solde) })
+      : solde > 0 ? tR('dont {montant} de régularisation', { montant: aboEuros(solde) })
       : tR('après {montant} déduits', { montant: aboEuros(-solde) });
     lignes.push(aboLigne('calendrier', esc(tR('Prochain prélèvement : {montant}', { montant: aboEuros(prochain) })),
       esc(tR('le {date}', { date: aboDate(d.echeance) })) + (ajustement ? `, ${esc(ajustement)}` : ''), ''));
