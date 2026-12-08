@@ -359,10 +359,7 @@ function importBrancherBandeau(root) {
 
 async function importAbonnementStripeEnCours() {
   if (estInstitution()) return false;
-  try {
-    const { data } = await sb.from('companies').select('stripe_subscription_id').eq('id', UI.companyId).maybeSingle();
-    return Boolean(data && data.stripe_subscription_id);
-  } catch (err) { return false; }
+  return abonnementFactureLesMachines();
 }
 
 function importLibelleAction(action) {

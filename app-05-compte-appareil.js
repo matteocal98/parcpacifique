@@ -295,6 +295,7 @@ function forfaitDemande() {
 // réel observé, où le retour de Stripe tombait sur l'écran de connexion. Le nom
 // de l'offre vient de OFFRES_LIBELLES — jamais recopié.
 function messageForfaitConnexion() {
+  if (paiementDemande()) return trad('Connectez-vous pour voir le résultat de votre paiement.');
   const forfait = forfaitDemande();
   const nom = forfait ? offreNom(forfait) : null;
   if (!nom) return '';
@@ -310,6 +311,7 @@ function nettoyerParametres() {
     const parametres = new URLSearchParams(location.search || '');
     parametres.delete(FORFAIT_PARAM);
     parametres.delete(ABONNEMENT_PARAM);
+    parametres.delete(PAIEMENT_PARAM);
     const reste = parametres.toString();
     history.replaceState(null, '', location.pathname + (reste ? '?' + reste : '') + (location.hash || ''));
   } catch (err) { /* sans conséquence : au pire la confirmation reviendra */ }
@@ -355,7 +357,7 @@ function afficherFenetreConfirmation(titre, corps) {
   overlay.innerHTML = `
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="forfait-titre">
       <h2 id="forfait-titre">${titre}</h2>
-      <p class="sub">${corps}</p>
+      <p class="sub" data-essentiel>${corps}</p>
       <div class="modal-actions">
         <button type="button" class="primary" id="forfait-continuer">${trad('Continuer vers le parc')}</button>
       </div>
@@ -424,6 +426,14 @@ async function annoncerRetourPortail() {
 // paiement, l'information la plus forte. Les deux paramètres sont consommés.
 async function annoncerForfait() {
   if (forfaitAnnonce) return;
+  // Retour de la page de paiement Stancer : le résultat est demandé au serveur (voir app-22-abonnement.js).
+  const paiement = paiementDemande();
+  if (paiement) {
+    forfaitAnnonce = true;
+    nettoyerParametres();
+    await annoncerPaiement(paiement);
+    return;
+  }
   const forfait = forfaitDemande();
   const retourPortail = forfait ? false : abonnementRetour();
   if (!forfait && !retourPortail) return;

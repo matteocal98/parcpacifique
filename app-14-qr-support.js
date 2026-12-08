@@ -2265,6 +2265,8 @@ async function boot(toastMessage) {
   // donc derrière une fenêtre que l'on peut fermer — l'accès au parc n'est
   // jamais bloqué. Le palier est relu avant de l'annoncer.
   annoncerForfait();
+  // Quel prestataire pour cette société (« Mon abonnement » pour Stancer) — sans bloquer l'ouverture.
+  rafraichirAbonnement();
 
   // ★ UNE INVITATION DÉJÀ CONNECTÉ : le bloc se pose sur l'application. Sans ce
   //   contrôle, un lien d'invitation ouvert par une personne connectée ne

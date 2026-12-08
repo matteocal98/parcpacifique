@@ -182,6 +182,7 @@ VIEWS.account = {
           ${(modifiable && !admin) ? `<div class="ui-aide">${trad('La raison sociale, le numéro d\'immatriculation, le pays et la devise ne sont modifiables que par l\'administrateur.')}</div>` : ''}
           <div class="ui-aide" id="acc-societe-msg" role="status" aria-live="polite"></div>
           <div><button type="button" class="ui-btn ui-btn-plein" id="acc-save-societe"${bloque}>${trad('Enregistrer les modifications')}</button></div>
+          ${aboSectionVisible() ? '' : `
           <div class="ui-liste">
           <div class="ui-ligne is-deux">
             <div class="ui-ligne-id">
@@ -203,7 +204,7 @@ VIEWS.account = {
               </div>
             </div>
           </div>` : ''}
-          ${(admin && PALIERS_PAYANTS.indexOf(plan) !== -1 && !estInstitution() && !estAppliIOS()) ? `
+          ${(admin && PALIERS_PAYANTS.indexOf(plan) !== -1 && !estInstitution() && !estAppliIOS() && !aboStancer()) ? `
           <div class="ui-ligne is-deux">
             <div class="ui-ligne-id">
               <div class="ui-ligne-textes">
@@ -214,7 +215,7 @@ VIEWS.account = {
             </div>
             <div class="ui-ligne-action"><button type="button" class="ui-btn ui-btn-pastille" id="acc-portail">${picto('export')}<span>${trad('Gérer mon abonnement')}</span></button></div>
           </div>` : ''}
-          </div>
+          </div>`}
         </div>
       </section>
 
@@ -276,6 +277,8 @@ VIEWS.account = {
       </section>
       </div>
       <div class="ui-colonne">
+
+      ${aboSectionHtml()}
 
       <!-- ── ÉQUIPE ────────────────────────────────────────────────
            Qui peut quoi, et ce que l'écran a le droit de proposer. Les rôles et
@@ -438,6 +441,8 @@ VIEWS.account = {
     });
   }
     root.querySelector('#acc-portail')?.addEventListener('click', () => ouvrirPortailAbonnement());
+    brancherAbonnement(root);
+    rafraichirAbonnement();
     habillerSelect(root.querySelector('#acc-activity'), trad('Activité principale'));
     // ★ LE NAVIGATEUR NE DOIT PAS REMPLIR CES DEUX CHAMPS À LA PLACE DE L'UTILISATEUR. Chrome reconnaît « un champ
     //   e-mail + un champ mot de passe » comme un formulaire de connexion et y recopie l'identifiant enregistré : le

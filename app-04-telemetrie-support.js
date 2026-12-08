@@ -1739,6 +1739,19 @@ function openUpgradeNotice(companyId, message) {
         ? `<button type="button" class="offre-bouton is-neutre" disabled>${trad('Votre offre actuelle')}</button>`
         : (o.cle === 'free' ? '' : `<div class="ui-aide">${trad('Géré par l\'administrateur')}</div>`);
     }
+    // Stancer : l'abonnement se gère dans « Mon compte » ; on souscrit ou on change d'offre ici.
+    if (aboStancer()) {
+      const enCours = aboEnCours();
+      if (estActuelle) {
+        return enCours
+          ? `<button type="button" class="offre-bouton is-secondaire js-abo-gerer">${trad('Gérer mon abonnement')}</button>`
+          : `<button type="button" class="offre-bouton is-neutre" disabled>${trad('Votre offre actuelle')}</button>`;
+      }
+      const visee = offrePayanteVisantCle(o.cle);
+      if (!visee) return '';
+      const classeAbo = o.recommandee ? 'offre-bouton is-primaire' : 'offre-bouton is-accent';
+      return `<button type="button" class="${classeAbo} ${enCours ? 'js-offre-changer' : 'js-abo-souscrire'}" id="forfait-changer-offre-${visee.cle}" data-offre="${visee.cle}">${trad(visee.bouton)}</button>`;
+    }
     if (estActuelle) {
       // Sur SA PROPRE carte : un vrai accès au portail plutôt qu'un bouton
       // désactivé — plus intuitif que d'aller le chercher sur une autre
@@ -1862,6 +1875,12 @@ function openUpgradeNotice(companyId, message) {
       document.getElementById('forfait-msg')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   });
+  overlay.querySelectorAll('.js-abo-gerer').forEach((bouton) => {
+    bouton.addEventListener('click', () => { overlay.remove(); UI.view = 'account'; renderApp(); });
+  });
+  overlay.querySelectorAll('.js-abo-souscrire').forEach((bouton) => {
+    bouton.addEventListener('click', () => { overlay.remove(); ouvrirSouscription(bouton.dataset.offre); });
+  });
   overlay.querySelectorAll('.js-offre-changer').forEach((bouton) => {
     bouton.addEventListener('click', async () => {
       await changerOffreAbonnement(bouton.dataset.offre, bouton, 'forfait-msg', overlay);
@@ -1879,6 +1898,9 @@ function openUpgradeNotice(companyId, message) {
     if (!lien || !urlPaiement[offre.cle]) return;
     lien.addEventListener('click', async (evenement) => {
       evenement.preventDefault();
+      // Jamais de lien Stripe pour une société passée chez Stancer (fenêtre ouverte avant la réponse du serveur).
+      await chargerAbonnement();
+      if (aboStancer()) { overlay.remove(); openUpgradeNotice(companyId); return; }
       let palier = null;
       try { palier = await relirePalier(); } catch (err) { /* réseau : on laisse payer */ }
       if (palier && palier !== 'free') {

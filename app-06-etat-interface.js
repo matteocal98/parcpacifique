@@ -893,6 +893,23 @@ function synchroniserMachinesStripe() {
   } catch (err) { /* sans conséquence : voir ci-dessus */ }
 }
 
+// Un abonnement (Stripe ou Stancer) facturera-t-il les machines en plus ? En cas de doute (réseau), non.
+// Un membre qui n'est pas l'administrateur ne lit pas l'abonnement Stancer : on le prévient dès que la société en dépend.
+async function abonnementFactureLesMachines() {
+  await chargerAbonnement();
+  if (aboStancer()) {
+    if (!estAdministrateur()) return true;
+    const d = aboEnCours();
+    return Boolean(d && !d.resiliation_demandee_le);
+  }
+  try {
+    const { data } = await sb.from('companies').select('stripe_subscription_id').eq('id', UI.companyId).maybeSingle();
+    return Boolean(data && data.stripe_subscription_id);
+  } catch (err) {
+    return false;
+  }
+}
+
 // true = l'ajout peut continuer. Une confirmation n'est demandée que si CETTE machine sera réellement facturée en plus :
 // offre à supplément, au-delà des machines incluses, et abonnement Stripe en cours (une offre accordée à la main ou une
 // institution facturée sur facture ne déclenche aucune facturation automatique).
@@ -901,12 +918,7 @@ async function confirmerMachineEnPlus() {
   const avant = machinesEnPlusFacturees(plan, UI.machines.length);
   const apres = machinesEnPlusFacturees(plan, UI.machines.length + 1);
   if (apres <= avant || estInstitution()) return true;
-  try {
-    const { data } = await sb.from('companies').select('stripe_subscription_id').eq('id', UI.companyId).maybeSingle();
-    if (!data || !data.stripe_subscription_id) return true;
-  } catch (err) {
-    return true;
-  }
+  if (!(await abonnementFactureLesMachines())) return true;
   // Prix de CETTE machine (la suivante) : avec les tranches d'Enterprise, il baisse à mesure que le parc grandit.
   const prix = prixEuros(montantMachinesEnPlus(plan, apres) - montantMachinesEnPlus(plan, avant));
   return window.confirm(tR('Cette machine dépasse celles incluses dans votre offre : elle est facturée {prix} par mois en plus, au prorata du mois en cours, sur votre prochaine facture. Ajouter la machine ?', { prix }));
@@ -941,6 +953,13 @@ async function changerOffreAbonnement(cle, bouton, idMessage, overlay) {
   if (!window.confirm(question)) return;
   dire('');
   if (bouton) bouton.disabled = true;
+  if (aboStancer()) {
+    const r = await demanderAbonnement({ action: 'changer_offre', offre: cle });
+    if (bouton) bouton.disabled = false;
+    if (r.statut === 'ok') { if (overlay) overlay.remove(); await chargerAbonnement(); boot(trad('Offre modifiée')); return; }
+    dire(messageAbonnement(r));
+    return;
+  }
   try {
     const { data, error } = await sb.functions.invoke('stripe-sync-machines', { method: 'POST', body: { action: 'changer_offre', offre: cle } });
     let reponse = data;
