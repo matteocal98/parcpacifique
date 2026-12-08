@@ -51,6 +51,16 @@ async function rafraichirAbonnement() {
   if (JSON.stringify(ABO) !== avant && (UI.view === 'account' || UI.view === 'abonnement')) renderApp();
 }
 
+// Une machine ajoutée, archivée, restaurée ou supprimée : le serveur recompte tout de suite, sans attendre le matin.
+async function recompterMachinesStancer() {
+  try {
+    await chargerAbonnement();
+    if (!aboStancer()) return;
+    await sb.functions.invoke('stancer-abonnement', { method: 'POST', body: { action: 'machines' } });
+    await rafraichirAbonnement();
+  } catch (err) { /* réseau : la tournée quotidienne rattrapera */ }
+}
+
 // ── Mise en forme ─────────────────────────────────────────────────────────────
 const aboEuros = (centimes) => prixEuros((Number(centimes) || 0) / 100);
 
@@ -92,7 +102,7 @@ function aboLignesEnCours(d) {
   const statut = retard ? ['is-retard', trad('Paiement en attente')]
     : resilie ? ['is-bientot', trad('Résiliation demandée')]
     : ['is-ok', trad('ACTIF')];
-  const enPlus = phraseMachinesEnPlus();
+  const enPlus = phraseMachinesEnPlus(d.offre, d.machines_facturees);
   const solde = Number(d.solde_centimes) || 0;
   // Sous 0,50 € (refusé par Stancer), le serveur ne prélève rien et reporte la somme sur le mois suivant.
   const total = (Number(d.mensuel_centimes) || 0) + solde;

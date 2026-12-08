@@ -891,12 +891,13 @@ function prixEuros(montant) {
   return `${Number(montant).toLocaleString(localeActive(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 }
 
-// Prévient le serveur que le nombre de machines a changé. Jamais bloquant : une erreur est sans conséquence, la tâche
-// quotidienne de rattrapage corrigera l'abonnement.
+// Prévient le serveur que le nombre de machines a changé (abonnement Stripe ou Stancer). Jamais bloquant : une erreur est
+// sans conséquence, la tâche quotidienne de rattrapage corrigera l'abonnement.
 function synchroniserMachinesStripe() {
   try {
     Promise.resolve(sb.functions.invoke('stripe-sync-machines', { method: 'POST' })).catch(() => {});
   } catch (err) { /* sans conséquence : voir ci-dessus */ }
+  recompterMachinesStancer();
 }
 
 // Un abonnement (Stripe ou Stancer) facturera-t-il les machines en plus ? En cas de doute (réseau), non.
@@ -919,7 +920,7 @@ async function abonnementFactureLesMachines() {
 // true = l'ajout peut continuer. Une confirmation n'est demandée que si CETTE machine sera réellement facturée en plus :
 // offre à supplément, au-delà des machines incluses, et abonnement Stripe en cours (une offre accordée à la main ou une
 // institution facturée sur facture ne déclenche aucune facturation automatique).
-async function confirmerMachineEnPlus() {
+async function confirmerMachineEnPlus(restauration) {
   const plan = UI.companyPlan;
   const avant = machinesEnPlusFacturees(plan, UI.machines.length);
   const apres = machinesEnPlusFacturees(plan, UI.machines.length + 1);
@@ -927,17 +928,20 @@ async function confirmerMachineEnPlus() {
   if (!(await abonnementFactureLesMachines())) return true;
   // Prix de CETTE machine (la suivante) : avec les tranches d'Enterprise, il baisse à mesure que le parc grandit.
   const prix = prixEuros(montantMachinesEnPlus(plan, apres) - montantMachinesEnPlus(plan, avant));
-  return window.confirm(tR('Cette machine dépasse celles incluses dans votre offre : elle est facturée {prix} par mois en plus, au prorata du mois en cours, sur votre prochaine facture. Ajouter la machine ?', { prix }));
+  return window.confirm(restauration
+    ? tR('Cette machine dépasse celles incluses dans votre offre : elle est facturée {prix} par mois en plus, au prorata du mois en cours, sur votre prochaine facture. Restaurer la machine ?', { prix })
+    : tR('Cette machine dépasse celles incluses dans votre offre : elle est facturée {prix} par mois en plus, au prorata du mois en cours, sur votre prochaine facture. Ajouter la machine ?', { prix }));
 }
 
 // Une ligne pour « Mon compte » : « 8 machines : 5 incluses + 3 en plus (+ 6,00 € par mois) ». Vide s'il n'y a rien en plus.
-function phraseMachinesEnPlus() {
+// « Mon abonnement » passe l'offre et le nombre FACTURÉS par le serveur, pour ne jamais contredire le montant affiché.
+function phraseMachinesEnPlus(offre = UI.companyPlan, n = UI.machines.length) {
   if (estInstitution()) return '';
-  const plan = String(UI.companyPlan || '').toLowerCase();
-  const enPlus = machinesEnPlusFacturees(plan, UI.machines.length);
+  const plan = String(offre || '').toLowerCase();
+  const enPlus = machinesEnPlusFacturees(plan, n);
   if (enPlus <= 0) return '';
   return tR('{n} machines : {incluses} incluses + {enPlus} en plus (+ {montant} par mois)', {
-    n: UI.machines.length, incluses: INCLUSES_OFFRES[plan], enPlus, montant: prixEuros(montantMachinesEnPlus(plan, enPlus)),
+    n, incluses: INCLUSES_OFFRES[plan], enPlus, montant: prixEuros(montantMachinesEnPlus(plan, enPlus)),
   });
 }
 

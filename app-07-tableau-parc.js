@@ -1601,6 +1601,8 @@ document.addEventListener('click', async (e) => {
   const machine = (UI.machinesArchivees || []).find((m) => String(m.id) === String(bouton.getAttribute('data-restaurer-machine')));
   if (!machine) return;
   bouton.disabled = true;
+  // Restaurer peut ajouter un supplément : même confirmation qu'à l'ajout.
+  if (!(await confirmerMachineEnPlus(true))) { bouton.disabled = false; return; }
   const { error } = await sb.from('machines').update({ archived: false, archived_at: null }).eq('id', machine.id);
   if (error) { bouton.disabled = false; showToast(trad('Restauration impossible :') + ' ' + error.message); return; }
   synchroniserMachinesStripe();
