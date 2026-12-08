@@ -21,7 +21,7 @@
   conditions réelles.
 -->
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-j64K32e6+wKAa51B4svqy9aykpTgbVJt7ul/oHQ0H5k='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tiayvmnodsbygmuemeuy.supabase.co; connect-src 'self' https://tiayvmnodsbygmuemeuy.supabase.co wss://tiayvmnodsbygmuemeuy.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-aGt76nI98CNqDEmNjFP9dZKvRKRWGJWbtGks4UNi5QA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tiayvmnodsbygmuemeuy.supabase.co; connect-src 'self' https://tiayvmnodsbygmuemeuy.supabase.co wss://tiayvmnodsbygmuemeuy.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
 <link rel="stylesheet" href="./admin-sombre.css">
 <script src="./theme.js"></script>
@@ -687,6 +687,7 @@
               <div>
                 <div class="text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">MRR réel</div>
                 <span id="tco-kpi-mrr" class="font-telemetry-stat text-telemetry-stat text-primary font-bold block mt-1">—</span>
+                <span id="tco-kpi-mrr-detail" class="font-body-sm text-body-sm text-on-surface-variant block"></span>
               </div>
             </div>
           </div>
@@ -3139,9 +3140,23 @@ async function chargerTco() {
 // commentaire d'en-tête). Chargé séparément de chargerTco() ci-dessus,
 // après le rendu du registre TCO, pour ne jamais bloquer le reste de la
 // page si Stripe répond lentement ou pas du tout.
+// Revenu mensuel des abonnés prélevés par KALEA via Stancer (argent réel seulement), en euros.
+async function revenuMensuelStancer() {
+  const { data, error } = await sb.from('abonnements').select('mensuel_centimes').eq('mode', 'live').in('statut', ['actif', 'en_retard']);
+  if (error) { console.error(error); return null; }
+  return data.reduce((s, a) => s + a.mensuel_centimes, 0) / 100;
+}
+function afficherMrr(parDevise, detail) {
+  const devises = Object.keys(parDevise);
+  el('tco-kpi-mrr').innerHTML = devises.length
+    ? devises.map((d) => echapper(formatMontant(Math.round(parDevise[d]), d))).join('<br>') : '0';
+  el('tco-kpi-mrr-detail').textContent = detail;
+}
+
 async function chargerFacturationStripe() {
   const zone = el('tco-stripe-corps');
   zone.innerHTML = '<p class="font-body-sm text-body-sm text-on-surface-variant">Interrogation de Stripe…</p>';
+  const stancer = await revenuMensuelStancer();
   const { data: { session } } = await sb.auth.getSession();
   let corps;
   try {
@@ -3153,6 +3168,8 @@ async function chargerFacturationStripe() {
     if (!reponse.ok) throw new Error(corps.error || String(reponse.status));
   } catch (e) {
     zone.innerHTML = `<p class="font-body-sm text-body-sm text-error">Impossible d'interroger Stripe : ${echapper(e.message)}</p>`;
+    if (stancer > 0) afficherMrr({ EUR: stancer }, 'Stripe ne répond pas : abonnés Stancer seulement');
+    else { el('tco-kpi-mrr').textContent = '—'; el('tco-kpi-mrr-detail').textContent = ''; }
     return;
   }
   const abonnements = corps.abonnements || [];
@@ -3165,9 +3182,9 @@ async function chargerFacturationStripe() {
     if (a.erreur || a.montant_mensuel == null) return;
     parDevise[a.devise] = (parDevise[a.devise] || 0) + a.montant_mensuel;
   });
-  const devisesMrr = Object.keys(parDevise);
-  el('tco-kpi-mrr').innerHTML = devisesMrr.length
-    ? devisesMrr.map((d) => echapper(formatMontant(Math.round(parDevise[d]), d))).join('<br>') : '0';
+  if (stancer > 0) parDevise.EUR = (parDevise.EUR || 0) + stancer;
+  afficherMrr(parDevise, stancer === null ? 'Stancer illisible : total sans Stancer'
+    : stancer > 0 ? `dont ${formatMontant(Math.round(stancer), 'EUR')} par Stancer` : '');
 
   if (!abonnements.length) {
     zone.innerHTML = '<p class="font-body-sm text-body-sm text-on-surface-variant">Aucune société avec un abonnement Stripe pour l\'instant.</p>';
@@ -4550,7 +4567,7 @@ el('correction-valider')?.addEventListener('click', async () => {
 demarrer();
 </script>
 <script src="./admin-plan-export.js?v=8301b4cc4d70"></script>
-<script src="./admin-abonnements.js?v=9b72ddb2abc9"></script>
+<script src="./admin-abonnements.js?v=e869ba418644"></script>
 <script src="./bouton-theme.js"></script>
 </body>
 </html>

@@ -19,7 +19,7 @@ const ABOA_RESULTATS = {
   prevu: ['Page non payée', 'bg-surface-container text-on-surface-variant'],
   abandonne: ['Abandonné', 'bg-surface-container text-on-surface-variant'],
 };
-const ABOA_ALERTES = ['paiement_a_rembourser', 'double_paiement_a_rembourser', 'montant_incoherent', 'solde_final_impaye'];
+const ABOA_ALERTES = ['paiement_a_rembourser', 'double_paiement_a_rembourser', 'montant_incoherent', 'solde_final_impaye', 'paiement_apres_suppression'];
 // Mêmes délais que le serveur (_shared/abonnement-logique.ts).
 const ABOA_SEUIL_CENTIMES = 50;
 const ABOA_RETARD_MAXIMAL_JOURS = 7;
@@ -97,13 +97,15 @@ function aboaATraiter(abonnements) {
   }
   for (const e of ABOA.alertes) {
     const a = parId.get(e.abonnement_id);
-    if (a && a.mode !== ABOA_MODE) continue;
     const d = e.detail || {};
+    const mode = a ? a.mode : d.mode;
+    if (mode && mode !== ABOA_MODE) continue;
     let titre = 'À rembourser';
     let texte = '';
     if (e.quoi === 'paiement_a_rembourser') texte = `${aboaEuros(d.centimes)} encaissés alors que rien n’était dû. À rembourser depuis l’espace Stancer.`;
     else if (e.quoi === 'double_paiement_a_rembourser') texte = `${aboaEuros(d.centimes)} payés une seconde fois. À rembourser depuis l’espace Stancer.`;
     else if (e.quoi === 'montant_incoherent') { titre = 'Montant incohérent'; texte = `Reçu ${aboaEuros(d.recu)} au lieu de ${aboaEuros(d.attendu)}. À contrôler dans l’espace Stancer.`; }
+    else if (e.quoi === 'paiement_apres_suppression') { titre = 'Paiement après suppression'; texte = `${aboaEuros(d.centimes)} encaissés pour une organisation supprimée, sans facture. À vérifier, puis à rembourser depuis l’espace Stancer.`; }
     else { titre = 'Solde final impayé'; texte = `${aboaEuros(d.centimes)} restés dus après la résiliation.`; }
     liste.push({ societe: e.company_id, titre, texte: `${aboaMoment(e.created_at)} — ${texte}` });
   }
