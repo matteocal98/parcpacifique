@@ -56,6 +56,11 @@ function ouvrirFicheDepuisQrSiPresent() {
 // avant que UI.machines soit chargé (voir wirePushEcouteurs) — appelée au
 // même endroit dans boot(), juste après ouvrirFicheDepuisQrSiPresent().
 function ouvrirFicheDepuisPushSiPresent() {
+  if (__paiementDepuisLienNatifEnAttente) {
+    const paiement = __paiementDepuisLienNatifEnAttente;
+    __paiementDepuisLienNatifEnAttente = null;
+    annoncerPaiement(paiement);
+  }
   if (__stockDepuisLienNatifEnAttente) {
     const lien = __stockDepuisLienNatifEnAttente;
     __stockDepuisLienNatifEnAttente = null;

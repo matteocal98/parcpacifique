@@ -363,9 +363,24 @@ function messageAbonnement(r) {
 // l'application installée.
 function allerPayer(url) {
   if (!/^https:\/\//.test(String(url || ''))) return;
-  if (dansApplication()) ouvrirLienExterne(url);
-  else window.location.assign(url);
+  if (dansApplication()) {
+    ABO.pageOuverte = true;
+    ouvrirLienExterne(url);
+  } else window.location.assign(url);
 }
+
+// Application installée : la page de paiement s'ouvre à part. Quand on revient, on relit ce que le serveur a constaté,
+// même si le téléphone n'a pas ramené le client par le lien de retour.
+async function relireApresPaiement() {
+  if (!ABO.pageOuverte) return;
+  await relirePalier().catch(() => {});
+  await rafraichirAbonnement();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) relireApresPaiement(); });
+try {
+  const applicationCap = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.App : null;
+  if (applicationCap) applicationCap.addListener('appStateChange', (etat) => { if (etat && etat.isActive) relireApresPaiement(); });
+} catch (err) { /* greffon muet : visibilitychange ci-dessus */ }
 
 async function agirAbonnement(bouton, corps, succes) {
   const dire = (texte) => { const m = document.getElementById('acc-abo-msg'); if (m) m.textContent = texte; };
@@ -437,7 +452,8 @@ function ouvrirSouscription(cle) {
     const adresse = lire();
     if (!adresse) return;
     const r = await demanderAbonnement({ action: 'souscrire', offre: cle, consentement: true, adresse });
-    if (r.statut === 'ok' && r.url) { allerPayer(r.url); return; }
+    // Dans l'application installée, cette fenêtre resterait figée derrière la page de paiement : on la ferme.
+    if (r.statut === 'ok' && r.url) { if (dansApplication()) overlay.remove(); allerPayer(r.url); return; }
     if (r.statut === 'deja_paye') { overlay.remove(); boot(trad('Ce paiement a déjà été reçu.')); return; }
     bouton.disabled = false;
     msg.textContent = messageAbonnement(r);

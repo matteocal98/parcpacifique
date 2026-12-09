@@ -1749,6 +1749,7 @@ async function desactiverPush() {
 // Même résolution que le scan dans l'appli et que le tap sur une notification : ouvrirFicheParId().
 let __dernierLienNatif = { url: '', quand: 0 };
 let __stockDepuisLienNatifEnAttente = null;
+let __paiementDepuisLienNatifEnAttente = null;
 function ouvrirLienProfondNatif(url) {
   if (!url || typeof url !== 'string') return;
   // Les deux voies (appUrlOpen + getLaunchUrl) peuvent annoncer le même lien : une seule ouverture.
@@ -1759,7 +1760,12 @@ function ouvrirLienProfondNatif(url) {
   try { adresse = new URL(url); } catch (err) { return; }
   const machineId = adresse.searchParams.get('qr');
   const stock = adresse.searchParams.get('stock');
-  if (machineId) {
+  // Retour de la page de paiement Stancer (?paiement=) : même annonce que sur le web (app-22-abonnement.js).
+  const paiement = adresse.searchParams.get('paiement');
+  if (paiement && /^[0-9a-f-]{36}$/i.test(paiement)) {
+    if (__appPretePourPush) annoncerPaiement(paiement);
+    else __paiementDepuisLienNatifEnAttente = paiement;
+  } else if (machineId) {
     // Appli pas encore chargée (lancement à froid, ou pas encore connecté) : même file d'attente que la notification.
     if (__appPretePourPush) ouvrirFicheParId(machineId);
     else __machineIdDepuisPushEnAttente = machineId;
