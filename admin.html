@@ -865,9 +865,15 @@
           </div>
 
           <div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
-            <div class="p-space-lg">
-              <h2 class="font-headline-md text-headline-md text-on-surface">Derniers paiements</h2>
-              <p class="font-body-sm text-body-sm text-on-surface-variant">Les 50 plus récents.</p>
+            <div class="p-space-lg flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+              <div>
+                <h2 class="font-headline-md text-headline-md text-on-surface">Derniers paiements</h2>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Les 50 plus récents.</p>
+                <p id="abo-export-note" role="status" class="font-body-sm text-body-sm text-on-surface mt-space-xs"></p>
+              </div>
+              <button id="abo-export" type="button" class="min-h-[44px] px-space-md rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors flex items-center justify-center gap-space-xs shrink-0 disabled:opacity-50">
+                <span class="material-symbols-outlined text-[18px]">download</span>Exporter pour la comptabilité
+              </button>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left font-body-sm text-body-sm">
@@ -4567,7 +4573,7 @@ el('correction-valider')?.addEventListener('click', async () => {
 demarrer();
 </script>
 <script src="./admin-plan-export.js?v=8301b4cc4d70"></script>
-<script src="./admin-abonnements.js?v=e869ba418644"></script>
+<script src="./admin-abonnements.js?v=84f0008f0d16"></script>
 <script src="./bouton-theme.js"></script>
 </body>
 </html>

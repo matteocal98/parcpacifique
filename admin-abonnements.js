@@ -279,10 +279,68 @@ async function aboaBasculer() {
   chargerAbonnements();
 }
 
+// ── Export pour la comptabilité ───────────────────────────────────────────────
+// Toutes les factures du mode affiché, avec les frais Stancer. Le fichier s'importe dans SAMPORIA Compta
+// (page Factures, « Ventes KALEA »), qui refuse d'enregistrer les factures d'essai.
+async function aboaExporter() {
+  if (!ABOA) return;
+  const mode = ABOA_MODE;
+  const bouton = el('abo-export');
+  const note = el('abo-export-note');
+  bouton.disabled = true;
+  const lignes = [];
+  for (let debut = 0; ; debut += 1000) {
+    const { data, error } = await sb.from('factures')
+      .select('numero,date_emission,client,lignes,total_ttc_centimes,taux_tgc,tgc_centimes,paiements(frais_centimes)')
+      .eq('mode', mode).order('numero').range(debut, debut + 999);
+    if (error) {
+      bouton.disabled = false;
+      note.textContent = 'Export impossible : ' + error.message;
+      return;
+    }
+    lignes.push(...data);
+    if (data.length < 1000) break;
+  }
+  bouton.disabled = false;
+  if (!lignes.length) {
+    note.textContent = mode === 'live' ? 'Aucune facture réelle à exporter pour le moment.' : 'Aucune facture d’essai à exporter.';
+    return;
+  }
+  const contenu = {
+    format: 'kalea-ventes',
+    version: 1,
+    mode,
+    exporte_le: new Date().toISOString(),
+    factures: lignes.map((f) => {
+      const paiement = Array.isArray(f.paiements) ? f.paiements[0] : f.paiements;
+      return {
+        numero: f.numero,
+        date: f.date_emission,
+        client: f.client,
+        lignes: f.lignes,
+        total_ttc_centimes: f.total_ttc_centimes,
+        taux_tgc: Number(f.taux_tgc),
+        tgc_centimes: f.tgc_centimes,
+        frais_centimes: paiement && paiement.frais_centimes !== null ? paiement.frais_centimes : null,
+      };
+    }),
+  };
+  const lien = document.createElement('a');
+  lien.href = URL.createObjectURL(new Blob([JSON.stringify(contenu, null, 1)], { type: 'application/json' }));
+  lien.download = `kalea-${mode === 'live' ? 'ventes' : 'essais'}-${aboaAujourdhui()}.json`;
+  document.body.appendChild(lien);
+  lien.click();
+  lien.remove();
+  setTimeout(() => URL.revokeObjectURL(lien.href), 10000);
+  note.textContent = `${lignes.length} facture${lignes.length > 1 ? 's exportées' : ' exportée'} : ${lien.download}`;
+}
+
 el('abo-rafraichir').addEventListener('click', chargerAbonnements);
 el('abo-bascule').addEventListener('click', aboaBasculer);
+el('abo-export').addEventListener('click', aboaExporter);
 document.querySelectorAll('[data-abo-mode]').forEach((b) => b.addEventListener('click', () => {
   if (!ABOA) return;
   ABOA_MODE = b.dataset.aboMode;
+  el('abo-export-note').textContent = '';
   aboaAfficher();
 }));
