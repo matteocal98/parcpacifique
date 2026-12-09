@@ -9,7 +9,7 @@
  */
 // ───────────────────────── début du code ─────────────────────────
 
-const ABO = { societe: null, prestataire: null, details: null, factures: [] };
+const ABO = { societe: null, prestataire: null, details: null, factures: [], adresse: null };
 
 function aboStancer() { return ABO.societe === UI.companyId && String(ABO.prestataire || '').startsWith('stancer'); }
 
@@ -34,13 +34,16 @@ async function chargerAbonnement() {
     if (error) return;
     let details = null;
     let factures = [];
+    let adresse = null;
     if (String(prestataire || '').startsWith('stancer') && estAdministrateur()) {
       const [a, f] = await Promise.all([sb.rpc('mon_abonnement'), sb.rpc('mes_factures')]);
       if (a.error || f.error) return;
       details = a.data || null;
       factures = Array.isArray(f.data) ? f.data : [];
+      const c = await sb.from('companies').select('adresse_facturation').eq('id', societe).maybeSingle();
+      adresse = (c.data && c.data.adresse_facturation) || null;
     }
-    Object.assign(ABO, { societe, prestataire: prestataire || 'stripe', details, factures });
+    Object.assign(ABO, { societe, prestataire: prestataire || 'stripe', details, factures, adresse });
   } catch (err) { /* réseau : voir ci-dessus */ }
 }
 
@@ -77,6 +80,77 @@ function aboCarte(carte) {
   const marque = ABO_MARQUES[String(carte.marque || '').toLowerCase()] || trad('Carte');
   const fin = carte.mois && carte.annee ? `${String(carte.mois).padStart(2, '0')}/${carte.annee}` : '';
   return { nom: `${marque} •••• ${carte.fin}`, fin };
+}
+
+// ── L'adresse de facturation (obligatoire sur la facture) ─────────────────────
+const aboAdresseTexte = (a) => (a ? [a.rue, [a.code_postal, a.ville].filter(Boolean).join(' ')].filter(Boolean).join(', ') : '');
+
+function aboChampsAdresse(a) {
+  const v = a || {};
+  return `
+    <label for="abo-rue">${esc(trad('Adresse (rue ou boîte postale)'))} <span class="requis">*</span></label>
+    <input id="abo-rue" maxlength="120" autocomplete="street-address" value="${esc(v.rue || '')}">
+    <div class="field-row abo-cp-ville">
+      <div>
+        <label for="abo-cp">${esc(trad('Code postal'))}</label>
+        <input id="abo-cp" maxlength="12" autocomplete="postal-code" value="${esc(v.code_postal || '')}">
+      </div>
+      <div>
+        <label for="abo-ville">${esc(trad('Ville'))} <span class="requis">*</span></label>
+        <input id="abo-ville" class="majuscules" maxlength="60" autocomplete="address-level2" autocapitalize="characters" value="${esc(v.ville || '')}">
+      </div>
+    </div>`;
+}
+
+// Branche les trois champs ; renvoie la fonction qui les relit (null tant qu'il manque l'adresse ou la ville).
+function aboBrancherAdresse(overlay, surSaisie) {
+  const champ = (id) => overlay.querySelector('#' + id);
+  forcerPremiereMajuscule(champ('abo-rue'));
+  forcerMajuscules(champ('abo-ville'));
+  const lire = () => {
+    const rue = champ('abo-rue').value.trim();
+    const ville = champ('abo-ville').value.trim();
+    if (rue.length < 3 || ville.length < 2) return null;
+    return { rue, code_postal: champ('abo-cp').value.trim(), ville };
+  };
+  ['abo-rue', 'abo-ville'].forEach((id) => champ(id).addEventListener('input', surSaisie));
+  return lire;
+}
+
+function ouvrirAdresseFacturation() {
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="abo-adresse-titre">
+      <h2 id="abo-adresse-titre">${esc(trad('Adresse de facturation'))}</h2>
+      <p class="sub" data-essentiel>${esc(trad('Elle sera imprimée sur vos prochaines factures.'))}</p>
+      ${aboChampsAdresse(ABO.adresse)}
+      <div class="ui-aide" data-essentiel id="abo-msg" role="status" aria-live="polite"></div>
+      <div class="modal-actions">
+        <button type="button" class="secondary" id="abo-fermer">${trad('Annuler')}</button>
+        <button type="button" class="primary" id="abo-enregistrer">${trad('Enregistrer')}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  const bouton = overlay.querySelector('#abo-enregistrer');
+  const actualiser = () => { bouton.disabled = !lire(); };
+  const lire = aboBrancherAdresse(overlay, () => actualiser());
+  actualiser();
+  overlay.querySelector('#abo-fermer').addEventListener('click', () => overlay.remove());
+  bouton.addEventListener('click', async () => {
+    const adresse = lire();
+    if (!adresse) return;
+    bouton.disabled = true;
+    const r = await demanderAbonnement({ action: 'adresse', adresse });
+    if (r.statut === 'ok') {
+      overlay.remove();
+      await rafraichirAbonnement();
+      showToast(trad('Adresse enregistrée.'));
+      return;
+    }
+    bouton.disabled = false;
+    overlay.querySelector('#abo-msg').textContent = messageAbonnement(r);
+  });
 }
 
 // ── L'onglet « Mon abonnement » ───────────────────────────────────────────────
@@ -138,6 +212,9 @@ function aboLignesEnCours(d) {
     lignes.push(aboLigne('paiement', esc(carte.nom), carte.fin ? esc(tR('Expire fin {date}', { date: carte.fin })) : '',
       retard ? '' : aboBouton('carte', trad('Changer de carte'))));
   }
+  lignes.push(aboLigne('mail', esc(trad('Adresse de facturation')),
+    esc(aboAdresseTexte(ABO.adresse) || trad('À compléter pour vos factures.')),
+    aboBouton('adresse', ABO.adresse ? trad('Modifier') : trad('Ajouter'))));
   return lignes;
 }
 
@@ -230,6 +307,7 @@ function brancherAbonnement(root) {
     bouton.addEventListener('click', () => {
       const action = bouton.dataset.abo;
       if (action === 'offre') openUpgradeNotice(UI.companyId);
+      else if (action === 'adresse') ouvrirAdresseFacturation();
       else if (action === 'resilier') resilierAbonnement(bouton);
       else if (action === 'reprendre') agirAbonnement(bouton, { action: 'reprendre' }, trad('La résiliation est annulée.'));
       else if (action === 'carte') changerCarteAbonnement(bouton);
@@ -336,6 +414,7 @@ function ouvrirSouscription(cle) {
       <h2 id="abo-titre">${esc(tR('Offre {offre}', { offre: trad(offre.offre) }))}</h2>
       <p class="sub" data-essentiel>${esc(tR('{montant} par mois', { montant: total }))}${enPlus > 0 ? ' — ' + esc(tR('dont {enPlus} machine(s) en plus ({montant})', { enPlus, montant: prixEuros(supplement) })) : ''}</p>
       <p>${esc(trad('Premier paiement aujourd\'hui, puis chaque mois à la même date. Résiliable à tout moment depuis « Mon compte ».'))}</p>
+      ${aboChampsAdresse(ABO.adresse)}
       <label class="check-row"><input type="checkbox" id="abo-accord"> ${esc(trad(ABO_CONSENTEMENT))}</label>
       <p class="ui-aide" data-essentiel>${esc(trad('La carte se saisit sur la page sécurisée de Stancer : KALEA ne voit jamais son numéro.'))}</p>
       <div class="ui-aide" data-essentiel id="abo-msg" role="status" aria-live="polite"></div>
@@ -347,13 +426,17 @@ function ouvrirSouscription(cle) {
   document.body.appendChild(overlay);
   const accord = overlay.querySelector('#abo-accord');
   const bouton = overlay.querySelector('#abo-continuer');
-  accord.addEventListener('change', () => { bouton.disabled = !accord.checked; });
+  const actualiser = () => { bouton.disabled = !accord.checked || !lire(); };
+  const lire = aboBrancherAdresse(overlay, () => actualiser());
+  accord.addEventListener('change', actualiser);
   overlay.querySelector('#abo-fermer').addEventListener('click', () => overlay.remove());
   bouton.addEventListener('click', async () => {
     const msg = overlay.querySelector('#abo-msg');
     msg.textContent = '';
     bouton.disabled = true;
-    const r = await demanderAbonnement({ action: 'souscrire', offre: cle, consentement: true });
+    const adresse = lire();
+    if (!adresse) return;
+    const r = await demanderAbonnement({ action: 'souscrire', offre: cle, consentement: true, adresse });
     if (r.statut === 'ok' && r.url) { allerPayer(r.url); return; }
     if (r.statut === 'deja_paye') { overlay.remove(); boot(trad('Ce paiement a déjà été reçu.')); return; }
     bouton.disabled = false;
@@ -453,6 +536,16 @@ function dessinerMarque(doc, x0, y0, taille) {
   doc.circle(X(946), Y(878), 73 * k, 'F');
 }
 
+// Ce qu'on imprime sous « Facturé à » : nom, adresse, pays (en capitales), numéro d'entreprise, e-mail.
+function aboLignesClient(client, locale) {
+  const a = client.adresse || {};
+  let pays = client.pays || '';
+  try { if (/^[A-Z]{2}$/.test(pays)) pays = new Intl.DisplayNames([locale], { type: 'region' }).of(pays).toLocaleUpperCase(locale); } catch (err) { /* ancien navigateur : le code suffit */ }
+  const sigle = sigleRegistre(client.pays);
+  const numero = client.immatriculation ? (sigle ? `${sigle} ` : '') + client.immatriculation : '';
+  return [client.nom, a.rue, [a.code_postal, a.ville].filter(Boolean).join(' '), pays, numero, client.email].filter(Boolean);
+}
+
 // Une page A4 : en-tête en haut, les deux adresses, le détail et le total au milieu, les mentions légales en pied.
 function composerFacture(doc, f) {
   const t = ABO_FACTURE[f.langue === 'en' ? 'en' : 'fr'];
@@ -479,17 +572,18 @@ function composerFacture(doc, f) {
       police(i ? 10 : 11, !i);
       doc.splitTextToSize(pdfTexteSain(ligne), 77).forEach((morceau) => { y += 5.5; doc.text(morceau, x, y); });
     });
+    return y;
   };
-  const client = f.client || {};
-  bloc(18, t.emetteur, ABO_VENDEUR);
-  bloc(115, t.client, [client.nom, client.immatriculation, client.pays, client.email].filter(Boolean));
+  // La suite descend si une adresse longue passe sur plusieurs lignes.
+  const bas = Math.max(bloc(18, t.emetteur, ABO_VENDEUR), bloc(115, t.client, aboLignesClient(f.client || {}, locale)));
 
+  const yEssai = Math.max(96, bas + 5);
   if (String(f.numero).startsWith('TEST-')) {
-    doc.setFillColor(253, 238, 222); doc.rect(18, 96, 174, 11, 'F');
-    police(12, true); ecrire(t.essai, 105, 103, { align: 'center' });
+    doc.setFillColor(253, 238, 222); doc.rect(18, yEssai, 174, 11, 'F');
+    police(12, true); ecrire(t.essai, 105, yEssai + 7, { align: 'center' });
   }
 
-  let y = 126;
+  let y = Math.max(126, yEssai + 19);
   doc.setFillColor(238, 243, 245); doc.rect(18, y, 174, 11, 'F');
   police(10, true); ecrire(t.designation, 22, y + 7); ecrire(t.montant, 188, y + 7, { align: 'right' });
   y += 11;
