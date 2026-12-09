@@ -284,7 +284,7 @@
     [`29 € l'acte`, `€29 per plan`],
     [`Vous n'avez pas le temps ou vous ne trouvez pas le carnet constructeur ? Envoyez-nous la photo de la plaque constructeur : nous recherchons et configurons votre plan complet dans l'application.`, `No time, or can't find the manufacturer's manual? Send us a photo of the manufacturer's plate: we research and configure your complete plan in the app.`],
     [`Demander un plan`, `Request a plan`],
-    [`Paiement sécurisé par Stripe`, `Secure payment by Stripe`],
+    [`Paiement sécurisé par Stancer`, `Secure payment by Stancer`],
     [`Résiliable à tout moment en 1 clic`, `Cancel any time in 1 click`],
     [`Lectures de compteur`, `Counter readings`],
     [`Changement d'offre au prorata`, `Pro-rata plan changes`],

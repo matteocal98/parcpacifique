@@ -65,7 +65,7 @@
 
     <section class="fr" lang="fr">
       <h1>Politique de confidentialité</h1>
-      <div class="updated">Dernière mise à jour : 8 décembre 2026</div>
+      <div class="updated">Dernière mise à jour : 9 décembre 2026</div>
 
       <h2>1. Responsable du traitement</h2>
       <div class="box">
@@ -78,6 +78,7 @@
       <p>Dans le cadre de l'utilisation de l'application KALEA (ci-après « le Service »), les données suivantes sont collectées :</p>
       <ul>
         <li><strong>Données de compte :</strong> adresse email, mot de passe conservé sous forme d'empreinte (hachage bcrypt : le mot de passe n'est jamais enregistré en clair et ne peut pas être reconstitué à partir de l'empreinte), société de rattachement ;</li>
+        <li><strong>Données de facturation (offres payantes) :</strong> nom de la société, adresse de facturation, pays et numéro d'immatriculation, imprimés sur les factures ;</li>
         <li><strong>Données professionnelles saisies par l'utilisateur :</strong> informations sur le matériel suivi (nom, marque, modèle, numéro de série), plans de maintenance, historique des interventions, documents joints (carnets d'entretien au format PDF) et photos des machines ;</li>
         <li><strong>Données de télémétrie (option de l'offre Enterprise) :</strong> relevés de compteur (heures, kilomètres) transmis par un boîtier ou lus chez le constructeur de l'engin avec les identifiants API que l'utilisateur a lui-même fournis (conservés chiffrés) et, <u>uniquement pour les machines sur lesquelles le gérant a coché « Localiser »</u>, la position géographique de la machine.</li>
       </ul>
@@ -102,7 +103,8 @@
         <li><strong>Supabase Pte. Ltd.</strong> — base de données, authentification, stockage de fichiers ;</li>
         <li><strong>GitHub, Inc.</strong> — hébergement de l'interface de l'application ;</li>
         <li><strong>Resend</strong> — envoi des e-mails du Service (codes de connexion, réinitialisation de mot de passe, rappels d'échéance) ;</li>
-        <li><strong>Stripe</strong> — traitement des paiements des offres payantes. Les données de carte bancaire ne transitent pas par KALEA et n'y sont pas conservées : elles sont saisies et conservées par Stripe ;</li>
+        <li><strong>Stancer</strong> — encaissement des offres payantes. KALEA lui transmet le nom de la société, l'adresse e-mail de l'administrateur et les montants dus. Le numéro de carte est saisi sur la page de Stancer : il ne transite pas par KALEA et n'y est pas conservé. KALEA garde seulement la marque de la carte, ses quatre derniers chiffres et sa date d'expiration ;</li>
+        <li><strong>Stripe</strong> — encaissement des abonnements souscrits par ce service et des liens de paiement des plans d'entretien. Les données de carte bancaire ne transitent pas par KALEA et n'y sont pas conservées : elles sont saisies et conservées par Stripe ;</li>
         <li><strong>OpenAI</strong> (API) — analyse des carnets d'entretien déposés ;</li>
         <li><strong>Google (API Gemini)</strong> — lecture d'un compteur sur photo, recherche d'une image de machine et, selon le cas, analyse des carnets d'entretien déposés ;</li>
         <li><strong>Anthropic</strong> (API Claude) — assistance au support : le sujet et les messages d'une demande d'assistance, l'offre souscrite, le rôle de la personne et le nom de la machine concernée sont transmis pour classer la demande et préparer un brouillon de réponse, relu par un membre de l'équipe avant envoi. Le nom, l'adresse e-mail et le nom de société du compte ne sont pas ajoutés à cette requête (la personne reste libre d'en écrire dans son message) ;</li>
@@ -146,7 +148,7 @@
 
     <section class="en" lang="en">
       <h1>Privacy policy</h1>
-      <div class="updated">Last updated: 8 December 2026</div>
+      <div class="updated">Last updated: 9 December 2026</div>
 
       <h2>1. Data controller</h2>
       <div class="box">
@@ -159,6 +161,7 @@
       <p>When using the KALEA application (the “Service”), the following data is collected:</p>
       <ul>
         <li><strong>Account data:</strong> email address, password kept as a hash (bcrypt hashing: the password is never stored in clear text and cannot be recovered from the hash), company the account is linked to;</li>
+        <li><strong>Billing data (paid plans):</strong> company name, billing address, country and registration number, printed on the invoices;</li>
         <li><strong>Professional data entered by the user:</strong> information about the equipment tracked (name, brand, model, serial number), maintenance plans, service history, attached documents (service manuals in PDF format) and machine photos;</li>
         <li><strong>Telemetry data (Enterprise plan option):</strong> counter readings (hours, kilometres) sent by a tracker or read from the machine's manufacturer using the API credentials the user has supplied (stored encrypted) and, <u>only for machines on which the manager has ticked “Track location”</u>, the machine's geographic position.</li>
       </ul>
@@ -183,7 +186,8 @@
         <li><strong>Supabase Pte. Ltd.</strong> — database, authentication, file storage;</li>
         <li><strong>GitHub, Inc.</strong> — hosting of the application interface;</li>
         <li><strong>Resend</strong> — sending the Service's emails (sign-in codes, password resets, due-date reminders);</li>
-        <li><strong>Stripe</strong> — processing payments for the paid plans. Card details do not pass through KALEA and are not stored by it: they are entered and kept by Stripe;</li>
+        <li><strong>Stancer</strong> — collecting payment for the paid plans. KALEA sends it the company name, the administrator's email address and the amounts due. The card number is entered on Stancer's page: it does not pass through KALEA and is not stored by it. KALEA keeps only the card brand, its last four digits and its expiry date;</li>
+        <li><strong>Stripe</strong> — collecting payment for subscriptions taken out through this service and for maintenance plan payment links. Card details do not pass through KALEA and are not stored by it: they are entered and kept by Stripe;</li>
         <li><strong>OpenAI</strong> (API) — analysis of uploaded service manuals;</li>
         <li><strong>Google (Gemini API)</strong> — reading a meter from a photo, searching for a machine picture and, where applicable, analysis of uploaded service manuals;</li>
         <li><strong>Anthropic</strong> (Claude API) — support assistance: the subject and messages of a support request, the plan subscribed to, the person's role and the name of the machine concerned are sent to classify the request and prepare a draft reply, reviewed by a member of the team before it is sent. The account's name, email address and company name are not added to this request (the person remains free to write them in their message);</li>
