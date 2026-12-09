@@ -404,6 +404,7 @@ async function annoncerPaiement(id) {
 // Le vendeur : son adresse en tête de facture, ses mentions légales en pied de page.
 const ABO_VENDEUR = [
   'SAMPORIA SAS',
+  'RIDET 1 684 349.001',
   '29 chemin de la Haute Couvelée',
   'BP 490 - 98836 Dumbéa',
   '98835 Dumbéa, Nouvelle-Calédonie',
@@ -414,8 +415,8 @@ const ABO_MENTIONS = [
   '29 chemin de la Haute Couvelée (BP 490 - 98836 Dumbéa), 98835 Dumbéa, Nouvelle-Calédonie - support@kalea.pro',
 ];
 const ABO_FACTURE = {
-  fr: { titre: 'FACTURE', essai: 'FACTURE D\'ESSAI - SANS VALEUR', numero: 'Numéro', date: 'Date', emetteur: 'Émetteur', client: 'Facturé à', designation: 'Désignation', montant: 'Montant', total: 'Total payé', tgc: 'dont TGC', paye: 'Payée par carte bancaire.', forfait: 'Abonnement KALEA {offre} - un mois', machines: 'Machines supplémentaires ({n})', carte: 'Validation d\'une nouvelle carte (déduite de la mensualité suivante)', ajustement: 'Régularisation (prorata, report)' },
-  en: { titre: 'INVOICE', essai: 'TEST INVOICE - NOT VALID', numero: 'Number', date: 'Date', emetteur: 'From', client: 'Billed to', designation: 'Description', montant: 'Amount', total: 'Total paid', tgc: 'incl. TGC (tax)', paye: 'Paid by bank card.', forfait: 'KALEA {offre} subscription - one month', machines: 'Additional machines ({n})', carte: 'New card check (deducted from the next monthly payment)', ajustement: 'Adjustment (pro rata, carry-over)' },
+  fr: { titre: 'FACTURE', essai: 'FACTURE D\'ESSAI - SANS VALEUR', numero: 'Numéro', date: 'Date', emetteur: 'Émetteur', client: 'Facturé à', designation: 'Désignation', montant: 'Montant', total: 'Total payé', tgc: 'dont TGC', paye: 'Payée par carte bancaire le {date}.', franchise: 'Franchise en base – TGC non applicable', conditions: 'Escompte : néant. Pénalités de retard : trois fois le taux d\'intérêt légal.', forfait: 'Abonnement KALEA {offre} - un mois', machines: 'Machines supplémentaires ({n})', carte: 'Validation d\'une nouvelle carte (déduite de la mensualité suivante)', ajustement: 'Régularisation (prorata, report)' },
+  en: { titre: 'INVOICE', essai: 'TEST INVOICE - NOT VALID', numero: 'Number', date: 'Date', emetteur: 'From', client: 'Billed to', designation: 'Description', montant: 'Amount', total: 'Total paid', tgc: 'incl. TGC (tax)', paye: 'Paid by bank card on {date}.', franchise: 'Franchise en base – TGC non applicable (no tax charged)', conditions: 'No early payment discount. Late payment penalty: three times the legal interest rate.', forfait: 'KALEA {offre} subscription - one month', machines: 'Additional machines ({n})', carte: 'New card check (deducted from the next monthly payment)', ajustement: 'Adjustment (pro rata, carry-over)' },
 };
 const ABO_NOMS = { eco: 'Starter', pro: 'Business', paid: 'Enterprise' };
 
@@ -504,7 +505,9 @@ function composerFacture(doc, f) {
   police(13, true); ecrire(t.total, 109, y + 9); ecrire(euros(f.total_ttc_centimes), 188, y + 9, { align: 'right' });
   y += 14;
   if (Number(f.taux_tgc) > 0) { y += 7; police(10); ecrire(`${t.tgc} ${Number(f.taux_tgc)} %`, 109, y); ecrire(euros(f.tgc_centimes), 188, y, { align: 'right' }); }
-  y += 22; police(10); ecrire(t.paye, 18, y);
+  else { y += 7; police(10); ecrire(t.franchise, 192, y, { align: 'right' }); }
+  y += 22; police(10); ecrire(t.paye.replace('{date}', jour), 18, y);
+  y += 5.5; police(9, false, true); ecrire(t.conditions, 18, y);
 
   trait(272, 0.3);
   police(8, false, true);
