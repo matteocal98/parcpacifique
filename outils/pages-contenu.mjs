@@ -633,3 +633,73 @@ export const PAGES = [
     },
   },
 ];
+
+// ───────────────────────────────────────────────────────── PAGES DE CAMPAGNE (publication Facebook « Comment suivez-vous les entretiens de votre parc ? », 12/12/2026)
+// Une page par réponse proposée dans le post. Français seulement, NON indexées (noindex), absentes du sitemap et des listes de liens du site :
+// elles ne servent qu'à ceux qui touchent une réponse dans le post. Le chemin de la page suffit à compter les clics par réponse (mesure.js).
+// Les faits sont ceux des pages de contenu ci-dessus et du centre d'aide (import CSV, export CSV, copie locale, rappels).
+export const URL_POST_FACEBOOK_QUESTION = 'https://www.facebook.com/kalea.pro/posts/pfbid0GD6uG69DjkMq3XFiQy55GzNyc8xRyoUJ3bsNg3RCNBxxJSvxnaNAcLJwunvCVBPyl';
+export const PAGES_CAMPAGNE = [
+  {
+    id: 'suivi-carnet', fichier: 'suivi/carnet.html', libelle: 'Un carnet ou un classeur',
+    titre: 'Un carnet ou un classeur pour vos entretiens ? | KALEA',
+    description: 'Votre carnet d\'entretien, en mieux : historique de chaque machine, échéance recalculée à chaque relevé de compteur, rappels avant l\'échéance. Gratuit pour 2 machines.',
+    h1: 'Vous suivez vos entretiens sur un carnet ou un classeur',
+    intro: 'Un carnet reste pratique, mais il s\'égare, il s\'abîme, et il ne prévient personne quand une échéance approche. Voici ce que <strong>KALEA</strong> ajoute à votre façon de faire.',
+    h2: 'Ce que vous gagnez',
+    liste: [
+      '<strong>Un historique par machine, toujours à jour</strong> : chaque entretien avec sa date et son relevé de compteur, retrouvé en quelques secondes, et exportable en CSV.',
+      '<strong>Plus de page à recalculer</strong> : vous saisissez le compteur, KALEA recalcule la prochaine échéance (heures, kilomètres ou calendrier).',
+      '<strong>Un rappel avant l\'échéance</strong>, par e-mail et notification sur téléphone : un carnet n\'en envoie pas.',
+      '<strong>Les plans d\'entretien viennent du manuel</strong> : vous déposez le PDF du constructeur, KALEA en tire les tâches et les échéances, vous relisez et vous validez.',
+      '<strong>La même information pour tous</strong> : le gérant et le mécanicien voient la même chose, sur téléphone ou sur ordinateur, y compris sans réseau sur le chantier.',
+    ],
+  },
+  {
+    id: 'suivi-tableur', fichier: 'suivi/tableur.html', libelle: 'Un tableur',
+    titre: 'Un tableur pour vos entretiens ? | KALEA',
+    description: 'Gardez votre liste de machines : importez votre tableur en CSV, et laissez KALEA recalculer les échéances et envoyer les rappels. Gratuit pour 2 machines.',
+    h1: 'Vous suivez vos entretiens dans un tableur',
+    intro: 'Un tableur fonctionne tant que les échéances sont peu nombreuses et qu\'une seule personne le tient à jour. Ensuite, les formules se cassent, les fichiers se multiplient, et il ne prévient personne. Voici ce que <strong>KALEA</strong> reprend à votre place.',
+    h2: 'Ce que vous gagnez',
+    liste: [
+      '<strong>Vous gardez votre liste de machines</strong> : enregistrez votre tableur Excel ou Google Sheets en CSV et importez-le. Un aperçu vous montre le résultat avant que quoi que ce soit soit créé, et l\'import peut être annulé (fonction réservée au gérant).',
+      '<strong>Les échéances se recalculent seules</strong> après chaque intervention : plus de formule à recopier.',
+      '<strong>Un seul fichier pour toute l\'équipe</strong> : le mécanicien saisit depuis son téléphone, vous voyez l\'historique de chaque machine.',
+      '<strong>Des rappels avant l\'échéance</strong>, par e-mail et notification sur téléphone.',
+      '<strong>Vos données restent à vous</strong> : la liste des machines et l\'historique des interventions s\'exportent en CSV, vous pouvez toujours les rouvrir dans un tableur.',
+      '<strong>Les plans d\'entretien, eux, viennent du manuel</strong> de la machine : vous déposez le PDF, KALEA propose les tâches et les échéances, vous validez.',
+    ],
+  },
+  {
+    id: 'suivi-logiciel', fichier: 'suivi/logiciel.html', libelle: 'Un logiciel',
+    titre: 'Vous avez déjà un logiciel de suivi ? Six questions | KALEA',
+    description: 'Vous suivez déjà vos entretiens avec un logiciel ? Six questions à lui poser pour un petit parc, et ce que KALEA répond. Gratuit pour 2 machines.',
+    h1: 'Vous utilisez déjà un logiciel pour suivre vos entretiens',
+    intro: 'Si votre logiciel vous convient, tant mieux. S\'il vous semble lourd pour un petit parc, voici six questions à lui poser, et ce que répond <strong>KALEA</strong>.',
+    h2: 'Six questions, six réponses',
+    liste: [
+      '<strong>Qui saisira les compteurs ?</strong> Sur KALEA, la saisie est rapide, sur téléphone comme sur ordinateur.',
+      '<strong>D\'où viennent les plans d\'entretien ?</strong> Du manuel : vous déposez le PDF du constructeur, KALEA en tire les tâches et les échéances, vous validez.',
+      '<strong>Fonctionne-t-il sans réseau ?</strong> Oui : sur le chantier, vous pouvez lire et saisir sans réseau (la copie locale s\'active dans l\'application), et tout se met à jour au retour de la connexion.',
+      '<strong>Qui est prévenu avant une échéance ?</strong> Le gérant comme le mécanicien, par e-mail et notification sur téléphone.',
+      '<strong>Le prix est-il affiché ?</strong> Oui, sur le site, sans devis. KALEA est gratuit pour 2 machines.',
+      '<strong>Pouvez-vous récupérer vos données ?</strong> Oui : la liste des machines et l\'historique des interventions s\'exportent en CSV.',
+    ],
+  },
+  {
+    id: 'suivi-memoire', fichier: 'suivi/memoire.html', libelle: 'De mémoire',
+    titre: 'Vous suivez vos entretiens de mémoire ? | KALEA',
+    description: 'Ne retenez plus les échéances : KALEA les suit en heures, en kilomètres ou au calendrier et vous prévient avant. Gratuit pour 2 machines.',
+    h1: 'Vous suivez vos entretiens de mémoire',
+    intro: 'De mémoire, tout va bien, jusqu\'au jour où un entretien passe à la trappe. Avec <strong>KALEA</strong>, vous n\'avez plus à tout retenir : c\'est l\'outil qui s\'en souvient.',
+    h2: 'Ce que vous gagnez',
+    liste: [
+      '<strong>Les échéances sont suivies pour vous</strong> : à l\'heure, au kilomètre ou au calendrier, la première échéance atteinte déclenche l\'alerte.',
+      '<strong>Vous êtes prévenu avant</strong>, par e-mail et notification sur téléphone, et le mécanicien aussi.',
+      '<strong>Rien à retaper</strong> : vous déposez le manuel de la machine (PDF), KALEA en tire les tâches et les échéances, vous relisez et vous validez.',
+      '<strong>Quelques secondes par intervention</strong> : vous saisissez le compteur, vous cochez les tâches réalisées, la prochaine échéance est recalculée.',
+      '<strong>Pour essayer</strong> : KALEA est gratuit pour 2 machines.',
+    ],
+  },
+];

@@ -10,7 +10,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { SITE, RESEAUX, IMAGE_PARTAGE, ACCUEIL, ORGANISATION, OFFRES, APPLICATION, BOUTIQUES } from './seo-config.mjs';
-import { PAGES } from './pages-contenu.mjs';
+import { PAGES, PAGES_CAMPAGNE, URL_POST_FACEBOOK_QUESTION } from './pages-contenu.mjs';
 import { blocCalculateur } from './outil-cout-horaire.mjs';
 
 const require = createRequire(import.meta.url);
@@ -382,6 +382,73 @@ ${parties.footer}
 `;
 }
 
+// ───────────────────────────── 4 bis. pages de campagne (réponses du post Facebook « Comment suivez-vous les entretiens de votre parc ? »)
+// Français seulement, noindex, hors sitemap et hors listes de liens : même habillage que les pages de contenu, mais aucune trace dans le référencement.
+// `node outils/generer-pages-publiques.mjs --campagne` ne réécrit QUE ces pages (le reste du site, sitemap compris, n'est pas touché).
+function pageCampagne(p, parties, htmlFrSource) {
+  const url = SITE + '/' + p.fichier;
+  const jsonld = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': url + '#page', url, name: p.titre, inLanguage: 'fr', isPartOf: { '@id': SITE + '/#site' } };
+  const seo = balisesSeo({ lg: 'fr', titre: p.titre, description: p.description, canonique: url, alternates: {}, jsonld })
+    .replace('<meta name="robots" content="index, follow, max-image-preview:large">', '<meta name="robots" content="noindex, follow">');
+  if (!seo.includes('content="noindex, follow"')) throw new Error('page de campagne : la balise noindex n\'a pas été posée');
+  // La page est dans un sous-dossier (/suivi/) : les adresses relatives « ./… » de l'en-tête et du pied de page deviennent absolues (« /… »).
+  const absolues = (h) => h.replace(/href="\.\/"/g, 'href="/"').replace(/href="\.\//g, 'href="/');
+  const header = absolues(remplacerEntreMarqueurs(parties.header, 'LANGUE', '<!-- LANGUE:DEBUT -->\n<!-- LANGUE:FIN -->'));
+  const pied = absolues(parties.footer);
+  const style = extraire(htmlFrSource, /<style data-purpose="custom-typography-and-helpers">[\s\S]*?<\/style>/, 'style');
+  const polices = (htmlFrSource.match(/<link[^>]*(fonts\.(googleapis|gstatic)\.com|\/polices\/)[^>]*>/g) || []).join('\n');
+  const L = LIB.fr;
+  const autres = PAGES_CAMPAGNE.filter((x) => x.id !== p.id)
+    .map((x) => `<li><a class="font-semibold text-brand-primary hover:underline" href="/${x.fichier.replace(/\.html$/, '')}">${echapper(x.libelle)}</a></li>`).join('');
+  return `<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>${echapper(p.titre)}</title>
+${seo}
+${polices}
+${style}
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/site-sombre.css">
+<script src="/theme.js"></script>
+</head>
+<body class="antialiased min-h-screen flex flex-col justify-between selection:bg-brand-teal selection:text-white">
+${parties.sprite}
+${header}
+<main class="flex-1">
+<article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+<p class="text-xs font-bold uppercase tracking-wider text-brand-teal">Votre réponse : ${echapper(p.libelle.toLowerCase())}</p>
+<h1 class="mt-3 font-display font-extrabold text-3xl sm:text-4xl text-brand-ink tracking-tight leading-tight">${p.h1}</h1>
+<p class="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed [&_strong]:text-brand-ink">${p.intro}</p>
+<div class="mt-8 flex flex-wrap gap-3">
+<a class="bg-brand-ink hover:bg-slate-900 text-white text-sm font-bold px-5 py-3 rounded-xl shadow-sm" href="/app.html?inscription=1">${L.essai}</a>
+<a class="border border-brand-borderMuted bg-white text-brand-ink text-sm font-bold px-5 py-3 rounded-xl hover:border-brand-primary" href="/#tarifs">${L.tarifs}</a>
+</div>
+<section class="mt-12 [&_a]:text-brand-primary [&_a]:font-semibold [&_a]:underline [&_strong]:text-brand-ink">
+<h2 class="font-display font-bold text-2xl text-brand-ink tracking-tight">${p.h2}</h2>
+<ul class="mt-4 space-y-3 text-slate-600 leading-relaxed list-disc pl-5 marker:text-brand-teal">${p.liste.map((t) => `<li>${t}</li>`).join('')}</ul>
+</section>
+<section class="mt-14 rounded-3xl bg-brand-ink text-white p-8 sm:p-10">
+<h2 class="font-display font-bold text-2xl tracking-tight">${L.bandeauTitre}</h2>
+<p class="mt-2 text-slate-300 leading-relaxed">${L.bandeauTexte}</p>
+<a class="mt-5 inline-block bg-white text-brand-ink text-sm font-bold px-5 py-3 rounded-xl" href="/app.html?inscription=1">${L.essai}</a>
+</section>
+<section class="mt-12">
+<p class="text-slate-600 leading-relaxed">Dites-nous ce qui vous manque dans votre façon de suivre vos entretiens : <a class="font-semibold text-brand-primary underline" href="${URL_POST_FACEBOOK_QUESTION}" rel="noopener" target="_blank">répondez en commentaire sous le post Facebook</a>.</p>
+<h2 class="mt-8 font-display font-bold text-lg text-brand-ink">Les autres réponses</h2>
+<ul class="mt-3 space-y-2">${autres}</ul>
+</section>
+</article>
+</main>
+${pied}
+<script src="/bouton-theme.js"></script>
+<script src="/mesure.js"></script>
+</body>
+</html>
+`;
+}
+
 // ───────────────────────────── 5. sitemap
 function sitemap() {
   const alt = (fr, en) => `<xhtml:link rel="alternate" hreflang="fr" href="${fr}"/><xhtml:link rel="alternate" hreflang="en" href="${en}"/><xhtml:link rel="alternate" hreflang="x-default" href="${fr}"/>`;
@@ -397,6 +464,14 @@ function sitemap() {
 
 // ───────────────────────────── exécution
 controlerCoherenceAvecApplication();
+if (process.argv.includes('--campagne')) {
+  // Seulement les pages de campagne : la page d'accueil française sert de source (lue, jamais réécrite), le sitemap n'est pas touché.
+  const frSource = lire('decouvrir.html');
+  const partiesCampagne = enveloppes(frSource, 'fr');
+  for (const p of PAGES_CAMPAGNE) ecrire(p.fichier, pageCampagne(p, partiesCampagne, frSource));
+  console.log('Pages de campagne écrites : ' + PAGES_CAMPAGNE.map((p) => p.fichier).join(', '));
+  process.exit(0);
+}
 if (!BOUTIQUES_EN_LIGNE.length && PAGES.some((p) => p.telechargement)) throw new Error('page « Télécharger » : aucune boutique n\'est en ligne (BOUTIQUES dans seo-config.mjs)');
 const rapport = {};
 const fr = preparerSourceFrancaise();
