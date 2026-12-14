@@ -21,7 +21,7 @@
   conditions réelles.
 -->
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-aGt76nI98CNqDEmNjFP9dZKvRKRWGJWbtGks4UNi5QA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tiayvmnodsbygmuemeuy.supabase.co; connect-src 'self' https://tiayvmnodsbygmuemeuy.supabase.co wss://tiayvmnodsbygmuemeuy.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2N5J7Y/dI0XRUjII/OcSbu+vbK/lMeNmTlVueQ81cZQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tiayvmnodsbygmuemeuy.supabase.co; connect-src 'self' https://tiayvmnodsbygmuemeuy.supabase.co wss://tiayvmnodsbygmuemeuy.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
 <link rel="stylesheet" href="./admin-sombre.css">
 <script src="./theme.js"></script>
@@ -1659,6 +1659,21 @@
           <option value="enterprise">Enterprise</option>
         </select>
       </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+        <div class="flex flex-col gap-1">
+          <label for="offre-jusqu" class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Date de fin (facultatif)</label>
+          <input id="offre-jusqu" type="date" class="h-11 px-3 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-label-md text-label-md focus:outline-none focus:border-primary">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="offre-retour" class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Puis revenir à</label>
+          <select id="offre-retour" class="h-11 px-3 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-label-md text-label-md focus:outline-none focus:border-primary">
+            <option value="free">Gratuit</option>
+            <option value="eco">Starter</option>
+            <option value="pro">Business</option>
+          </select>
+        </div>
+      </div>
+      <p class="font-body-sm text-body-sm text-on-surface-variant -mt-space-xs">Pour un client pilote : la date est le <strong>dernier jour inclus</strong> (heure de Nouméa). La nuit suivante, la société revient d'elle-même à l'offre choisie. Laissez la date vide pour une offre sans fin. Un client qui prend un abonnement payant entre-temps n'est pas rétrogradé.</p>
       <div class="flex flex-col gap-1">
         <label for="offre-note" class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Note (facultatif, gardée dans le journal d'audit)</label>
         <input id="offre-note" type="text" autocomplete="off" maxlength="200" placeholder="Ex. bon de commande n° 2026-114" class="h-11 px-3 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-body-sm text-body-sm focus:outline-none focus:border-primary">
@@ -2204,6 +2219,14 @@ async function chargerSocietes() {
       SOCIETES.forEach((o) => { o.structure_type = parId.get(o.company_id) || 'company'; });
     }
   } catch (e) { /* colonne absente : on n'affiche simplement pas le type */ }
+  // Offre attribuée avec une date de fin : lue à part, les colonnes n'existent qu'après offre-avec-date-de-fin.sql.
+  try {
+    const { data: fins, error: errFins } = await sb.from('companies').select('id, offre_jusqu_au, offre_retour').not('offre_jusqu_au', 'is', null);
+    if (!errFins && fins) {
+      const parId = new Map(fins.map((x) => [x.id, x]));
+      SOCIETES.forEach((o) => { const f = parId.get(o.company_id); o.offre_jusqu_au = f ? f.offre_jusqu_au : null; o.offre_retour = f ? f.offre_retour : null; });
+    }
+  } catch (e) { /* colonnes absentes : pas de date de fin à afficher */ }
   const [{ count: nbMachines }, { count: nbInterventionsMois }] = await Promise.all([
     sb.from('machines').select('id', { count: 'exact', head: true }),
     sb.from('interventions').select('id', { count: 'exact', head: true }).gte('performed_at', new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString()),
@@ -2224,7 +2247,7 @@ function rendreTableauClients() {
     const noeud = tpl.content.cloneNode(true);
     noeud.querySelector('[data-slot="initiales"]').textContent = initiales(o.nom);
     noeud.querySelector('[data-slot="nom"]').textContent = o.nom;
-    noeud.querySelector('[data-slot="plan"]').textContent = `${libelleOffre(o.plan)} · ${o.devise || ''}${o.structure_type === 'institution' ? ' · Institution (sur facture)' : ''}`;
+    noeud.querySelector('[data-slot="plan"]').textContent = `${libelleOffre(o.plan)}${o.offre_jusqu_au ? ' jusqu\'au ' + dateFr(o.offre_jusqu_au) : ''} · ${o.devise || ''}${o.structure_type === 'institution' ? ' · Institution (sur facture)' : ''}`;
     noeud.querySelector('[data-slot="gerant-nom"]').textContent = o.gerant_nom || o.gerant_login || (o.gerant_email ? '(gérant sans nom)' : '(aucun gérant)');
     noeud.querySelector('[data-slot="gerant-email"]').textContent = o.gerant_email || '';
     noeud.querySelector('[data-slot="machines"]').textContent = `${o.nb_machines} machine(s)`;
@@ -4415,6 +4438,11 @@ const normaliserNomSociete = (t) => String(t ?? '').normalize('NFD').replace(/[\
 // ── Changer l'offre d'une société (institutions facturées sur facture) ──────────────
 const LIBELLES_OFFRE = { free: 'Gratuit', eco: 'Starter', starter: 'Starter', pro: 'Business', business: 'Business', enterprise: 'Enterprise', paid: 'Enterprise' };
 function libelleOffre(plan) { return LIBELLES_OFFRE[plan] || plan || '—'; }
+// 'AAAA-MM-JJ' → 'JJ/MM/AAAA' sans passer par Date (pas de décalage de fuseau).
+function dateFr(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? `${m[3]}/${m[2]}/${m[1]}` : String(iso || ''); }
+const RANG_OFFRE = { free: 0, eco: 1, pro: 2, enterprise: 3 };
+// Date du jour à Nouméa au format AAAA-MM-JJ (le serveur compte aussi en heure de Nouméa).
+function aujourdhuiNoumea() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Noumea', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
 const TYPES_STRUCTURE = { company: 'Société', individual: 'Indépendant / patenté', institution: 'Institution' };
 let OFFRE_CONTEXTE = null;
 
@@ -4425,6 +4453,10 @@ function ouvrirChangementOffre(societe) {
   const choix = el('offre-choix');
   const cle = ['free', 'eco', 'pro', 'enterprise'].includes(societe.plan) ? societe.plan : ({ starter: 'eco', business: 'pro', paid: 'enterprise' }[societe.plan] || 'free');
   choix.value = cle;
+  el('offre-jusqu').value = societe.offre_jusqu_au || '';
+  el('offre-jusqu').min = aujourdhuiNoumea();
+  el('offre-retour').value = ['free', 'eco', 'pro'].includes(societe.offre_retour) ? societe.offre_retour : 'free';
+  if (societe.offre_jusqu_au) el('offre-detail').textContent += ` Offre attribuée jusqu'au ${dateFr(societe.offre_jusqu_au)}, puis retour à ${libelleOffre(societe.offre_retour || 'free')}.`;
   el('offre-note').value = '';
   el('offre-msg').classList.add('hidden');
   el('offre-valider').disabled = false;
@@ -4437,18 +4469,29 @@ el('offre-valider')?.addEventListener('click', async () => {
   const msg = el('offre-msg');
   const annoncer = (texte, erreur) => { msg.textContent = texte; msg.className = 'font-label-sm text-label-sm ' + (erreur ? 'text-error' : 'text-on-surface'); };
   const plan = el('offre-choix').value;
-  if (plan === societe.plan) { annoncer('C\'est déjà l\'offre de cette société.', true); return; }
+  const jusqu = el('offre-jusqu').value; // 'AAAA-MM-JJ' ou ''
+  const retour = el('offre-retour').value;
+  if (plan === societe.plan && !jusqu && !societe.offre_jusqu_au) { annoncer('C\'est déjà l\'offre de cette société.', true); return; }
+  if (jusqu) {
+    if (jusqu < aujourdhuiNoumea()) { annoncer('La date de fin est déjà passée (heure de Nouméa).', true); return; }
+    if ((RANG_OFFRE[retour] ?? 0) >= (RANG_OFFRE[plan] ?? 0)) { annoncer('L\'offre de retour doit être inférieure à l\'offre attribuée.', true); return; }
+  }
   el('offre-valider').disabled = true;
   annoncer('Enregistrement…', false);
-  const { data, error } = await sb.rpc('admin_changer_offre', { p_company: societe.company_id, p_plan: plan, p_note: el('offre-note').value.trim() || null });
+  // Sans date, on appelle comme avant (marche avec l'ancienne comme avec la nouvelle fonction).
+  const params = { p_company: societe.company_id, p_plan: plan, p_note: el('offre-note').value.trim() || null };
+  if (jusqu) { params.p_jusqu = jusqu; params.p_retour = retour; }
+  const { data, error } = await sb.rpc('admin_changer_offre', params);
   if (error) {
-    annoncer(/admin_changer_offre/.test(error.message || '') && /does not exist|Could not find/i.test(error.message || '')
-      ? 'La fonction admin_changer_offre n\'existe pas encore : le SQL admin-changer-offre.sql doit d\'abord être exécuté.'
+    const absente = /admin_changer_offre/.test(error.message || '') && /does not exist|Could not find/i.test(error.message || '');
+    annoncer(absente
+      ? (jusqu ? 'La date de fin n\'est pas encore disponible : le SQL offre-avec-date-de-fin.sql doit d\'abord être exécuté.'
+               : 'La fonction admin_changer_offre n\'existe pas encore : le SQL admin-changer-offre.sql doit d\'abord être exécuté.')
       : 'Échec : ' + error.message, true);
     el('offre-valider').disabled = false;
     return;
   }
-  annoncer(`Offre de ${societe.nom} : ${libelleOffre(data && data.avant)} → ${libelleOffre(plan)}.`, false);
+  annoncer(`Offre de ${societe.nom} : ${libelleOffre(data && data.avant)} → ${libelleOffre(plan)}${jusqu ? ` jusqu'au ${dateFr(jusqu)}, puis ${libelleOffre(retour)}` : ''}.`, false);
   OFFRE_CONTEXTE = null;
   await chargerSocietes();
   setTimeout(() => el('offre-overlay').classList.add('hidden'), 1800);
