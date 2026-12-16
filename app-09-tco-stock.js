@@ -4309,7 +4309,7 @@ function champFournisseurHtml(c, f) {
     const options = [['', '—'], ...c.options];
     champ = `<div class="ui-select-wrap"><select id="${id}" class="ui-champ">${options.map(([v, l]) => `<option value="${esc(v)}"${String(brut ?? '') === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>${picto('chevronBas')}</div>`;
   } else if (c.t === 'num' || c.t === 'int') {
-    champ = `<div class="ui-champ-unite"><input id="${id}" class="ui-champ" type="text" inputmode="${c.t === 'int' ? 'numeric' : 'decimal'}" value="${esc(valeur)}">${c.unite ? `<span class="ui-unite">${esc(deviseCourte())}</span>` : ''}</div>`;
+    champ = `<div class="ui-champ-unite"><input id="${id}" class="ui-champ" type="text" inputmode="${c.t === 'int' ? 'numeric' : 'decimal'}" value="${esc(valeur)}">${c.unite ? `<span class="ui-unite" data-fo-unite>${esc(symboleDevise((f && f.currency) || deviseSociete()))}</span>` : ''}</div>`;
   } else {
     champ = `<div class="fo-saisie${c.i ? ' a-icone' : ''}">${c.i ? picto(c.i) : ''}<input id="${id}" class="ui-champ" type="${c.t === 'tel' ? 'tel' : c.t === 'email' ? 'email' : 'text'}" maxlength="${c.max || 200}" value="${esc(valeur)}"${c.liste ? ` list="${id}-liste"` : ''}></div>`
       + (c.liste ? `<datalist id="${id}-liste">${c.liste.map((o) => `<option value="${esc(o)}"></option>`).join('')}</datalist>` : '');
@@ -4418,6 +4418,14 @@ function ouvrirEditionFournisseur(f, surEnregistre) {
       </footer>
     </div>`;
   overlay.querySelectorAll('#fo-min_order_amount, #fo-franco_amount, #fo-min_order_quantity').forEach((el) => activerSeparateurMilliers(el));
+  // Le minimum de commande et le franco sont exprimés dans la devise DU FOURNISSEUR : l'unité suit le champ « Devise » (vide = devise de la société).
+  const majUnitesFournisseur = () => {
+    const choisie = overlay.querySelector('#fo-currency');
+    const code = (choisie && choisie.value) || deviseSociete();
+    overlay.querySelectorAll('[data-fo-unite]').forEach((el) => { el.textContent = symboleDevise(code); });
+  };
+  overlay.querySelector('#fo-currency')?.addEventListener('change', majUnitesFournisseur);
+  majUnitesFournisseur();
   const q = (sel) => overlay.querySelector(sel);
   const msg = q('#fo-msg');
   // Ordinateur : toutes les cartes ouvertes ; téléphone : seule la première, les autres se déplient au toucher.
