@@ -40,7 +40,7 @@ function tcoEyebrowToolbarHtml() {
 // n'existe pas encore (voir keeva-tco-feature, phase 2).
 function tcoKpiGridHtml() {
   const c = UI.company || {};
-  const zone = c.currency === 'XPF' ? trad('Calédonie, Polynésie, Wallis') : trad('Europe');
+  const zone = c.currency === 'XPF' ? trad('Calédonie, Polynésie, Wallis') : (!c.currency || c.currency === 'EUR') ? trad('Europe') : libelleDevise(c.currency);
   const tauxActif = c.labor_hourly_rate != null;
   return `
     <section class="ui-section">
@@ -67,7 +67,7 @@ function blocParametresTcoHtml() {
   const c = UI.company || {};
   const gerant = estGerant();
   const bloque = gerant ? '' : ' disabled';
-  const dv = c.currency === 'XPF' ? 'XPF' : '€';
+  const dv = deviseCourte();
   const champ = (id, libelle, valeur, unite, uniteId, note) => `
           <div class="ui-champ-groupe">
             <label class="ui-etiquette" for="${id}">${libelle}</label>
@@ -95,7 +95,7 @@ function blocParametresTcoHtml() {
         <div class="ui-encadre">
           ${picto('info')}
           <div>
-            <p><strong>${trad('Devise principale de la flotte :')}</strong> ${esc(libelleDevise(c.currency === 'XPF' ? 'XPF' : 'EUR'))}. ${trad('Elle se règle dans Mon compte, avec le pays.')}</p>
+            <p><strong>${trad('Devise principale de la flotte :')}</strong> ${esc(libelleDevise(c.currency))}. ${trad('Elle se règle dans Mon compte, avec le pays.')}</p>
             <button type="button" class="ui-btn ui-btn-pastille" id="tco-devise-lien">${trad('Ouvrir Mon compte')}</button>
           </div>
         </div>
@@ -5035,9 +5035,7 @@ async function chargerTauxChange(force) {
   } catch (err) { UI.tauxChange = UI.tauxChange || {}; }
   return UI.tauxChange;
 }
-function libelleDeviseAchat(code) {
-  return ({ XPF: trad('Franc Pacifique (XPF)'), EUR: trad('Euro (EUR €)'), USD: trad('Dollar américain (USD)'), AUD: trad('Dollar australien (AUD)'), NZD: trad('Dollar néo-zélandais (NZD)') })[code] || code;
-}
+function libelleDeviseAchat(code) { return libelleDevise(code); }
 // Devise proposée d'office pour un bon : celle du fournisseur si on peut commander dedans maintenant, sinon celle de la société.
 function deviseParDefautBon(fournisseur) {
   const possibles = devisesCommandePossibles(UI.tauxChange, todayIso(), deviseSociete());

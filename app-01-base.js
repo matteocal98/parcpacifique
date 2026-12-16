@@ -1209,7 +1209,10 @@ function libelleRegistre(code) {
 // l'euro partout ailleurs (les seules devises que l'application sait gérer pour l'instant).
 const PAYS_FRANC_PACIFIQUE = ['NC', 'PF', 'WF'];
 function deviseDuPays(code) { return PAYS_FRANC_PACIFIQUE.indexOf(code) !== -1 ? 'XPF' : 'EUR'; }
-function libelleDevise(code) { return code === 'XPF' ? trad('Franc Pacifique (XPF)') : trad('Euro (EUR €)'); }
+// Les 5 devises permises (XPF, EUR, USD, AUD, NZD) ; toute autre valeur retombe sur l'euro comme avant.
+function libelleDevise(code) {
+  return ({ XPF: trad('Franc Pacifique (XPF)'), USD: trad('Dollar américain (USD)'), AUD: trad('Dollar australien (AUD)'), NZD: trad('Dollar néo-zélandais (NZD)') })[code] || trad('Euro (EUR €)');
+}
 function optionsPaysSocieteHtml(choisi) {
   return paysSocieteListe()
     .map((p) => `<option value="${p.code}"${p.code === choisi ? ' selected' : ''}>${esc(p.nom)}</option>`)
