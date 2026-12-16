@@ -103,7 +103,61 @@ function activerSeparateurMilliers(input) {
 // Court libellé de la devise active (pour un intitulé de champ, ex. « Prix
 // unitaire (XPF) ») — même source que formatMontant (UI.company.currency).
 function deviseCourte() {
-  return (typeof UI !== 'undefined' && UI.company && UI.company.currency === 'XPF') ? 'XPF' : '€';
+  return symboleDevise(deviseSociete());
+}
+// ── Achats en plusieurs devises (commandes fournisseurs) ──
+// Les 5 devises permises (la même liste que la base : companies_currency_check, purchase_orders_currency_check, suppliers_currency_check).
+const DEVISES_ACHAT = ['XPF', 'EUR', 'USD', 'AUD', 'NZD'];
+// Âge maximal d'un taux de change pour commander ou réceptionner sans le saisir : le MÊME seuil que creer_commande et receptionner_commande.
+const AGE_MAX_TAUX_JOURS = 7;
+function deviseSociete() {
+  return (typeof UI !== 'undefined' && UI.company && UI.company.currency) || 'EUR';
+}
+function decimalesDevise(code) { return code === 'XPF' ? 0 : 2; }
+function symboleDevise(code) { return code === 'XPF' ? 'XPF' : (!code || code === 'EUR') ? '€' : code; }
+function arrondirDevise(montant, code) {
+  const f = 10 ** decimalesDevise(code);
+  return Math.round(Number(montant) * f) / f;
+}
+// Un taux = « unités de la devise pour 1 euro » (comme la BCE). `table` = { USD: { taux, date }, … } (les taux de la base, voir chargerTauxChange).
+// L'euro vaut 1 et le franc Pacifique est à parité fixe : ils n'ont pas de date.
+function tauxParEuro(code, table) {
+  if (code === 'EUR') return { taux: 1, date: null };
+  if (code === 'XPF') return { taux: PARITE_EUR_XPF, date: null };
+  const t = table && table[code];
+  return t && Number(t.taux) > 0 ? { taux: Number(t.taux), date: t.date || null } : null;
+}
+// « 1 de = taux vers » ; date = la plus ancienne des deux dates utilisées ; anciennete = son âge en jours à `aujourdhui` (AAAA-MM-JJ). null si un taux manque.
+function tauxEntreDevises(de, vers, table, aujourdhui) {
+  const a = tauxParEuro(de, table);
+  const b = tauxParEuro(vers, table);
+  if (!a || !b) return null;
+  const date = [a.date, b.date].filter(Boolean).sort()[0] || null;
+  const anciennete = date ? Math.round((Date.parse(aujourdhui + 'T00:00:00Z') - Date.parse(date + 'T00:00:00Z')) / 86400000) : 0;
+  return { taux: b.taux / a.taux, date, anciennete };
+}
+// Montant converti et arrondi comme la base (0 décimale en XPF, 2 sinon). null si le taux manque ; un montant vide reste vide.
+function convertirMontantAchat(montant, de, vers, table, aujourdhui) {
+  if (montant == null || montant === '') return null;
+  const n = Number(montant);
+  if (!isFinite(n)) return null;
+  if (de === vers) return arrondirDevise(n, vers);
+  const t = tauxEntreDevises(de, vers, table, aujourdhui);
+  return t ? arrondirDevise(n * t.taux, vers) : null;
+}
+// Les devises dans lesquelles on peut commander maintenant : celle de la société, et celles dont le taux est assez récent.
+function devisesCommandePossibles(table, aujourdhui, deviseDeLaSociete) {
+  return DEVISES_ACHAT.filter((d) => {
+    if (d === deviseDeLaSociete) return true;
+    const t = tauxEntreDevises(d, deviseDeLaSociete, table, aujourdhui);
+    return !!t && t.anciennete <= AGE_MAX_TAUX_JOURS;
+  });
+}
+// Un taux s'écrit avec assez de décimales pour rester lisible : 111,18 (XPF pour 1 USD) mais 0,9298 (EUR pour 1 USD).
+function texteTaux(taux) {
+  const n = Number(taux);
+  if (!isFinite(n)) return '';
+  return n.toLocaleString(localeActive(), { maximumFractionDigits: n >= 100 ? 2 : n >= 1 ? 4 : 6 });
 }
 function formatMontant(valeur, currency) {
   if (valeur == null || valeur === '') return '—';

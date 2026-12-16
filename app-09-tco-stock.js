@@ -4196,7 +4196,8 @@ function colonnesFournisseur() {
 }
 const FORMES_JURIDIQUES = ['SAS', 'SASU', 'SARL', 'EURL', 'SA', 'SNC', 'EI', 'Micro-entreprise', 'Association', 'Autre'];
 const MODES_PAIEMENT_FOURNISSEUR = [['virement', 'Virement bancaire'], ['prelevement', 'Prélèvement'], ['cheque', 'Chèque'], ['traite', 'Traite'], ['comptant', 'Comptant'], ['carte', 'Carte bancaire'], ['autre', 'Autre']];
-const DEVISES_FOURNISSEUR = ['EUR', 'XPF', 'USD', 'AUD', 'NZD', 'GBP', 'CHF', 'CAD', 'JPY', 'CNY'];
+// Les 5 devises permises par la base (suppliers_currency_check) ; GBP, CHF, CAD, JPY et CNY étaient proposées mais refusées à l'enregistrement.
+const DEVISES_FOURNISSEUR = DEVISES_ACHAT;
 const INCOTERMS_FOURNISSEUR = ['EXW', 'FCA', 'FAS', 'FOB', 'CFR', 'CIF', 'CPT', 'CIP', 'DAP', 'DPU', 'DDP'];
 const CONDITIONS_PAIEMENT_USUELLES = ['Comptant', '30 jours net', '45 jours fin de mois', '60 jours net'];
 // Pièces jointes (kalea-serveur/migrations/stock-fournisseurs-documents.sql) : espace de stockage privé, gérant seul.
@@ -5017,6 +5018,45 @@ function cablerAchats(root) {
     rafraichirAchats(root);
   })();
 }
+// ── Taux de change des achats en devise (table exchange_rates, remplie chaque jour ouvré par la fonction serveur taux-de-change-quotidien) ──
+// UI.tauxChange = { USD: { taux, date }, … } : le taux le plus récent de chaque devise suivie (l'euro et le franc Pacifique n'y figurent pas :
+// voir tauxParEuro). Relu au plus toutes les 10 minutes. Sans réseau, on garde ce qu'on avait : sans taux, seule la devise de la société reste proposée.
+async function chargerTauxChange(force) {
+  const maintenant = Date.now();
+  if (!force && UI.tauxChange && maintenant - (UI.tauxChangeLuA || 0) < 10 * 60 * 1000) return UI.tauxChange;
+  try {
+    const depuis = new Date(maintenant - 30 * 86400000).toISOString().slice(0, 10);
+    const { data, error } = await sb.from('exchange_rates').select('currency, rate_date, rate_per_eur').gte('rate_date', depuis).order('rate_date', { ascending: false });
+    if (error) throw error;
+    const table = {};
+    (data || []).forEach((r) => { if (!table[r.currency]) table[r.currency] = { taux: Number(r.rate_per_eur), date: r.rate_date }; });
+    UI.tauxChange = table;
+    UI.tauxChangeLuA = maintenant;
+  } catch (err) { UI.tauxChange = UI.tauxChange || {}; }
+  return UI.tauxChange;
+}
+function libelleDeviseAchat(code) {
+  return ({ XPF: trad('Franc Pacifique (XPF)'), EUR: trad('Euro (EUR €)'), USD: trad('Dollar américain (USD)'), AUD: trad('Dollar australien (AUD)'), NZD: trad('Dollar néo-zélandais (NZD)') })[code] || code;
+}
+// Devise proposée d'office pour un bon : celle du fournisseur si on peut commander dedans maintenant, sinon celle de la société.
+function deviseParDefautBon(fournisseur) {
+  const possibles = devisesCommandePossibles(UI.tauxChange, todayIso(), deviseSociete());
+  const voulue = fournisseur && fournisseur.currency;
+  return voulue && possibles.includes(voulue) ? voulue : deviseSociete();
+}
+// Prix unitaire d'une ligne du bon, dans la devise du bon (infos.devise). Un bon DÉJÀ enregistré (_lignesFigees) a ses prix dans sa devise ;
+// un bon en préparation part des prix du catalogue, qui sont dans la devise de la société, et les convertit.
+function prixUnitaireBon(g, infos, x) {
+  const p = Number(x.l.piece.unit_price) || 0;
+  const devise = (infos && infos.devise) || deviseSociete();
+  if (g._lignesFigees || devise === deviseSociete()) return p;
+  const v = convertirMontantAchat(p, deviseSociete(), devise, UI.tauxChange, todayIso());
+  return v == null ? 0 : v;
+}
+function totalDuBon(g, infos, lignes) {
+  const devise = (infos && infos.devise) || deviseSociete();
+  return arrondirDevise(lignes.reduce((s, x) => s + x.qte * prixUnitaireBon(g, infos, x), 0), devise);
+}
 // ── Bon de commande : aperçu, impression / PDF, copie, e-mail ──
 function lignesDuBon(g) {
   return g.lignes.filter(ligneEstInclue)
@@ -5032,8 +5072,8 @@ function referenceBon(g) {
 function texteBonDeCommande(g, infos) {
   const f = g.fournisseur;
   const lignes = g._lignesFigees || lignesDuBon(g);
-  const total = lignes.reduce((s, x) => s + x.qte * (Number(x.l.piece.unit_price) || 0), 0);
-  const devise = deviseCourte();
+  const total = totalDuBon(g, infos, lignes);
+  const devise = symboleDevise(infos.devise || deviseSociete());
   return [
     `${trad('BON DE COMMANDE')} ${infos.reference}`,
     `${trad('Date')} : ${formatShortDate(todayIso())}`,
@@ -5042,7 +5082,7 @@ function texteBonDeCommande(g, infos) {
     infos.livraison ? `${trad('Livraison souhaitée')} : ${formatShortDate(infos.livraison)}` : '',
     infos.adresse ? `${trad('Adresse de livraison')} : ${infos.adresse}` : '',
     '',
-    ...lignes.map((x) => `- ${x.qte} × ${x.l.piece.designation}${x.l.piece.reference ? ' (' + x.l.piece.reference + ')' : ''}${x.l.piece.packaging ? ' [' + x.l.piece.packaging + ']' : ''}${x.l.piece.unit_price ? ' — ' + texteAvecSeparateurs(Number(x.l.piece.unit_price)) + ' ' + devise : ''}`),
+    ...lignes.map((x) => `- ${x.qte} × ${x.l.piece.designation}${x.l.piece.reference ? ' (' + x.l.piece.reference + ')' : ''}${x.l.piece.packaging ? ' [' + x.l.piece.packaging + ']' : ''}${prixUnitaireBon(g, infos, x) ? ' — ' + texteAvecSeparateurs(prixUnitaireBon(g, infos, x)) + ' ' + devise : ''}`),
     '',
     total ? `${trad('Total estimé')} : ${texteAvecSeparateurs(total)} ${devise}` : '',
     infos.note ? `${trad('Note')} : ${infos.note}` : '',
@@ -5051,8 +5091,8 @@ function texteBonDeCommande(g, infos) {
 function documentBonDeCommandeHtml(g, infos) {
   const f = g.fournisseur;
   const lignes = g._lignesFigees || lignesDuBon(g);
-  const devise = deviseCourte();
-  const total = lignes.reduce((s, x) => s + x.qte * (Number(x.l.piece.unit_price) || 0), 0);
+  const devise = symboleDevise(infos.devise || deviseSociete());
+  const total = totalDuBon(g, infos, lignes);
   const adresseFourn = f ? [f.legal_name && f.legal_name !== f.name ? f.legal_name : '', f.address, [f.postal_code, f.city].filter(Boolean).join(' '), f.country].filter(Boolean) : [];
   const contact = f ? [f.contact_name, f.phone, f.po_email || f.email].filter(Boolean) : [];
   const css = `body{font-family:Arial,Helvetica,sans-serif;color:#18181B;margin:28px;font-size:13px}h1{margin:0 0 4px;font-size:22px}.sous{color:#555;margin-bottom:18px}.cartes{display:flex;gap:24px;margin-bottom:18px}.carte{flex:1;border:1px solid #ccc;border-radius:4px;padding:10px 12px;line-height:1.5}.carte b{display:block;margin-bottom:4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#555}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ddd;padding:7px 6px;text-align:left}th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#555}td.n,th.n{text-align:right;white-space:nowrap}.total{margin-top:14px;text-align:right;font-size:15px;font-weight:700}.note{margin-top:16px;line-height:1.5}`;
@@ -5064,7 +5104,7 @@ function documentBonDeCommandeHtml(g, infos) {
       <div class="carte"><b>${esc(trad('Fournisseur'))}</b>${esc(g.nom)}${adresseFourn.map((l) => '<br>' + esc(l)).join('')}${contact.map((l) => '<br>' + esc(l)).join('')}</div>
     </div>
     <table><thead><tr><th>${esc(trad('Référence'))}</th><th>${esc(trad('Désignation'))}</th><th class="n">${esc(trad('Qté'))}</th><th class="n">${esc(trad('Prix unitaire'))}</th><th class="n">${esc(trad('Total'))}</th></tr></thead><tbody>
-      ${lignes.map((x) => `<tr><td>${esc(x.l.piece.reference || '—')}</td><td>${esc(x.l.piece.designation)}${x.l.piece.packaging ? ' <small>(' + esc(x.l.piece.packaging) + ')</small>' : ''}</td><td class="n">${esc(texteAvecSeparateurs(x.qte))}</td><td class="n">${x.l.piece.unit_price ? esc(texteAvecSeparateurs(Number(x.l.piece.unit_price)) + ' ' + devise) : '—'}</td><td class="n">${x.l.piece.unit_price ? esc(texteAvecSeparateurs(x.qte * Number(x.l.piece.unit_price)) + ' ' + devise) : '—'}</td></tr>`).join('')}
+      ${lignes.map((x) => { const prix = prixUnitaireBon(g, infos, x); return `<tr><td>${esc(x.l.piece.reference || '—')}</td><td>${esc(x.l.piece.designation)}${x.l.piece.packaging ? ' <small>(' + esc(x.l.piece.packaging) + ')</small>' : ''}</td><td class="n">${esc(texteAvecSeparateurs(x.qte))}</td><td class="n">${prix ? esc(texteAvecSeparateurs(prix) + ' ' + devise) : '—'}</td><td class="n">${prix ? esc(texteAvecSeparateurs(arrondirDevise(x.qte * prix, infos.devise || deviseSociete())) + ' ' + devise) : '—'}</td></tr>`; }).join('')}
     </tbody></table>
     ${total ? `<div class="total">${esc(trad('Total estimé'))} : ${esc(texteAvecSeparateurs(total))} ${esc(devise)}</div>` : ''}
     ${infos.note ? `<div class="note"><b>${esc(trad('Note'))} :</b> ${esc(infos.note)}</div>` : ''}
@@ -5091,8 +5131,8 @@ async function genererBonDeCommandePdf(g, infos) {
   const T = (d, s, x, y, o) => d.text(pdfTexteSain(s), x, y, o);
   const f = g.fournisseur;
   const lignes = g._lignesFigees || lignesDuBon(g);
-  const devise = deviseCourte();
-  const total = lignes.reduce((s, x) => s + x.qte * (Number(x.l.piece.unit_price) || 0), 0);
+  const devise = symboleDevise(infos.devise || deviseSociete());
+  const total = totalDuBon(g, infos, lignes);
   const MX = 15;
   // coupe un texte trop long pour sa colonne (le tableau dessiné à la main ne passe pas à la ligne)
   const tenir = (texte, largeur) => {
@@ -5150,13 +5190,13 @@ async function genererBonDeCommandePdf(g, infos) {
   const LARGEURS = [30, 78, 16, 28, 28];
   const lignesTableau = lignes.map((x) => {
     const p = x.l.piece;
-    const prix = Number(p.unit_price) || 0;
+    const prix = prixUnitaireBon(g, infos, x);
     return [
       tenir(p.reference || '-', LARGEURS[0] - 3),
       tenir(`${p.designation}${p.packaging ? ' (' + p.packaging + ')' : ''}`, LARGEURS[1] - 3),
       texteAvecSeparateurs(x.qte),
       prix ? texteAvecSeparateurs(prix) : '-',
-      prix ? texteAvecSeparateurs(x.qte * prix) : '-',
+      prix ? texteAvecSeparateurs(arrondirDevise(x.qte * prix, infos.devise || deviseSociete())) : '-',
     ];
   });
   let py = pdfTableau(doc, {
@@ -5256,6 +5296,11 @@ function ouvrirBonDeCommande(g) {
         <input id="bon-adresse" class="ui-champ" maxlength="160" placeholder="${esc(trad('Facultatif'))}">
         <label for="bon-note"><strong>${trad('Note pour le fournisseur')}</strong></label>
         <input id="bon-note" class="ui-champ" maxlength="200" placeholder="${esc(trad('Facultatif'))}">
+        <div id="bon-devise-groupe" hidden>
+          <label for="bon-devise"><strong>${trad('Devise de la commande')}</strong></label>
+          <div class="ui-select-wrap"><select id="bon-devise" class="ui-champ"></select>${picto('chevronBas')}</div>
+          <div class="ui-aide" id="bon-taux" role="status" aria-live="polite"></div>
+        </div>
       </div>
       <div id="bon-msg" class="ui-aide" role="status" aria-live="polite"></div>
       <div class="modal-actions">
@@ -5271,15 +5316,17 @@ function ouvrirBonDeCommande(g) {
   // Date de livraison : même calendrier maison que partout ailleurs. Le champ natif de Safari (iPad) s'affichait plus large et plus
   // haut que les autres champs et dépassait de la fenêtre. L'input d'origine reste dans le DOM (masqué) : infos() le lit toujours.
   if (typeof habillerChampDate === 'function') habillerChampDate(q('#bon-livraison'), trad('Livraison souhaitée'));
-  const infos = () => ({ reference: q('#bon-ref').value.trim() || referenceBon(g), livraison: q('#bon-livraison').value, adresse: q('#bon-adresse').value.trim(), note: q('#bon-note').value.trim() });
+  // Une SEULE devise par commande (pas par ligne). Elle part de celle du fournisseur quand on peut commander dedans (taux assez récent), sinon de celle de la société.
+  let devise = deviseSociete();
+  const infos = () => ({ reference: q('#bon-ref').value.trim() || referenceBon(g), livraison: q('#bon-livraison').value, adresse: q('#bon-adresse').value.trim(), note: q('#bon-note').value.trim(), devise });
   // Aperçu du bon : les QUANTITÉS sont modifiables ici (champ par ligne). Elles sont mémorisées dans UI.achatsQuantites, la même réserve que les
   // champs de l'onglet Commandes : les deux restent d'accord. 0 ou vide = ligne ignorée. Les lignes ne sont redessinées qu'à l'ouverture
   // (pas à chaque frappe, pour ne pas perdre le curseur) ; seuls le total et l'état des boutons suivent la saisie.
   const majTotalBon = () => {
     const lignes = lignesDuBon(g);
-    const total = lignes.reduce((s, x) => s + x.qte * (Number(x.l.piece.unit_price) || 0), 0);
+    const total = totalDuBon(g, infos(), lignes);
     const zoneTotal = q('#bon-total');
-    if (zoneTotal) zoneTotal.textContent = total ? `${trad('Total estimé')} : ${texteAvecSeparateurs(total)} ${deviseCourte()}` : '';
+    if (zoneTotal) zoneTotal.textContent = total ? `${trad('Total estimé')} : ${texteAvecSeparateurs(total)} ${symboleDevise(devise)}` : '';
     ['#bon-imprimer', '#bon-copier', '#bon-email'].forEach((s) => { const b = q(s); if (b) b.disabled = !lignes.length; });
     const aide = q('#bon-aide-vide');
     if (aide) aide.hidden = !!lignes.length;
@@ -5292,6 +5339,36 @@ function ouvrirBonDeCommande(g) {
     majTotalBon();
   };
   apercu();
+  // Sélecteur de devise : seules les devises dont le taux est assez récent (même seuil que le serveur : 7 jours) sont proposées.
+  const dessinerDevise = () => {
+    const possibles = devisesCommandePossibles(UI.tauxChange, todayIso(), deviseSociete());
+    if (!possibles.includes(devise)) devise = deviseSociete();
+    const groupe = q('#bon-devise-groupe');
+    groupe.hidden = possibles.length < 2;
+    q('#bon-devise').innerHTML = possibles.map((d) => `<option value="${esc(d)}"${d === devise ? ' selected' : ''}>${esc(libelleDeviseAchat(d))}</option>`).join('');
+    const zoneTaux = q('#bon-taux');
+    if (devise === deviseSociete()) { zoneTaux.textContent = ''; return; }
+    const t = tauxEntreDevises(devise, deviseSociete(), UI.tauxChange, todayIso());
+    zoneTaux.textContent = t
+      ? (t.taux < 0.1 // un taux minuscule (1 XPF = 0,00838 EUR) se lit mal : on l'écrit dans l'autre sens
+        ? tR('1 {de} = {taux} {vers}', { de: deviseSociete(), taux: texteTaux(1 / t.taux), vers: devise })
+        : tR('1 {de} = {taux} {vers}', { de: devise, taux: texteTaux(t.taux), vers: deviseSociete() })) + (t.date ? ' ' + tR('(taux du {date}).', { date: formatShortDate(t.date) }) : '.')
+        + ' ' + trad('Les prix du catalogue sont convertis à ce taux. Le taux définitif sera celui de la réception.')
+      : '';
+  };
+  dessinerDevise();
+  chargerTauxChange().then(() => {
+    if (!overlay.isConnected || q('#bon-enregistrer')?.hidden) return;
+    if (!q('#bon-devise').dataset.choisie) devise = deviseParDefautBon(f);
+    dessinerDevise();
+    majTotalBon();
+  });
+  q('#bon-devise').addEventListener('change', (e) => {
+    devise = e.target.value;
+    e.target.dataset.choisie = '1';
+    dessinerDevise();
+    majTotalBon();
+  });
   q('#bon-apercu').addEventListener('input', (e) => {
     const champ = e.target.closest('[data-bon-qte]');
     if (!champ) return;
@@ -5313,15 +5390,17 @@ function ouvrirBonDeCommande(g) {
     q('#bon-msg').textContent = trad('Enregistrement…');
     const { data, error } = await sb.rpc('creer_commande', {
       p_supplier_id: f.id,
-      p_lines: lignes.map((x) => ({ part_id: x.l.piece.id, quantity: x.qte, unit_price: Number(x.l.piece.unit_price) || 0, suggested_qty: x.l.aCommander, reason: x.l.raisons.join(',') })),
+      p_lines: lignes.map((x) => ({ part_id: x.l.piece.id, quantity: x.qte, unit_price: prixUnitaireBon(g, i, x), suggested_qty: x.l.aCommander, reason: x.l.raisons.join(',') })),
       p_requested_delivery: i.livraison || null,
       p_address: i.adresse || null,
       p_note: i.note || null,
       p_warehouse_id: null,
+      p_currency: i.devise,
     });
     if (error) { q('#bon-msg').textContent = trad('Erreur :') + ' ' + error.message; bouton.disabled = false; return; }
     q('#bon-ref').value = data.reference;
     q('#bon-ref').readOnly = true;
+    q('#bon-devise').disabled = true; // la devise est figée avec la commande
     bouton.hidden = true;
     overlay.querySelectorAll('[data-bon-qte]').forEach((c) => { c.readOnly = true; }); // la commande est enregistrée avec ces quantités : plus de modification
     q('#bon-msg').textContent = tR('Commande {ref} enregistrée (brouillon). Imprimez-la ou envoyez-la, puis marquez-la envoyée depuis la liste des commandes.', { ref: data.reference });
@@ -5330,6 +5409,7 @@ function ouvrirBonDeCommande(g) {
     if (racine) { await rafraichirCommandes(racine); rafraichirAchats(racine); }
   });
   q('#bon-imprimer').addEventListener('click', () => imprimerDocumentHtml(documentBonDeCommandeHtml(g, infos())));
+  // (la devise choisie est lue par infos() : copie, e-mail, PDF et impression suivent donc le sélecteur)
   q('#bon-copier').addEventListener('click', async () => {
     const texte = texteBonDeCommande(g, infos());
     try { await navigator.clipboard.writeText(texte); q('#bon-msg').textContent = trad('Bon copié dans le presse-papiers.'); }
@@ -5417,8 +5497,8 @@ function ligneCommandeHtml(c) {
     c.supplier_name,
     // le nombre de pièces n'est connu que pour les commandes en cours (leurs lignes sont déjà chargées) : sinon, le total seul
     lignesDeCommande(c.id).length
-      ? tR('{n} pièce(s) · {t}', { n: lignesDeCommande(c.id).length, t: texteAvecSeparateurs(Number(c.total_estimated) || 0) + ' ' + deviseCourte() })
-      : texteAvecSeparateurs(Number(c.total_estimated) || 0) + ' ' + deviseCourte(),
+      ? tR('{n} pièce(s) · {t}', { n: lignesDeCommande(c.id).length, t: texteAvecSeparateurs(Number(c.total_estimated) || 0) + ' ' + symboleDevise(c.currency || deviseSociete()) })
+      : texteAvecSeparateurs(Number(c.total_estimated) || 0) + ' ' + symboleDevise(c.currency || deviseSociete()),
     formatShortDate(String(c.created_at).slice(0, 10)),
     c.requested_delivery ? tR('Livraison souhaitée {d}', { d: formatShortDate(c.requested_delivery) }) : '',
   ].filter(Boolean).join(' · ');
@@ -5491,6 +5571,7 @@ async function ouvrirCommande(orderId, rafraichir) {
     return;
   }
   const gerant = peutAcheter();
+  const devCmd = c.currency || deviseSociete();
   const peutRecevoir = (peutGererMouvementsStock() || peutAcheter());
   const ouverte = STATUTS_COMMANDE_OUVERTS.includes(c.status);
   const classe = classeStatutCommande(c.status);
@@ -5505,7 +5586,8 @@ async function ouvrirCommande(orderId, rafraichir) {
             return `<tr><td>${esc(l.designation)}${l.reference ? `<span class="ui-ligne-sous">${esc(l.reference)}</span>` : ''}</td><td class="n">${esc(texteAvecSeparateurs(Number(l.quantity_received) || 0))} / ${esc(texteAvecSeparateurs(Number(l.quantity_ordered) || 0))}${reste > 0 && ouverte && Number(l.quantity_received) > 0 ? `<span class="ui-ligne-sous">${tR('reste {n}', { n: texteAvecSeparateurs(reste) })}</span>` : ''}</td></tr>`;
           }).join('')}
         </tbody></table>
-        <div class="achats-bon-total">${trad('Total estimé')} : ${esc(texteAvecSeparateurs(Number(c.total_estimated) || 0))} ${esc(deviseCourte())}</div>
+        <div class="achats-bon-total">${trad('Total estimé')} : ${esc(texteAvecSeparateurs(Number(c.total_estimated) || 0))} ${esc(symboleDevise(devCmd))}</div>
+        ${devCmd !== deviseSociete() && Number(c.total_estimated_base) > 0 ? `<div class="ui-aide">${esc(tR('Soit environ {t} {d} au taux du jour de la commande.', { t: texteAvecSeparateurs(Number(c.total_estimated_base)), d: symboleDevise(deviseSociete()) }))}</div>` : ''}
       </div>
       ${c.note ? `<p class="ui-aide">${trad('Note')} : ${esc(c.note)}</p>` : ''}
       ${c.close_note ? `<p class="ui-aide">${esc(c.close_note)}</p>` : ''}
@@ -5524,7 +5606,7 @@ async function ouvrirCommande(orderId, rafraichir) {
   const msg = q('#cmd-msg');
   const apres = async () => { overlay.remove(); await chargerCommandes(); if (rafraichir) rafraichir(); };
   q('#cmd-fermer').addEventListener('click', () => overlay.remove());
-  q('#cmd-imprimer').addEventListener('click', () => imprimerDocumentHtml(documentBonDeCommandeHtml(groupeDepuisCommande(c, lignes), { reference: c.reference, livraison: c.requested_delivery || '', adresse: c.delivery_address || '', note: c.note || '' })));
+  q('#cmd-imprimer').addEventListener('click', () => imprimerDocumentHtml(documentBonDeCommandeHtml(groupeDepuisCommande(c, lignes), { reference: c.reference, livraison: c.requested_delivery || '', adresse: c.delivery_address || '', note: c.note || '', devise: devCmd })));
   const action = (sel, nomRpc, args, texteOk, confirmation) => q(sel)?.addEventListener('click', async (e) => {
     if (confirmation && !window.confirm(confirmation)) return;
     e.currentTarget.disabled = true;
@@ -5547,6 +5629,10 @@ function ouvrirReceptionCommande(c, lignes, rafraichir) {
   const magasins = (UI.warehouses || []).filter((w) => w.active !== false);
   const defaut = c.default_warehouse_id && magasins.some((w) => String(w.id) === String(c.default_warehouse_id)) ? c.default_warehouse_id : (magasins[0] && magasins[0].id);
   const aRecevoir = lignes.filter((l) => (Number(l.quantity_ordered) || 0) - (Number(l.quantity_received) || 0) > 0);
+  // Commande dans une autre devise que celle de la société : le taux de la réception est affiché, et modifiable (taux réel de la facture ou de la banque).
+  const devCmd = c.currency || deviseSociete();
+  const devSoc = deviseSociete();
+  const autreDevise = devCmd !== devSoc;
   overlay.innerHTML = `
     <div class="modal export-modal achats-bon-modal" role="dialog" aria-modal="true" aria-labelledby="rec-titre">
       <h2 id="rec-titre">${trad('Réceptionner')} ${esc(c.reference)}</h2>
@@ -5565,11 +5651,17 @@ function ouvrirReceptionCommande(c, lignes, rafraichir) {
               <label class="sr-only" for="rec-qte-${esc(l.id)}">${trad('Quantité reçue')}</label>
               <input id="rec-qte-${esc(l.id)}" class="ui-champ" type="text" inputmode="decimal" data-rec-qte="${esc(l.id)}" value="${esc(String(reste))}">
               <label class="sr-only" for="rec-cout-${esc(l.id)}">${trad('Prix unitaire reçu')}</label>
-              <input id="rec-cout-${esc(l.id)}" class="ui-champ" type="text" inputmode="decimal" data-rec-cout="${esc(l.id)}" value="${esc(String(Number(l.unit_price) || 0))}" title="${esc(trad('Prix unitaire'))}">
+              <input id="rec-cout-${esc(l.id)}" class="ui-champ" type="text" inputmode="decimal" data-rec-cout="${esc(l.id)}" value="${esc(String(Number(l.unit_price) || 0))}" title="${esc(trad('Prix unitaire') + ' (' + symboleDevise(devCmd) + ')')}">
             </div>
           </div>`;
         }).join('')}
       </div>
+      ${autreDevise ? `<div class="ui-champ-groupe">
+        <label for="rec-taux"><strong>${esc(tR('Taux de change : 1 {de} = … {vers}', { de: devCmd, vers: devSoc }))}</strong></label>
+        <input id="rec-taux" class="ui-champ" type="text" inputmode="decimal" autocomplete="off">
+        <div class="ui-aide" id="rec-taux-aide" role="status" aria-live="polite"></div>
+        <div class="ui-aide" id="rec-valeur"></div>
+      </div>` : ''}
       <div class="ui-champ-groupe">
         <label for="rec-note"><strong>${trad('Note (bon de livraison…)')}</strong></label>
         <input id="rec-note" class="ui-champ" maxlength="200" placeholder="${esc(trad('Facultatif'))}">
@@ -5583,6 +5675,36 @@ function ouvrirReceptionCommande(c, lignes, rafraichir) {
   ajouterCroixModale(overlay);
   const q = (s) => overlay.querySelector(s);
   q('#rec-annuler').addEventListener('click', () => overlay.remove());
+  // Taux proposé = taux du jour (utilisable s'il a au plus 7 jours, comme côté serveur). Sans taux utilisable, la saisie est obligatoire.
+  let tauxPropose = null;
+  const tauxSaisi = () => { const n = nombreDepuisTexte(q('#rec-taux').value); return n != null && n > 0 ? n : null; };
+  const majValeurRecue = () => {
+    if (!autreDevise) return;
+    const taux = tauxSaisi();
+    const total = [...overlay.querySelectorAll('[data-rec-ligne]')].reduce((s, el) => {
+      const id = el.getAttribute('data-rec-ligne');
+      return s + nombrePositif(q(`[data-rec-qte="${CSS.escape(id)}"]`).value, 0) * nombrePositif(q(`[data-rec-cout="${CSS.escape(id)}"]`).value, 0);
+    }, 0);
+    q('#rec-valeur').textContent = taux && total
+      ? tR('Valeur reçue : {a} {da}, soit environ {b} {db} dans la devise de la société.', { a: texteAvecSeparateurs(arrondirDevise(total, devCmd)), da: symboleDevise(devCmd), b: texteAvecSeparateurs(arrondirDevise(total * taux, devSoc)), db: symboleDevise(devSoc) })
+      : '';
+  };
+  const initialiserTaux = () => {
+    if (!autreDevise) return;
+    const t = tauxEntreDevises(devCmd, devSoc, UI.tauxChange, todayIso());
+    tauxPropose = t && t.anciennete <= AGE_MAX_TAUX_JOURS ? t : null;
+    const champ = q('#rec-taux');
+    if (tauxPropose && !champ.value) champ.value = texteTaux(tauxPropose.taux);
+    q('#rec-taux-aide').textContent = tauxPropose
+      ? (tauxPropose.date ? tR('Taux du {date} proposé. Vous pouvez le corriger si votre facture ou votre banque a appliqué un autre taux.', { date: formatShortDate(tauxPropose.date) }) : trad('Taux proposé. Vous pouvez le corriger si votre facture ou votre banque a appliqué un autre taux.'))
+      : trad('Le taux de change du jour n\'est pas disponible : indiquez le taux appliqué.');
+    majValeurRecue();
+  };
+  if (autreDevise) {
+    initialiserTaux();
+    chargerTauxChange().then(() => { if (overlay.isConnected) initialiserTaux(); });
+    overlay.addEventListener('input', majValeurRecue);
+  }
   q('#rec-go').addEventListener('click', async (e) => {
     const bouton = e.currentTarget;
     const msg = q('#rec-msg');
@@ -5591,9 +5713,17 @@ function ouvrirReceptionCommande(c, lignes, rafraichir) {
       return { line_id: id, quantity: nombrePositif(q(`[data-rec-qte="${CSS.escape(id)}"]`).value, 0), unit_cost: nombrePositif(q(`[data-rec-cout="${CSS.escape(id)}"]`).value, 0) };
     }).filter((x) => x.quantity > 0);
     if (!recues.length) { msg.textContent = trad('Indiquez au moins une quantité reçue.'); return; }
+    const args = { p_order_id: c.id, p_warehouse_id: q('#rec-magasin').value, p_lines: recues, p_note: q('#rec-note').value.trim() || null };
+    if (autreDevise) {
+      const taux = tauxSaisi();
+      if (!taux) { msg.textContent = trad('Indiquez un taux de change valide (supérieur à 0).'); return; }
+      // Taux inchangé = taux du jour (le serveur le retient comme « automatique ») ; corrigé = taux saisi à la main, envoyé tel quel.
+      const inchange = tauxPropose && taux === nombreDepuisTexte(texteTaux(tauxPropose.taux));
+      if (!inchange) args.p_rate = taux;
+    }
     bouton.disabled = true;
     msg.textContent = trad('Enregistrement…');
-    const { error } = await sb.rpc('receptionner_commande', { p_order_id: c.id, p_warehouse_id: q('#rec-magasin').value, p_lines: recues, p_note: q('#rec-note').value.trim() || null });
+    const { error } = await sb.rpc('receptionner_commande', args);
     if (error) { msg.textContent = trad('Erreur :') + ' ' + error.message; bouton.disabled = false; return; }
     try { await rechargerSoldesStock(); } catch (err) { /* les soldes se mettront à jour au prochain chargement */ }
     showToast(trad('Réception enregistrée : le stock est à jour'));
