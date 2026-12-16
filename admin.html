@@ -21,7 +21,7 @@
   conditions réelles.
 -->
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Y3TpJCeac4TfJMSSLwX2LU0glNJzUS5Fdjy/t6MQlwU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tiayvmnodsbygmuemeuy.supabase.co; connect-src 'self' https://tiayvmnodsbygmuemeuy.supabase.co wss://tiayvmnodsbygmuemeuy.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VUle8ZVbHUCf7HHDczZPDMgW8pxcfJV/ZmLFKqz1YaI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tiayvmnodsbygmuemeuy.supabase.co; connect-src 'self' https://tiayvmnodsbygmuemeuy.supabase.co wss://tiayvmnodsbygmuemeuy.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
 <link rel="stylesheet" href="./admin-sombre.css">
 <script src="./theme.js"></script>
@@ -4619,7 +4619,7 @@ async function chargerHistoriqueDevise() {
   if (error) { zone.textContent = 'Historique indisponible (' + error.message + ')'; return; }
   if (!data || !data.length) { zone.textContent = 'Aucune conversion pour cette société.'; return; }
   zone.innerHTML = data.map((c) => '<div class="rounded bg-surface-container p-space-sm flex flex-col gap-1">'
-    + '<div><strong>' + echapper(c.de) + ' → ' + echapper(c.vers) + '</strong> · ' + dateFr(String(c.date).slice(0, 10)) + ' · taux ' + echapper(nombreFr(Number(c.taux), 8))
+    + '<div><strong>' + echapper(c.de) + ' → ' + echapper(c.vers) + '</strong> · ' + dateFr(new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Noumea', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(c.date))) + ' · taux ' + echapper(nombreFr(Number(c.taux), 8))
     + (c.statut === 'rolled_back' ? ' · <span class="text-error font-semibold">annulée</span>' : '') + '</div>'
     + '<div class="text-on-surface-variant">Accord : ' + echapper(c.accord || '—') + (c.raison_annulation ? ' · Annulation : ' + echapper(c.raison_annulation) : '') + '</div>'
     + (c.annulable ? '<div><button type="button" class="btn-devise-annuler min-h-[36px] px-space-sm rounded bg-error-container text-error font-label-sm text-label-sm" data-id="' + echapper(c.id) + '">Annuler cette conversion (moins de 48 h)</button></div>' : '')
