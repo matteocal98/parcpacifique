@@ -1269,41 +1269,38 @@ VIEWS.account = {
       }
     });
 
-    // La devise a SON bouton, jamais celui du pays. Trois cas selon que la société a déjà des montants enregistrés (définition unique côté serveur :
+    // La devise a SON bouton, jamais celui du pays. Deux cas selon que la société a déjà des montants enregistrés (définition unique côté serveur :
     // societe_a_des_donnees_financieres) :
     //   - aucun montant : changement simple, rien à convertir (update_my_tco_settings) ;
-    //   - des montants, entre euro et franc Pacifique : conversion à parité fixe comme avant (convert_my_tco_currency) — en attendant la conversion encadrée par le support ;
-    //   - des montants, autre devise : pas de libre-service, on renvoie vers le support. Si le serveur ne répond pas, on suppose « des montants » (cas prudent).
+    //   - des montants : plus de conversion en libre-service. Le changement se fait avec le support (taux accepté par écrit, copie de sauvegarde,
+    //     journal) : le bouton ouvre une demande d'assistance toute prête. Si le serveur ne répond pas, on suppose « des montants » (cas prudent).
     const selectDevise = root.querySelector('#acc-devise');
     if (selectDevise) {
       const blocDevise = root.querySelector('#acc-devise-bloc');
       const texteDevise = root.querySelector('#acc-devise-texte');
       const boutonDevise = root.querySelector('#acc-devise-appliquer');
       const deviseActuelle = () => (UI.company && UI.company.currency) || 'EUR';
-      let mode = null; // 'simple' | 'conversion' | 'support'
-      const modeDevise = async (nouvelle) => {
-        const ancienne = deviseActuelle();
+      let mode = null; // 'simple' | 'support'
+      const modeDevise = async () => {
         const { data, error } = await sb.rpc('ma_societe_a_des_donnees_financieres');
         const aDesMontants = error ? true : data !== false;
-        if (!aDesMontants) return 'simple';
-        return ['EUR', 'XPF'].includes(ancienne) && ['EUR', 'XPF'].includes(nouvelle) ? 'conversion' : 'support';
+        return aDesMontants ? 'support' : 'simple';
       };
       const majBlocDevise = async () => {
         const nouvelle = selectDevise.value;
         if (!blocDevise) return;
         if (nouvelle === deviseActuelle()) { blocDevise.hidden = true; return; }
-        mode = await modeDevise(nouvelle);
+        mode = await modeDevise();
         if (selectDevise.value !== nouvelle) return; // l'utilisateur a rechoisi entre-temps
         blocDevise.hidden = false;
-        boutonDevise.hidden = mode === 'support';
+        boutonDevise.hidden = false;
+        boutonDevise.disabled = false;
         if (mode === 'simple') {
           texteDevise.textContent = trad('Aucun montant n\'est encore enregistré : changer de devise ne convertit rien et s\'appliquera à tous vos futurs montants. L\'enregistrement du pays ci-dessus ne la change jamais.');
           boutonDevise.textContent = trad('Appliquer la devise');
-        } else if (mode === 'conversion') {
-          texteDevise.textContent = trad('Changer de devise convertit TOUS les montants déjà enregistrés (coûts, seuils, prix des machines, catalogue de pièces), au taux fixe 1 € = 119,3317 XPF. Ce n\'est pas annulable d\'un clic : l\'enregistrement du pays ci-dessus ne la change jamais.');
-          boutonDevise.textContent = trad('Convertir les montants');
         } else {
-          texteDevise.textContent = trad('Des montants sont déjà enregistrés : ce changement de devise ne peut pas se faire seul, car il faut convertir chaque montant avec un taux précis et garder une copie de sauvegarde. Contactez le support, nous le ferons avec vous.');
+          texteDevise.textContent = trad('Des montants sont déjà enregistrés : ce changement de devise ne peut pas se faire seul, car il faut convertir chaque montant avec un taux précis et garder une copie de sauvegarde. Demandez-le au support : nous le faisons avec vous, avec un taux accepté par écrit.');
+          boutonDevise.textContent = trad('Demander le changement au support');
         }
       };
       selectDevise.addEventListener('change', majBlocDevise);
@@ -1311,24 +1308,33 @@ VIEWS.account = {
       boutonDevise?.addEventListener('click', async () => {
         const msg = root.querySelector('#acc-societe-msg');
         const nouvelle = selectDevise.value;
-        if (mode === 'conversion') {
-          const ok = window.confirm(tR(
-            'Passer de {ancienne} à {nouvelle} va convertir TOUS les montants TCO déjà enregistrés (taux horaire, assurance, stockage, seuils par catégorie, prix d\'achat et revente des machines, catalogue de pièces, interventions et coûts d\'exploitation) au taux fixe 1 EUR = 119,3317 XPF. Continuer ?',
-            { ancienne: deviseActuelle(), nouvelle }
-          ));
-          if (!ok) return;
-        }
         const texteBouton = boutonDevise.textContent;
         boutonDevise.disabled = true;
-        boutonDevise.textContent = trad('Conversion…');
         try {
+          if (mode === 'support') {
+            boutonDevise.textContent = trad('Envoi…');
+            const { data: u } = await sb.auth.getUser();
+            const moi = u?.user?.id || null;
+            const ancienne = deviseActuelle();
+            const { data: ticket, error: e1 } = await sb.from('support_tickets')
+              .insert({ company_id: UI.companyId, created_by: moi, subject: 'Changement de devise : ' + ancienne + ' → ' + nouvelle })
+              .select('id').single();
+            if (e1 || !ticket) throw (e1 || new Error('ticket'));
+            const { error: e2 } = await sb.from('support_ticket_messages').insert({
+              ticket_id: ticket.id, author_id: moi,
+              body: 'Bonjour, nous souhaitons passer la devise de notre société de ' + ancienne + ' à ' + nouvelle + '. Des montants sont déjà enregistrés. Pouvez-vous nous indiquer comment procéder et quel taux sera appliqué ? Merci.'
+            });
+            if (e2) throw e2;
+            boutonDevise.textContent = trad('Demande envoyée');
+            showToast(trad('Demande envoyée au support — retrouvez la réponse dans « Aide & support ».'));
+            return; // le bouton reste désactivé : une seule demande par clic de choix
+          }
+          boutonDevise.textContent = trad('Conversion…');
           const c = UI.company || {};
-          const { error } = mode === 'simple'
-            ? await sb.rpc('update_my_tco_settings', { p_labor_hourly_rate: c.labor_hourly_rate ?? null, p_default_insurance_yearly: c.default_insurance_yearly ?? null, p_default_storage_yearly: c.default_storage_yearly ?? null, p_currency: nouvelle })
-            : await sb.rpc('convert_my_tco_currency', { p_new_currency: nouvelle });
+          const { error } = await sb.rpc('update_my_tco_settings', { p_labor_hourly_rate: c.labor_hourly_rate ?? null, p_default_insurance_yearly: c.default_insurance_yearly ?? null, p_default_storage_yearly: c.default_storage_yearly ?? null, p_currency: nouvelle });
           if (error) throw error;
-          // Les montants ont pu changer côté serveur : seul un rechargement complet remet tout en cohérence.
-          showToast(mode === 'simple' ? trad('Devise changée — rechargement…') : trad('Devise et montants convertis — rechargement…'));
+          // La devise vient de changer côté serveur : seul un rechargement complet remet tout en cohérence.
+          showToast(trad('Devise changée — rechargement…'));
           setTimeout(() => window.location.reload(), 900);
         } catch (err) {
           message(msg, trad('Erreur :') + ' ' + (err.message || err), true);

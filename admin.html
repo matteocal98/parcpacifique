@@ -21,7 +21,7 @@
   conditions réelles.
 -->
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2N5J7Y/dI0XRUjII/OcSbu+vbK/lMeNmTlVueQ81cZQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tiayvmnodsbygmuemeuy.supabase.co; connect-src 'self' https://tiayvmnodsbygmuemeuy.supabase.co wss://tiayvmnodsbygmuemeuy.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Y3TpJCeac4TfJMSSLwX2LU0glNJzUS5Fdjy/t6MQlwU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tiayvmnodsbygmuemeuy.supabase.co; connect-src 'self' https://tiayvmnodsbygmuemeuy.supabase.co wss://tiayvmnodsbygmuemeuy.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet"/>
 <link rel="stylesheet" href="./admin-sombre.css">
 <script src="./theme.js"></script>
@@ -53,7 +53,7 @@
 }
 /* Téléphone (< 768 px) : le répertoire des clients passe de tableau à CARTES (une par société), au lieu d'un tableau à faire
    défiler sur le côté. Les boutons gardent leur texte sur une ligne et peuvent passer à la ligne entre eux. */
-.btn-connecter-en-tant-que,.btn-changer-offre{white-space:nowrap}
+.btn-connecter-en-tant-que,.btn-changer-offre,.btn-changer-devise{white-space:nowrap}
 /* survol seulement avec une vraie souris : sur téléphone, il restait collé après un toucher et teintait la carte */
 @media (hover:hover){.carte-ticket:hover{background:#f4f2ff}}
 /* Filtres des tickets (Tous / Ouverts / En cours / Résolus) : toujours sur UNE seule ligne sur téléphone */
@@ -1619,6 +1619,9 @@
         <button class="btn-changer-offre inline-flex items-center justify-center gap-space-xs h-11 px-4 rounded bg-surface-container hover:bg-primary-container hover:text-on-primary text-on-surface transition-all font-label-md text-label-md" type="button" title="Changer l'offre de cette société" aria-label="Changer l'offre de cette société">
           <span class="material-symbols-outlined text-[18px]">sell</span><span>Offre</span>
         </button>
+        <button class="btn-changer-devise inline-flex items-center justify-center gap-space-xs h-11 px-4 rounded bg-surface-container hover:bg-primary-container hover:text-on-primary text-on-surface transition-all font-label-md text-label-md" type="button" title="Changer la devise de cette société (conversion de tous les montants)" aria-label="Changer la devise de cette société">
+          <span class="material-symbols-outlined text-[18px]">currency_exchange</span><span>Devise</span>
+        </button>
         <button class="btn-supprimer-societe inline-flex items-center justify-center h-11 w-11 rounded bg-surface-container hover:bg-error-container text-error transition-colors" type="button" title="Supprimer cette société" aria-label="Supprimer cette société">
           <span class="material-symbols-outlined text-[20px]">delete</span>
         </button>
@@ -1685,6 +1688,46 @@
         <button id="offre-valider" type="button" class="min-h-[44px] px-space-lg rounded bg-primary text-on-primary hover:opacity-90 font-label-md text-label-md shadow-sm transition-all flex items-center gap-space-xs disabled:opacity-40 disabled:cursor-not-allowed">
           <span class="material-symbols-outlined text-[18px]">check</span><span>Enregistrer l'offre</span>
         </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="devise-overlay" class="hidden fixed inset-0 z-[200] bg-inverse-surface/60 backdrop-blur-sm flex items-center justify-center p-space-md" role="dialog" aria-modal="true" aria-labelledby="devise-titre">
+  <div class="bg-surface-container-lowest rounded-xl shadow-xl max-w-xl w-full max-h-[94vh] overflow-y-auto">
+    <div class="p-space-lg flex items-center gap-space-sm bg-primary-container">
+      <span class="p-2 rounded bg-primary text-on-primary material-symbols-outlined text-[20px]">currency_exchange</span>
+      <div>
+        <h3 id="devise-titre" class="font-headline-sm text-headline-sm text-on-primary">Changer la devise</h3>
+        <p id="devise-sous-titre" class="font-body-sm text-body-sm text-on-primary/80"></p>
+      </div>
+    </div>
+    <div class="p-space-lg flex flex-col gap-space-md">
+      <div class="flex flex-col gap-1">
+        <label for="devise-choix" class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Nouvelle devise</label>
+        <select id="devise-choix" class="h-11 px-3 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-label-md text-label-md focus:outline-none focus:border-primary"></select>
+      </div>
+      <div id="devise-apercu" class="font-body-sm text-body-sm text-on-surface bg-surface-container rounded p-space-sm"></div>
+      <div class="flex flex-col gap-1">
+        <label id="devise-taux-libelle" for="devise-taux" class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Taux</label>
+        <input id="devise-taux" type="text" inputmode="decimal" autocomplete="off" class="h-11 px-3 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-label-md text-label-md focus:outline-none focus:border-primary">
+        <p id="devise-taux-aide" class="font-body-sm text-body-sm text-on-surface-variant"></p>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label for="devise-note" class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Référence de l'accord écrit du client (obligatoire)</label>
+        <input id="devise-note" type="text" autocomplete="off" maxlength="300" placeholder="Ex. e-mail de M. Dupont du 17/12/2026, taux 1,0733 accepté" class="h-11 px-3 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-body-sm text-body-sm focus:outline-none focus:border-primary">
+      </div>
+      <label class="flex items-start gap-space-xs font-body-sm text-body-sm text-on-surface"><input id="devise-confirme" type="checkbox" class="mt-1"><span>Le client a accepté ce taux par écrit. Je sais que <strong>tous</strong> les montants de la société seront convertis (une copie de sauvegarde est gardée, l'opération est inscrite au journal d'audit).</span></label>
+      <div id="devise-msg" role="status" aria-live="polite" class="hidden font-label-sm text-label-sm"></div>
+      <div class="flex items-center justify-end gap-space-sm pt-space-xs">
+        <button id="devise-annuler" type="button" class="min-h-[44px] px-space-md rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors">Fermer</button>
+        <button id="devise-valider" type="button" class="min-h-[44px] px-space-lg rounded bg-primary text-on-primary hover:opacity-90 font-label-md text-label-md shadow-sm transition-all flex items-center gap-space-xs disabled:opacity-40 disabled:cursor-not-allowed">
+          <span class="material-symbols-outlined text-[18px]">currency_exchange</span><span>Convertir les montants</span>
+        </button>
+      </div>
+      <div class="border-t border-outline-variant pt-space-md flex flex-col gap-space-xs">
+        <h4 class="font-label-md text-label-md text-on-surface font-semibold">Historique des conversions</h4>
+        <div id="devise-historique" class="flex flex-col gap-space-xs font-body-sm text-body-sm text-on-surface"></div>
       </div>
     </div>
   </div>
@@ -2258,6 +2301,7 @@ function rendreTableauClients() {
     if (!o.gerant_login && !o.gerant_email) { btn.disabled = true; btn.classList.add('opacity-40', 'cursor-not-allowed'); }
     else btn.addEventListener('click', () => connecterEnTantQue(o));
     noeud.querySelector('.btn-changer-offre')?.addEventListener('click', () => ouvrirChangementOffre(o));
+    noeud.querySelector('.btn-changer-devise')?.addEventListener('click', () => ouvrirChangementDevise(o));
     noeud.querySelector('.btn-supprimer-societe')?.addEventListener('click', () => ouvrirSuppressionSociete(o));
     corps.appendChild(noeud);
   });
@@ -4495,6 +4539,131 @@ el('offre-valider')?.addEventListener('click', async () => {
   OFFRE_CONTEXTE = null;
   await chargerSocietes();
   setTimeout(() => el('offre-overlay').classList.add('hidden'), 1800);
+});
+
+// ── Changer la devise d'une société (conversion encadrée : taux écrit, sauvegarde, journal) ──────────────
+// Serveur : admin_apercu_conversion_devise / admin_convertir_devise_societe / admin_annuler_conversion_devise /
+// admin_lister_conversions_devise (multi-devises-etape-4quater.sql). Le serveur REVÉRIFIE tout (personnel, taux, écart).
+const DEVISES_SOCIETE = ['XPF', 'EUR', 'USD', 'AUD', 'NZD'];
+let DEVISE_CONTEXTE = null;
+let DEVISE_APERCU = null;
+let DEVISE_INVERSE = false; // vrai : le taux s'écrit « 1 nouvelle = x ancienne » (plus lisible quand 1 ancienne vaut moins de 0,1 nouvelle)
+function nombreFr(n, chiffres) { return new Intl.NumberFormat('fr-FR', { maximumSignificantDigits: chiffres || 8 }).format(n); }
+function annoncerDevise(texte, erreur) { const m = el('devise-msg'); m.classList.remove('hidden'); m.textContent = texte; m.className = 'font-label-sm text-label-sm ' + (erreur ? 'text-error' : 'text-on-surface'); }
+function optionsDevise(actuelle) { return DEVISES_SOCIETE.filter((d) => d !== actuelle).map((d) => '<option value="' + d + '">' + d + '</option>').join(''); }
+function tauxSaisiDevise() {
+  const brut = String(el('devise-taux').value || '').replace(/\s/g, '').replace(',', '.');
+  const v = Number(brut);
+  if (!brut || !isFinite(v) || v <= 0) return null;
+  return DEVISE_INVERSE ? 1 / v : v;
+}
+function rafraichirContexteDevise(maj) {
+  DEVISE_CONTEXTE = maj;
+  el('devise-sous-titre').textContent = maj.nom + ' — devise actuelle : ' + (maj.devise || '?');
+  el('devise-choix').innerHTML = optionsDevise(maj.devise);
+}
+async function ouvrirChangementDevise(societe) {
+  DEVISE_APERCU = null;
+  rafraichirContexteDevise(societe);
+  el('devise-note').value = '';
+  el('devise-confirme').checked = false;
+  el('devise-msg').classList.add('hidden');
+  el('devise-valider').disabled = true;
+  el('devise-overlay').classList.remove('hidden');
+  await Promise.all([chargerApercuDevise(), chargerHistoriqueDevise()]);
+}
+async function chargerApercuDevise() {
+  const societe = DEVISE_CONTEXTE;
+  if (!societe) return;
+  const nouvelle = el('devise-choix').value;
+  el('devise-apercu').textContent = 'Calcul de l\'aperçu…';
+  el('devise-valider').disabled = true;
+  const { data, error } = await sb.rpc('admin_apercu_conversion_devise', { p_company: societe.company_id, p_new_currency: nouvelle });
+  if (!DEVISE_CONTEXTE || el('devise-choix').value !== nouvelle) return; // la fenêtre a changé entre-temps
+  if (error) {
+    const absente = /admin_apercu_conversion_devise/.test(error.message || '') && /does not exist|Could not find/i.test(error.message || '');
+    el('devise-apercu').textContent = absente ? 'Le SQL multi-devises-etape-4quater.sql doit d\'abord être exécuté.' : 'Échec : ' + error.message;
+    return;
+  }
+  DEVISE_APERCU = data;
+  const ref = data.taux_reference == null ? null : Number(data.taux_reference);
+  const lignes = Number(data.lignes_total || 0);
+  DEVISE_INVERSE = ref != null && ref < 0.1;
+  const taux = el('devise-taux');
+  const ancienne = data.ancienne;
+  if (ref == null) {
+    el('devise-apercu').textContent = 'Taux du jour indisponible pour ' + ancienne + ' → ' + nouvelle + ' : conversion impossible tant que les taux ne sont pas à jour.';
+    taux.value = '';
+    return;
+  }
+  const refAffiche = DEVISE_INVERSE ? 1 / ref : ref;
+  const gauche = DEVISE_INVERSE ? nouvelle : ancienne;
+  const droite = DEVISE_INVERSE ? ancienne : nouvelle;
+  el('devise-taux-libelle').textContent = 'Taux appliqué : 1 ' + gauche + ' = … ' + droite;
+  taux.value = String(Math.round(refAffiche * 1e6) / 1e6).replace('.', ',');
+  taux.disabled = !!data.parite_fixe;
+  el('devise-taux-aide').textContent = data.parite_fixe
+    ? 'Entre euro et franc Pacifique le taux est fixe (parité officielle) : il ne se modifie pas.'
+    : 'Prérempli avec le taux du jour (' + (data.date_taux ? dateFr(data.date_taux) : '?') + (data.anciennete_jours > 0 ? ', il y a ' + data.anciennete_jours + ' j' : '') + '). Remplacez-le par le taux accepté par écrit avec le client ; refusé s\'il s\'écarte de plus de 30 % du taux du jour.';
+  el('devise-apercu').innerHTML = '<strong>' + echapper(ancienne) + ' → ' + echapper(nouvelle) + '</strong> : ' + lignes + ' ligne(s) portant un montant seront converties, avec les commandes, réceptions, coûts d\'arrêt et inventaires.'
+    + (data.a_des_donnees ? '' : ' <em>La société n\'a encore aucun montant : le client peut aussi changer sa devise lui-même.</em>')
+    + (Number(data.conversions_deja_faites) > 0 ? ' Déjà ' + data.conversions_deja_faites + ' conversion(s) faite(s) pour cette société.' : '');
+  el('devise-valider').disabled = false;
+}
+async function chargerHistoriqueDevise() {
+  const societe = DEVISE_CONTEXTE;
+  if (!societe) return;
+  const zone = el('devise-historique');
+  const { data, error } = await sb.rpc('admin_lister_conversions_devise', { p_company: societe.company_id });
+  if (!DEVISE_CONTEXTE) return;
+  if (error) { zone.textContent = 'Historique indisponible (' + error.message + ')'; return; }
+  if (!data || !data.length) { zone.textContent = 'Aucune conversion pour cette société.'; return; }
+  zone.innerHTML = data.map((c) => '<div class="rounded bg-surface-container p-space-sm flex flex-col gap-1">'
+    + '<div><strong>' + echapper(c.de) + ' → ' + echapper(c.vers) + '</strong> · ' + dateFr(String(c.date).slice(0, 10)) + ' · taux ' + echapper(nombreFr(Number(c.taux), 8))
+    + (c.statut === 'rolled_back' ? ' · <span class="text-error font-semibold">annulée</span>' : '') + '</div>'
+    + '<div class="text-on-surface-variant">Accord : ' + echapper(c.accord || '—') + (c.raison_annulation ? ' · Annulation : ' + echapper(c.raison_annulation) : '') + '</div>'
+    + (c.annulable ? '<div><button type="button" class="btn-devise-annuler min-h-[36px] px-space-sm rounded bg-error-container text-error font-label-sm text-label-sm" data-id="' + echapper(c.id) + '">Annuler cette conversion (moins de 48 h)</button></div>' : '')
+    + '</div>').join('');
+  zone.querySelectorAll('.btn-devise-annuler').forEach((b) => b.addEventListener('click', () => annulerConversionDevise(b.dataset.id)));
+}
+async function annulerConversionDevise(id) {
+  const raison = (window.prompt('Raison de l\'annulation (obligatoire). Les montants reviennent exactement à leur valeur d\'avant ; impossible si des montants ont été saisis depuis.') || '').trim();
+  if (raison.length < 5) { annoncerDevise('Annulation abandonnée : une raison d\'au moins 5 caractères est nécessaire.', true); return; }
+  annoncerDevise('Annulation en cours…', false);
+  const { error } = await sb.rpc('admin_annuler_conversion_devise', { p_conversion: id, p_note: raison });
+  if (error) { annoncerDevise('Échec : ' + error.message, true); return; }
+  annoncerDevise('Conversion annulée : les montants et la devise d\'origine sont remis.', false);
+  const idSociete = DEVISE_CONTEXTE && DEVISE_CONTEXTE.company_id;
+  await chargerSocietes();
+  const maj = SOCIETES.find((o) => o.company_id === idSociete);
+  if (maj) rafraichirContexteDevise(maj);
+  await Promise.all([chargerApercuDevise(), chargerHistoriqueDevise()]);
+}
+el('devise-choix')?.addEventListener('change', chargerApercuDevise);
+el('devise-annuler')?.addEventListener('click', () => { el('devise-overlay').classList.add('hidden'); DEVISE_CONTEXTE = null; });
+el('devise-valider')?.addEventListener('click', async () => {
+  const societe = DEVISE_CONTEXTE;
+  if (!societe || !DEVISE_APERCU) return;
+  const nouvelle = el('devise-choix').value;
+  const taux = tauxSaisiDevise();
+  const note = el('devise-note').value.trim();
+  if (taux == null) { annoncerDevise('Saisissez un taux valide.', true); return; }
+  if (note.length < 5) { annoncerDevise('Indiquez la référence de l\'accord écrit du client (5 caractères minimum).', true); return; }
+  if (!el('devise-confirme').checked) { annoncerDevise('Cochez la confirmation : le client a accepté ce taux par écrit.', true); return; }
+  const gauche = DEVISE_INVERSE ? nouvelle : DEVISE_APERCU.ancienne, droite = DEVISE_INVERSE ? DEVISE_APERCU.ancienne : nouvelle;
+  const tauxAffiche = DEVISE_INVERSE ? 1 / taux : taux;
+  if (!window.confirm('Convertir TOUS les montants de ' + societe.nom + ' de ' + DEVISE_APERCU.ancienne + ' en ' + nouvelle + ' au taux 1 ' + gauche + ' = ' + nombreFr(tauxAffiche, 8) + ' ' + droite + ' ?\n\nUne copie de sauvegarde est gardée ; l\'annulation reste possible pendant 48 h si aucun montant n\'est saisi entre-temps.')) return;
+  el('devise-valider').disabled = true;
+  annoncerDevise('Conversion en cours…', false);
+  const { data, error } = await sb.rpc('admin_convertir_devise_societe', { p_company: societe.company_id, p_new_currency: nouvelle, p_rate: taux, p_note: note });
+  if (error) { annoncerDevise('Échec : ' + error.message, true); el('devise-valider').disabled = false; return; }
+  const total = Object.values(data.lignes || {}).reduce((a, n) => a + Number(n || 0), 0);
+  annoncerDevise('Fait : ' + societe.nom + ' est maintenant en ' + nouvelle + ' (' + total + ' ligne(s) mises à jour, copie de sauvegarde gardée).', false);
+  await chargerSocietes();
+  const maj = SOCIETES.find((o) => o.company_id === societe.company_id);
+  if (maj) rafraichirContexteDevise(maj);
+  el('devise-note').value = ''; el('devise-confirme').checked = false;
+  await Promise.all([chargerApercuDevise(), chargerHistoriqueDevise()]);
 });
 
 function ouvrirSuppressionSociete(societe) {
