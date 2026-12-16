@@ -4089,3 +4089,30 @@ html[data-theme="dark"] [style*="background:#FFFFFF" i],html[data-theme="dark"] 
 .overlay .modal .field-row.abo-cp-ville{flex-direction:row;align-items:flex-end;gap:10px;}
 .overlay .modal .field-row.abo-cp-ville > div{width:auto;}
 .overlay .modal .field-row.abo-cp-ville > div:first-child{flex:0 0 36%;}
+
+/* ── Agenda : vue « Équipe » (planning d'équipe, 2026-12-17) ─────────────────────────────────────────────────────────────────────────
+   Une ligne par personne, une colonne par jour : les cases sont des éléments blancs posés sur le fond de la section (règle « flottant partout »). */
+.equipe-defile{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;}
+.equipe-table{border-collapse:separate;border-spacing:4px;width:100%;min-width:640px;}
+.equipe-table th,.equipe-table td{font-weight:400;text-align:center;vertical-align:middle;padding:0;}
+.equipe-table thead th{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.03em;padding:2px 2px 6px;}
+.equipe-table thead th span{display:block;}
+.equipe-table thead th strong{display:block;font-family:'Space Grotesk',sans-serif;font-size:15px;color:var(--ink);}
+.equipe-table thead th.is-aujourdhui strong{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;padding:1px 7px;}
+.equipe-table .equipe-col-bord{font-size:10px;line-height:1.15;max-width:70px;}
+.equipe-table .equipe-coin{text-align:left;}
+.equipe-table .equipe-nom{text-align:left;min-width:120px;max-width:170px;padding:4px 6px 4px 0;position:sticky;left:0;background:var(--surface-soft,transparent);z-index:1;}
+.equipe-table .equipe-nom span{display:block;font-weight:700;font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.equipe-table .equipe-nom small{display:block;font-size:11px;color:var(--ink-3);}
+.equipe-table td{height:46px;min-width:54px;border-radius:10px;}
+.equipe-table td.equipe-vide{background:rgba(14,19,51,.04);}
+.equipe-table td.is-aujourdhui.equipe-vide{background:rgba(99,102,241,.10);}
+.equipe-case{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;min-height:46px;border:0;border-radius:10px;background:var(--surface);box-shadow:var(--shadow-soft);cursor:pointer;font:inherit;color:var(--ink);padding:2px;}
+.equipe-case strong{font-family:'Space Grotesk',sans-serif;font-size:16px;line-height:1.1;}
+.equipe-case span{font-size:10px;font-weight:700;color:var(--ink-3);}
+.equipe-case.is-retard{box-shadow:inset 0 -3px 0 var(--late),var(--shadow-soft);}
+.equipe-case:hover{background:rgba(99,102,241,.08);}
+.equipe-table tfoot td{background:transparent;height:auto;padding-top:4px;}
+.equipe-table tfoot td strong{display:block;font-family:'Space Grotesk',sans-serif;font-size:14px;}
+.equipe-table tfoot td span{font-size:10px;font-weight:700;color:var(--ink-3);}
+.equipe-note{margin-top:10px;}

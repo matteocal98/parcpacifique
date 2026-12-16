@@ -1025,7 +1025,11 @@ function agendaEvenements() {
     .sort((a, b) => a.info.sortKey - b.info.sortKey);
   return { dated, counters };
 }
-function agendaVueActive() { return UI.agendaVue || 'mois'; }
+// La vue « Équipe » n'existe que pour ceux qui voient tous les ordres de travail (voir planningEquipeDispo, app-17) : sinon on retombe sur le mois.
+function agendaVueActive() {
+  const v = UI.agendaVue || 'mois';
+  return v === 'equipe' && !(typeof planningEquipeDispo === 'function' && planningEquipeDispo()) ? 'mois' : v;
+}
 function agendaStatutActif() { return UI.agendaStatut || 'tous'; }
 function agendaRefIso() { return UI.agendaRefIso || todayIso(); }
 
@@ -1147,6 +1151,7 @@ function agendaNavHtml() {
         <button type="button" class="${vue === 'mois' ? 'is-actif' : ''}" data-agenda-vue="mois">${trad('Mois')}</button>
         <button type="button" class="${vue === 'semaine' ? 'is-actif' : ''}" data-agenda-vue="semaine">${trad('Semaine')}</button>
         <button type="button" class="${vue === 'liste' ? 'is-actif' : ''}" data-agenda-vue="liste">${trad('Liste chronologique')}</button>
+        ${typeof planningEquipeDispo === 'function' && planningEquipeDispo() ? `<button type="button" class="${vue === 'equipe' ? 'is-actif' : ''}" data-agenda-vue="equipe">${trad('Équipe')}</button>` : ''}
       </div>
       ${vue !== 'liste' ? `
       <div class="agenda-nav">
@@ -1156,7 +1161,7 @@ function agendaNavHtml() {
         <button type="button" class="ui-btn ui-btn-pastille" id="agenda-today">${trad('Aujourd\'hui')}</button>
       </div>` : ''}
     </div>
-    ${agendaPillsHtml()}`;
+    ${vue === 'equipe' ? '' : agendaPillsHtml()}`;
 }
 // Liste chronologique : la vue d'origine (une carte par échéance, groupées
 // par mois), désormais aussi filtrable par statut — elle ne l'était pas.
@@ -1211,6 +1216,7 @@ function agendaProgrammesParJour(statutFiltre) {
 }
 function agendaContenuHtml() {
   const vue = agendaVueActive();
+  if (vue === 'equipe') return planningEquipeHtml();
   const statut = agendaStatutActif();
   const { dated, counters } = agendaEvenements();
   const passe = (info) => statut === 'tous' || info.state === statut;
@@ -1791,11 +1797,11 @@ function wireAgenda(root) {
     renderApp();
   }));
   root.querySelector('#agenda-prev')?.addEventListener('click', () => {
-    UI.agendaRefIso = agendaVueActive() === 'semaine' ? addDaysIso(agendaRefIso(), -7) : addMonthsIso(agendaRefIso(), -1);
+    UI.agendaRefIso = agendaVueActive() !== 'mois' ? addDaysIso(agendaRefIso(), -7) : addMonthsIso(agendaRefIso(), -1);
     renderApp();
   });
   root.querySelector('#agenda-next')?.addEventListener('click', () => {
-    UI.agendaRefIso = agendaVueActive() === 'semaine' ? addDaysIso(agendaRefIso(), 7) : addMonthsIso(agendaRefIso(), 1);
+    UI.agendaRefIso = agendaVueActive() !== 'mois' ? addDaysIso(agendaRefIso(), 7) : addMonthsIso(agendaRefIso(), 1);
     renderApp();
   });
   root.querySelector('#agenda-today')?.addEventListener('click', () => {
@@ -1861,6 +1867,7 @@ VIEWS.agenda = {
     wirePreparation(racine);
     wireReminderSwitches(racine);
     wireAgenda(racine);
+    if (agendaVueActive() === 'equipe') planningEquipeMonter(racine);
     // Téléphone : la préparation des pièces est repliée sur son titre ; un toucher sur l'en-tête la déplie.
     racine.querySelectorAll('.agenda-page > .prep-detail-carte').forEach((sec) => {
       const tete = sec.querySelector(':scope > .ui-section-tete');

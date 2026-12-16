@@ -902,3 +902,133 @@ async function ouvrirFormOrdre({ ordre = null, machineId = null, panne = null, p
     q('#otf-priorite').dispatchEvent(new Event('change'));
   }
 }
+
+// ── PLANNING D'ÉQUIPE : la vue « Équipe » de l'agenda ─────────────────────────────────────────────────────────────────────────────
+// Chantier « planning des interventions » (plan du 2026-12-16, §4). Pour chaque personne : les ordres de travail OUVERTS, rangés par jour
+// d'échéance sur une semaine, avec le total d'heures estimées. AUCUNE nouvelle table : on lit les ordres déjà chargés (UI.ordres : assigné,
+// échéance, durée estimée). Réservée à ceux qui voient tous les ordres (gérant, Direction, droit de gestion) et aux offres qui ont les ordres.
+// Colonnes : « avant la semaine » · les 7 jours · « plus tard ou sans date ».
+function planningEquipeDispo() { return ordresActif() && peutGererOrdres(); }
+
+function planningEquipeHeures(liste) { return liste.reduce((s, o) => s + (Number(o.duree_estimee_h) || 0), 0); }
+function planningEquipeHeuresTexte(h) {
+  const arrondi = Math.round(h * 10) / 10;
+  return tR('{n} h', { n: LANGUE === 'en' ? String(arrondi) : String(arrondi).replace('.', ',') });
+}
+
+// Les lignes (une par personne assignable, plus « Non assigné » s'il y a des ordres sans responsable) et leurs cases.
+function planningEquipeDonnees(debut) {
+  const fin = addDaysIso(debut, 6);
+  const jours = Array.from({ length: 7 }, (_, i) => addDaysIso(debut, i));
+  const cles = ['avant', ...jours, 'apres'];
+  const lignes = new Map();
+  const ligne = (id, nom) => {
+    if (!lignes.has(id)) lignes.set(id, { id, nom, cases: new Map(cles.map((c) => [c, []])) });
+    return lignes.get(id);
+  };
+  (UI.equipeAssignable || []).forEach((m) => ligne(String(m.id), (UI.equipeOrdres || []).some((x) => String(x.id) === String(m.id)) ? otNomEquipe(m.id) : m.nom_affiche));   // même nom que sur la fiche de l'ordre
+  (UI.ordres || []).filter(otEstOuvert).forEach((o) => {
+    const l = o.assigne_a ? ligne(String(o.assigne_a), otNomEquipe(o.assigne_a)) : ligne('', trad('Non assigné'));
+    const cle = !o.echeance ? 'apres' : (o.echeance < debut ? 'avant' : (o.echeance > fin ? 'apres' : o.echeance));
+    l.cases.get(cle).push(o);
+  });
+  const toutes = [...lignes.values()];
+  const nonAssigne = toutes.find((l) => l.id === '');
+  const rangees = toutes.filter((l) => l.id !== '');
+  if (nonAssigne && [...nonAssigne.cases.values()].some((c) => c.length)) rangees.push(nonAssigne);   // « Non assigné » seulement s'il y a quelque chose
+  return { jours, cles, lignes: rangees };
+}
+
+function planningEquipeColonneTexte(cle) {
+  if (cle === 'avant') return trad('Avant cette semaine');
+  if (cle === 'apres') return trad('Plus tard ou sans date');
+  return formatLongDate(cle);
+}
+
+function planningEquipeHtml() {
+  if (!UI.ordres) return `<div class="ui-aide">${trad('Chargement…')}</div>`;
+  const debut = agendaDebutSemaine(agendaRefIso());
+  const aujourdhui = todayIso();
+  const { jours, cles, lignes } = planningEquipeDonnees(debut);
+  if (!lignes.length) return `<div class="ui-aide">${trad('Aucune personne à qui assigner un ordre de travail.')}</div>`;
+  const noms = [trad('Lun'), trad('Mar'), trad('Mer'), trad('Jeu'), trad('Ven'), trad('Sam'), trad('Dim')];
+  const entete = cles.map((cle) => {
+    if (cle === 'avant') return `<th scope="col" class="equipe-col-bord">${trad('Avant')}</th>`;
+    if (cle === 'apres') return `<th scope="col" class="equipe-col-bord">${trad('Plus tard ou sans date')}</th>`;
+    const i = jours.indexOf(cle);
+    return `<th scope="col" class="${cle === aujourdhui ? 'is-aujourdhui' : ''}"><span>${esc(noms[i])}</span><strong>${Number(cle.slice(8))}</strong></th>`;
+  }).join('');
+  const caseHtml = (id, cle, liste) => {
+    if (!liste.length) return '<td class="equipe-vide"></td>';
+    const retard = liste.some((o) => o.echeance && o.echeance < aujourdhui);
+    const h = planningEquipeHeures(liste);
+    return `<td class="${cle === aujourdhui ? 'is-aujourdhui' : ''}"><button type="button" class="equipe-case${retard ? ' is-retard' : ''}" data-equipe-case="${esc(id)}|${esc(cle)}" aria-label="${esc(tR('{n} ordre(s)', { n: liste.length }))}"><strong>${liste.length}</strong>${h > 0 ? `<span>${esc(planningEquipeHeuresTexte(h))}</span>` : ''}</button></td>`;
+  };
+  const corps = lignes.map((l) => {
+    const tous = [...l.cases.values()].flat();
+    const total = tous.length ? `${tR('{n} ordre(s)', { n: tous.length })}${planningEquipeHeures(tous) > 0 ? ` · ${planningEquipeHeuresTexte(planningEquipeHeures(tous))}` : ''}` : trad('Aucun ordre ouvert');
+    return `<tr><th scope="row" class="equipe-nom"><span>${esc(l.nom)}</span><small>${esc(total)}</small></th>${cles.map((cle) => caseHtml(l.id, cle, l.cases.get(cle))).join('')}</tr>`;
+  }).join('');
+  const pied = cles.map((cle) => {
+    const liste = lignes.flatMap((l) => l.cases.get(cle));
+    const h = planningEquipeHeures(liste);
+    return `<td class="${cle === aujourdhui ? 'is-aujourdhui' : ''}">${liste.length ? `<strong>${liste.length}</strong>${h > 0 ? `<span>${esc(planningEquipeHeuresTexte(h))}</span>` : ''}` : ''}</td>`;
+  }).join('');
+  return `
+    <div class="equipe-defile"><table class="equipe-table">
+      <thead><tr><th scope="col" class="equipe-coin">${trad('Équipe')}</th>${entete}</tr></thead>
+      <tbody>${corps}</tbody>
+      <tfoot><tr><th scope="row" class="equipe-nom"><span>${trad('Total')}</span></th>${pied}</tr></tfoot>
+    </table></div>
+    <p class="ui-aide equipe-note">${trad('Ordres de travail ouverts, rangés par échéance. Les heures sont les durées estimées saisies sur chaque ordre. Touchez une case pour voir les ordres.')}</p>`;
+}
+
+// Le détail d'une case : la liste des ordres (mêmes lignes que l'écran Ordres de travail), un toucher ouvre la fiche de l'ordre.
+function ouvrirCasePlanningEquipe(valeur) {
+  const [personne, cle] = String(valeur).split('|');
+  const { lignes } = planningEquipeDonnees(agendaDebutSemaine(agendaRefIso()));
+  const l = lignes.find((x) => x.id === personne);
+  const liste = l ? l.cases.get(cle) || [] : [];
+  if (!liste.length) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay agenda-jour-modal';
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+  const h = planningEquipeHeures(liste);
+  overlay.innerHTML = `
+    <div class="modal">
+      <div class="jm-tete">
+        <div>
+          <h2>${esc(l.nom)}</h2>
+          <p class="sub" style="margin-bottom:0;">${esc(planningEquipeColonneTexte(cle))} · ${esc(tR('{n} ordre(s)', { n: liste.length }))}${h > 0 ? ' · ' + esc(planningEquipeHeuresTexte(h)) : ''}</p>
+        </div>
+        <button type="button" class="jm-fermer" id="equipe-fermer-x" aria-label="${esc(trad('Fermer'))}">${picto('fermer')}</button>
+      </div>
+      <div class="jm-liste ui-liste">${otOrdresOuvertsTries(liste).map(otLigneHtml).join('')}</div>
+      <div class="jm-pied"><button type="button" class="pe-fermer" id="equipe-fermer">${trad('Fermer')}</button></div>
+    </div>`;
+  overlay.querySelector('#equipe-fermer').addEventListener('click', () => overlay.remove());
+  overlay.querySelector('#equipe-fermer-x').addEventListener('click', () => overlay.remove());
+  overlay.querySelectorAll('[data-ot]').forEach((ligne) => {
+    const ouvrir = () => { overlay.remove(); ouvrirOrdre(ligne.dataset.ot); };
+    ligne.addEventListener('click', ouvrir);
+    ligne.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ouvrir(); } });
+  });
+}
+
+// Branche les cases, puis rafraîchit les ordres (au plus une fois toutes les 30 s) sans redessiner toute la page.
+function planningEquipeMonter(racine) {
+  const zone = racine.querySelector('.agenda-calendrier');
+  if (!zone) return;
+  const brancher = () => zone.querySelectorAll('[data-equipe-case]').forEach((b) => b.addEventListener('click', () => ouvrirCasePlanningEquipe(b.dataset.equipeCase)));
+  brancher();
+  if (UI.ordres && UI.ordresChargeLe && Date.now() - UI.ordresChargeLe < 30000) return;
+  chargerOrdres().then(() => {
+    UI.ordresChargeLe = Date.now();
+    if (!document.body.contains(zone) || agendaVueActive() !== 'equipe') return;
+    zone.innerHTML = planningEquipeHtml();
+    brancher();
+  }).catch(() => {
+    if (!UI.ordres && document.body.contains(zone)) zone.innerHTML = `<div class="ui-aide">${trad('Ordres de travail indisponibles pour le moment.')}</div>`;
+  });
+}
