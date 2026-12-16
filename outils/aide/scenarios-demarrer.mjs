@@ -483,7 +483,7 @@ export const SCENARIOS = [
   {
     id: 'dem-changer-devise',
     etapes: [
-      // Étapes 2 à 4 : la liste « Devise » (2), l'encadré « Devise non appliquée. » qui apparaît (3) et « Convertir les montants » (4).
+      // Étapes 2 à 4 : la liste « Devise » (2), l'encadré « Devise non appliquée. » qui apparaît (3) et le bouton de l'encadré (4).
       { nom: 'devise', ecran: 'bureau', async jouer(c) {
         await ouvrirCompte(c);
         await c.ev("(() => { const s = document.getElementById('acc-devise'); s.value = 'XPF'; s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('#view-root .compte-page .ui-section').setAttribute('data-aide', 'societe'); return true; })()");
@@ -492,7 +492,7 @@ export const SCENARIOS = [
         await c.marquer('#acc-devise', 'devise', '.ui-champ-groupe');
         await c.repere('[data-aide="devise"]', 2, { marge: 6, cote: 'gauche-centre' });
         await c.repere('#acc-devise-bloc', 3, { marge: 4, cote: 'gauche-centre' });
-        await c.repere('#acc-devise-appliquer', 4, { marge: 4, cote: 'droite' });
+        await c.repere('#acc-devise-appliquer', 4, { marge: 4, cote: 'gauche-centre' });
         await toutDansLaZone(c, ['[data-aide="devise"]', '#acc-devise-bloc', '#acc-devise-appliquer'], '[data-aide="societe"]');
         return c.zoneJusqua('[data-aide="societe"]', '#acc-devise-appliquer', 30);
       } },

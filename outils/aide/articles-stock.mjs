@@ -520,6 +520,7 @@ export const ARTICLES_STOCK = [
         { titre: `Réglez le calcul si besoin`, texte: `{{ui:Prévoir sur (jours)}}, {{ui:Rythme observé sur (jours)}} et {{ui:Marge de sécurité (jours)}} ajustent les suggestions. Chaque quantité reste modifiable, et une case permet d'exclure une pièce du bon.` },
         { titre: `Préparez le bon`, texte: `Pour un fournisseur, touchez {{ui:Préparer le bon}}. Vérifiez les quantités, la {{ui:Livraison souhaitée}} et l'{{ui:Adresse de livraison}}.`,
           image: { nom: 'bon', alt: `La fenêtre du bon de commande : la livraison souhaitée et l'adresse de livraison (repère 3), puis le bouton Enregistrer la commande (repère 4) ; Imprimer / PDF est à côté.` } },
+        { titre: `Choisissez la devise (facultatif)`, texte: `Si le fournisseur est étranger, le choix {{ui:Devise de la commande}} vous laisse commander en franc Pacifique, euro, dollar américain, australien ou néo-zélandais. Les prix du catalogue sont convertis au taux du jour affiché sous la liste, et la commande entière reste dans cette devise.` },
         { titre: `Enregistrez ou envoyez`, texte: `{{ui:Enregistrer la commande}} la garde en brouillon dans KALEA. {{ui:Imprimer / PDF}}, {{ui:Copier}} et {{ui:Envoyer par e-mail}} préparent le document : sur téléphone, un message s'ouvre ; sur ordinateur, KALEA télécharge un brouillon à ouvrir par double-clic dans votre messagerie, avec le bon en PDF joint.` },
         { titre: `Suivez la commande`, texte: `Dans {{ui:Commandes fournisseurs}}, touchez {{ui:Ouvrir}} sur la commande puis {{ui:Marquer envoyée}} une fois qu'elle est partie.`,
           image: { nom: 'commande', alt: `Une commande enregistrée : le bouton Marquer envoyée (repère 5) et le bouton Réceptionner (repère 6).` } },
@@ -529,6 +530,7 @@ export const ARTICLES_STOCK = [
       notes: [
         `Statuts d'une commande : {{ui:Brouillon}}, {{ui:Envoyée}}, {{ui:Partielle}}, {{ui:Reçue}}, {{ui:Annulée}}. Une livraison partielle laisse la commande en {{ui:Partielle}} ; {{ui:Clôturer (solde abandonné)}} abandonne le reste.`,
         `Le prix saisi à la réception alimente le coût moyen du stock.`,
+        `Commande dans une autre devise : à la réception, KALEA affiche le taux de change (celui du jour) et vous le laissez ou le corrigez selon votre facture ou votre banque ; la valeur en stock est calculée avec ce taux. Un taux trop éloigné du taux du jour (plus de 30 %) est refusé, et seules les devises dont le taux a moins de 7 jours sont proposées à la commande. Pour changer la devise de la société elle-même, voir <a href="{{lien:dem-changer-devise}}">changer la devise</a>.`,
         `Les quantités déjà en commande sont déduites des suggestions : une pièce déjà commandée n'est proposée de nouveau que si le reste à recevoir ne couvre pas le besoin.`,
         `Enregistrer la commande suppose que le fournisseur ait une fiche : voir <a href="{{lien:stk-fournisseur}}">créer une fiche fournisseur</a>.`,
         `Droits : l'Administrateur, la Direction et le {{ui:Droit d'achat}} gèrent les commandes ; la réception est aussi ouverte au {{ui:Droit de gestion}}.`,
@@ -548,6 +550,7 @@ export const ARTICLES_STOCK = [
         { titre: `Adjust the calculation if needed`, texte: `{{ui:Prévoir sur (jours)}}, {{ui:Rythme observé sur (jours)}} and {{ui:Marge de sécurité (jours)}} adjust the suggestions. Each quantity stays editable, and a box lets you leave a part out of the order.` },
         { titre: `Prepare the order`, texte: `For a supplier, tap {{ui:Préparer le bon}}. Check the quantities, the {{ui:Livraison souhaitée}} and the {{ui:Adresse de livraison}}.`,
           image: { nom: 'bon', alt: `The purchase order window: the requested delivery and the delivery address (marker 3), then the Save the order button (marker 4); Print / PDF is next to it.` } },
+        { titre: `Choose the currency (optional)`, texte: `If the supplier is abroad, the {{ui:Devise de la commande}} choice lets you order in Pacific franc, euro, US, Australian or New Zealand dollars. Catalogue prices are converted at the day's rate shown under the list, and the whole order stays in that currency.` },
         { titre: `Save or send`, texte: `{{ui:Enregistrer la commande}} keeps it as a draft in KALEA. {{ui:Imprimer / PDF}}, {{ui:Copier}} and {{ui:Envoyer par e-mail}} prepare the document: on a phone, a message opens; on a computer, KALEA downloads a draft to open by double-click in your mail program, with the order attached as a PDF.` },
         { titre: `Follow the order`, texte: `In {{ui:Commandes fournisseurs}}, tap {{ui:Ouvrir}} on the order, then {{ui:Marquer envoyée}} once it has gone.`,
           image: { nom: 'commande', alt: `A saved order: the Mark as sent button (marker 5) and the Receive button (marker 6).` } },
@@ -557,6 +560,7 @@ export const ARTICLES_STOCK = [
       notes: [
         `Order statuses: {{ui:Brouillon}}, {{ui:Envoyée}}, {{ui:Partielle}}, {{ui:Reçue}}, {{ui:Annulée}}. A partial delivery leaves the order as {{ui:Partielle}}; {{ui:Clôturer (solde abandonné)}} drops the remainder.`,
         `The price entered at receipt feeds the average cost of stock.`,
+        `Order in another currency: at receipt, KALEA shows the exchange rate (the day's rate) and you keep or correct it according to your invoice or your bank; the stock value is calculated with that rate. A rate too far from the day's rate (more than 30%) is refused, and only currencies whose rate is less than 7 days old are offered when ordering. To change the company's own currency, see <a href="{{lien:dem-changer-devise}}">change the currency</a>.`,
         `Quantities already on order are deducted from the suggestions: a part already ordered is suggested again only if what is still to be received does not cover the need.`,
         `Saving the order requires the supplier to have a record: see <a href="{{lien:stk-fournisseur}}">create a supplier record</a>.`,
         `Access: the Administrator, the Director and the {{ui:Droit d'achat}} level manage orders; receipt is also open to the {{ui:Droit de gestion}} level.`,
