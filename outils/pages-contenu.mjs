@@ -4,6 +4,7 @@
 // {{essai}} le lien d'inscription. Mise en page : outils/generer-pages-publiques.mjs.
 
 import { BOUTIQUES } from './seo-config.mjs';
+import { PAGE_API } from './pages-api.mjs';
 
 // Ce que les textes disent des applications mobiles suit l'état RÉEL des boutiques (BOUTIQUES dans seo-config.mjs) : rien n'est annoncé avant sa mise en ligne.
 const IPHONE = BOUTIQUES.appStore.enLigne;
@@ -632,6 +633,7 @@ export const PAGES = [
       ],
     },
   },
+  PAGE_API,
 ];
 
 // ───────────────────────────────────────────────────────── PAGES DE CAMPAGNE (publication Facebook « Comment suivez-vous les entretiens de votre parc ? », 12/12/2026)

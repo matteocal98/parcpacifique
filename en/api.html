@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>KALEA API: read your maintenance data from your own tools | KALEA</title>
+<!-- SEO:DEBUT (généré par outils/generer-pages-publiques.mjs : ne pas modifier à la main) -->
+<meta name="description" content="KALEA read-only API (Enterprise plan): machines, due dates, interventions, stock, work orders and purchase orders, with a secret key and ready-to-use examples.">
+<link rel="canonical" href="https://kalea.pro/en/api.html">
+<link rel="alternate" hreflang="en" href="https://kalea.pro/en/api.html">
+<link rel="alternate" hreflang="fr" href="https://kalea.pro/api.html">
+<link rel="alternate" hreflang="x-default" href="https://kalea.pro/api.html">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0E1333">
+<meta name="apple-itunes-app" content="app-id=6831331713">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icones/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KALEA">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="KALEA API: read your maintenance data from your own tools | KALEA">
+<meta property="og:description" content="KALEA read-only API (Enterprise plan): machines, due dates, interventions, stock, work orders and purchase orders, with a secret key and ready-to-use examples.">
+<meta property="og:url" content="https://kalea.pro/en/api.html">
+<meta property="og:image" content="https://kalea.pro/partage-og-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="KALEA: fleet maintenance tracking, from the manufacturer manual to the maintenance plan">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KALEA API: read your maintenance data from your own tools | KALEA">
+<meta name="twitter:description" content="KALEA read-only API (Enterprise plan): machines, due dates, interventions, stock, work orders and purchase orders, with a secret key and ready-to-use examples.">
+<meta name="twitter:image" content="https://kalea.pro/partage-og-en.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://kalea.pro/en/api.html#page","url":"https://kalea.pro/en/api.html","name":"KALEA API: read your maintenance data from your own tools | KALEA","description":"KALEA read-only API (Enterprise plan): machines, due dates, interventions, stock, work orders and purchase orders, with a secret key and ready-to-use examples.","inLanguage":"en","isPartOf":{"@id":"https://kalea.pro/#site"},"publisher":{"@id":"https://kalea.pro/#organisation"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://kalea.pro/en/"},{"@type":"ListItem","position":2,"name":"KALEA API","item":"https://kalea.pro/en/api.html"}]}]}</script>
+<!-- SEO:FIN -->
+<link rel="preload" href="/polices/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/polices/grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/polices/polices-site.css">
+<style data-purpose="custom-typography-and-helpers">
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FAFBFC;
+      color: #0E1333;
+    }
+    
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* Bilingual Switcher Classes */
+    html[data-lang="fr"] .lang-en { display: none !important; }
+    html[data-lang="en"] .lang-fr { display: none !important; }
+
+    /* Custom Gradients */
+    /* Accroches tournantes — effet « tourbillon » (swirl) : chaque lettre du titre, puis chaque mot du sous-titre, bascule en 3D autour de l'axe horizontal, l'un après l'autre
+       (même mouvement que le titre animé d'Elementor de type « swirl » : 0,4 s, arrivée à 90°, léger dépassement à -10°, sortie de l'autre côté). Le découpage est fait par accroches.js.
+       Les accroches sont empilées dans la même cellule de grille. Sans JavaScript, la hauteur est celle de la plus longue ; avec, accroches.js règle la hauteur du bloc sur l'accroche affichée
+       (elle grandit tout de suite, rétrécit une fois la sortie terminée) : plus de vide sous les textes courts. */
+    .accroches { display: grid; transition: height .45s ease; }
+    .accroche { grid-area: 1 / 1; align-self: start; visibility: hidden; }
+    .accroche.is-actif, .accroche.is-sortant { visibility: visible; }
+    .accroche .mot { display: inline-block; white-space: nowrap; }
+    .accroche.lettrise .lettre, .accroche.lettrise .mot-anim { display: inline-block; backface-visibility: hidden; opacity: 0; transform: perspective(300px) translateZ(-20px) rotateX(90deg); }
+    .accroche.lettrise .lettre.entre, .accroche.lettrise .mot-anim.entre { opacity: 1; transform: perspective(300px) translateZ(-20px) rotateX(0deg); }
+    .accroche.lettrise .entre-anim { animation: acc-swirl-in .4s ease forwards; }
+    .accroche.lettrise .sort-anim { animation: acc-swirl-out .4s ease forwards; }
+    /* Le dégradé de marque ne peut pas suivre des lettres qui basculent : accroches.js colore chaque lettre (même dégradé, lettre par lettre). */
+    .accroche.lettrise .brand-gradient-text { background: none; -webkit-text-fill-color: currentColor; }
+    @keyframes acc-swirl-in { 0% { opacity: 0; transform: perspective(300px) translateZ(-20px) rotateX(90deg); } 60% { opacity: 1; transform: perspective(300px) translateZ(-20px) rotateX(-10deg); } 100% { opacity: 1; transform: perspective(300px) translateZ(-20px) rotateX(0deg); } }
+    @keyframes acc-swirl-out { 0% { opacity: 1; transform: perspective(300px) translateZ(-20px) rotateX(0deg); } 60% { opacity: 0; transform: perspective(300px) translateZ(-20px) rotateX(-100deg); } 100% { opacity: 0; transform: perspective(300px) translateZ(-20px) rotateX(-90deg); } }
+    .accroches-pilote { display: flex; align-items: center; gap: 4px; min-height: 28px; margin-top: 4px; }
+    .accroches-pilote button { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; border-radius: 9999px; }
+    .accroches-pilote button:focus-visible { outline: 2px solid #236FE0; outline-offset: 2px; }
+    .accroches-pilote .accroche-point { display: block; width: 8px; height: 8px; border-radius: 9999px; background: currentColor; opacity: .25; transition: opacity .2s, transform .2s; }
+    .accroches-pilote button[aria-current="true"] .accroche-point { opacity: .9; transform: scale(1.25); }
+    .accroches-pilote .accroche-pause { margin-left: 8px; opacity: .7; }
+    .accroches-pilote .accroche-pause:hover { opacity: 1; }
+    .accroches-pilote .accroche-pause svg { width: 14px; height: 14px; }
+    @media (prefers-reduced-motion: reduce) { .accroches { transition: none; } .accroche.lettrise .entre-anim, .accroche.lettrise .sort-anim { animation: none; } }
+    .brand-gradient-text {
+      background: linear-gradient(135deg, #1868DB 0%, #20AFA1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .hero-glow {
+      background: radial-gradient(circle at 80% 20%, rgba(36, 181, 168, 0.08) 0%, rgba(35, 111, 224, 0.04) 40%, transparent 70%);
+    }
+
+
+    /* Accordion transitions */
+    details > summary svg {
+      transition: transform 0.25s ease-in-out;
+    }
+    details[open] > summary svg {
+      transform: rotate(180deg);
+    }
+  
+    /* Impression du tableau comparatif : seule la section « comparatif-offres » sort, en paysage. */
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      body > *:not(main), main > *:not(#comparatif-offres) { display: none !important; }
+      body { display: block !important; min-height: 0 !important; background: #fff !important; }
+      #comparatif-offres { background: #fff; padding: 0; }
+      #comparatif-offres > div { max-width: 1300px; margin: 0 auto; padding: 0; }
+      #comparatif-offres tr { break-inside: avoid; }
+      #comparatif-offres [onclick], #comparatif-offres a[download], #comparatif-offres tfoot { display: none !important; }
+      #comparatif-offres #simulateur { display: none !important; }
+      #comparatif-offres > div > div { display: block !important; }
+    }
+  </style>
+<link rel="stylesheet" href="/site.css?v=8864d283effd">
+<link rel="stylesheet" href="/site-sombre.css">
+<script src="/theme.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can the API change my data?","acceptedAnswer":{"@type":"Answer","text":"No. It is read-only: only the GET method is allowed, and any other method is refused."}},{"@type":"Question","name":"Which plan do I need to use the API?","acceptedAnswer":{"@type":"Answer","text":"The Enterprise plan. If the company leaves that plan, the keys stop working."}},{"@type":"Question","name":"What if my key is lost or stolen?","acceptedAnswer":{"@type":"Answer","text":"Revoke it in Account, in the \"API for your tools\" section: it stops working immediately. KALEA does not keep the text of the key, so it cannot be shown again; create a new one."}},{"@type":"Question","name":"How many calls can I make?","acceptedAnswer":{"@type":"Answer","text":"60 calls per minute per key. Beyond that, the API answers 429 with the waiting time to respect."}}]}</script>
+</head>
+<body class="antialiased min-h-screen flex flex-col justify-between selection:bg-brand-teal selection:text-white">
+<svg aria-hidden="true" height="0" style="position:absolute" width="0">
+<defs>
+<symbol id="picto-keeva" viewBox="338 248 1228 1228"><circle cx="952" cy="862" r="598" fill="#FFFFFF" stroke="#6864DF" stroke-width="31"></circle><rect x="694" y="528" width="92" height="700" rx="46" fill="#18183A"></rect><path d="M742,872 C850,780 1000,660 1130,625 C1190,610 1225,630 1205,662 C1185,700 1140,725 1080,732 C960,745 850,800 742,872 Z" fill="#16B2CB"></path><path d="M742,872 C860,940 1000,1010 1110,1025 C1180,1035 1235,1055 1233,1080 C1230,1110 1170,1118 1120,1105 C1000,1075 870,960 742,872 Z" fill="#E78B20"></path><circle cx="946" cy="878" r="73" fill="#6864DF"></circle></symbol>
+<symbol id="picto-keeva-nuit" viewBox="338 248 1228 1228"><circle cx="952" cy="862" r="598" fill="#18183A" stroke="#8F8FCB" stroke-width="31"></circle><rect x="694" y="528" width="92" height="700" rx="46" fill="#FFFFFF"></rect><path d="M742,872 C850,780 1000,660 1130,625 C1190,610 1225,630 1205,662 C1185,700 1140,725 1080,732 C960,745 850,800 742,872 Z" fill="#16B2CB"></path><path d="M742,872 C860,940 1000,1010 1110,1025 C1180,1035 1235,1055 1233,1080 C1230,1110 1170,1118 1120,1105 C1000,1075 870,960 742,872 Z" fill="#E78B20"></path><circle cx="946" cy="878" r="73" fill="#8F8FCB"></circle></symbol>
+</defs>
+</svg>
+<header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-brand-borderMuted">
+<div class="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+<!-- Brand Logo -->
+<a aria-label="KALEA home" class="flex items-center gap-1.5 sm:gap-3 group shrink-0" href="/en/"><div class="w-16 h-16 group-hover:scale-105 transition-transform"><svg aria-hidden="true" class="w-full h-full"><use href="#picto-keeva"></use></svg></div><span class="font-display font-black text-4xl sm:text-5xl tracking-tight text-brand-ink">KALEA</span></a>
+<!-- Desktop Navigation Menu -->
+<nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-600">
+<a class="hover:text-brand-primary transition-colors" href="/en/#fonctionnalites">
+<span class="lang-fr">Features</span>
+
+</a>
+<a class="hover:text-brand-primary transition-colors" href="/en/#comment-ca-marche">
+<span class="lang-fr">How it works</span>
+
+</a>
+<a class="hover:text-brand-primary transition-colors" href="/en/#vos-donnees">
+<span class="lang-fr">Your data</span>
+
+</a>
+<a class="hover:text-brand-primary transition-colors" href="/en/#tarifs">
+<span class="lang-fr">Pricing</span>
+
+</a>
+<a class="hover:text-brand-primary transition-colors" href="/en/#simulateur">
+<span class="lang-fr">Simulator</span>
+
+</a>
+<a class="hover:text-brand-primary transition-colors" href="/en/#faq">
+<span class="lang-fr">FAQ</span>
+
+</a>
+</nav>
+<!-- Language Switcher & Action CTA -->
+<div class="flex items-center gap-1.5 sm:gap-4">
+<!-- LANGUE:DEBUT -->
+<div role="group" aria-label="Langue / Language" data-sans-traduction class="flex items-center gap-0.5 sm:gap-1 rounded-lg border border-slate-200 bg-white p-0.5 ml-0 sm:ml-2 shrink-0">
+<a href="/api.html" data-langue="fr" lang="fr" hreflang="fr" title="Français" class="text-[11px] sm:text-xs font-bold px-1.5 sm:px-2 py-1 rounded-md transition-colors text-slate-600 hover:text-brand-primary">FR</a>
+<a href="/en/api.html" data-langue="en" lang="en" hreflang="en" title="English" aria-current="true" class="text-[11px] sm:text-xs font-bold px-1.5 sm:px-2 py-1 rounded-md transition-colors bg-brand-ink text-white">EN</a>
+</div>
+<!-- LANGUE:FIN -->
+
+<a class="hidden sm:inline-block text-sm font-semibold text-slate-700 hover:text-brand-primary transition-colors px-2 py-1" href="/app.html">
+<span class="lang-fr">Log in</span>
+
+</a>
+<!-- Téléphone : « Se connecter » en icône (le lien texte ci-dessus n'apparaît qu'à partir de 640 px). Audit design 2026-11-11 : un client existant n'avait aucun accès à sa connexion depuis l'en-tête. -->
+<a class="sm:hidden inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-lg border border-slate-200 bg-white text-slate-700 hover:text-brand-primary transition-colors" href="/app.html" aria-label="Log in" title="Log in"><svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+<a class="bg-brand-ink hover:bg-slate-900 text-white text-sm font-bold px-3 sm:px-5 py-2.5 rounded-xl shadow-sm transition-all hover:shadow-md shrink-0 whitespace-nowrap" href="/app.html?inscription=1">
+<span class="lang-fr">Sign up</span>
+
+</a>
+</div>
+</div>
+</header>
+<main class="flex-1">
+<article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+<nav aria-label="Breadcrumb" class="text-xs text-slate-500 mb-6"><a href="/en/" class="hover:text-brand-primary">Home</a> <span aria-hidden="true">›</span> <span>KALEA API</span></nav>
+<h1 class="font-display font-extrabold text-3xl sm:text-4xl text-brand-ink tracking-tight leading-tight">KALEA API: connect your maintenance data to your own tools</h1>
+<p class="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed [&_strong]:text-brand-ink">The KALEA API lets another piece of software <strong>read</strong> your company's data: machines, maintenance due dates, interventions and costs, stock, work orders and purchase orders. It is <strong>read-only</strong>: nothing you do with the API can change or delete your data. It is reserved for the <strong>Enterprise</strong> plan (see <a href="/en/#tarifs">pricing</a>); keys are created in the application by an administrator or the management role.</p>
+
+<div class="mt-8 flex flex-wrap gap-3">
+<a class="bg-brand-ink hover:bg-slate-900 text-white text-sm font-bold px-5 py-3 rounded-xl shadow-sm" href="/app.html?inscription=1">Sign up</a>
+<a class="border border-brand-borderMuted bg-white text-brand-ink text-sm font-bold px-5 py-3 rounded-xl hover:border-brand-primary" href="/en/#tarifs">See pricing</a>
+</div>
+<section class="mt-12 [&_a]:text-brand-primary [&_a]:font-semibold [&_a]:underline [&_strong]:text-brand-ink">
+<h2 class="font-display font-bold text-2xl text-brand-ink tracking-tight">1. Create a key</h2>
+
+<ol class="mt-4 space-y-2 text-slate-600 leading-relaxed list-decimal pl-5 marker:font-bold marker:text-brand-teal"><li>In KALEA, open <strong>Account</strong> (labelled "Compte" in French), then the <strong>API for your tools</strong> section.</li><li>Tap <strong>Create a key</strong> and give it a name that tells you what it is for (for example "Management dashboard").</li><li>The key is shown <strong>only once</strong>. Copy it right away and store it somewhere safe: KALEA does not keep its text and cannot show it again. If you lose it, revoke it and create another one.</li></ol>
+<p class="mt-3 text-slate-600 leading-relaxed">A key starts with <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">kla_</code>. You can have <strong>five active keys</strong> at most (one per tool is the easiest to follow). Each key shows its last use, and the <strong>Latest calls</strong> section shows what was requested and when.</p>
+<div class="mt-4 rounded-xl border border-brand-amber/40 bg-brand-amber/10 p-4 text-slate-700 leading-relaxed"><strong>A key gives an administrator's read access</strong> to your data, <strong>amounts included</strong> (purchase prices, costs, purchase orders). Do not share it, and do not paste it into a shared document, an e-mail or a code repository. If in doubt, <strong>revoke it</strong>: it stops working immediately.</div>
+
+</section>
+<section class="mt-12 [&_a]:text-brand-primary [&_a]:font-semibold [&_a]:underline [&_strong]:text-brand-ink">
+<h2 class="font-display font-bold text-2xl text-brand-ink tracking-tight">2. Make a first call</h2>
+
+<p class="mt-3 text-slate-600 leading-relaxed">Replace <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">kla_YOUR_KEY</code> with your key:</p>
+<pre class="mt-4 overflow-x-auto rounded-xl bg-brand-ink p-4 text-xs sm:text-sm leading-relaxed text-slate-100" data-sans-traduction><code>curl -H "Authorization: Bearer kla_YOUR_KEY" \
+  "https://tiayvmnodsbygmuemeuy.supabase.co/functions/v1/kalea-api/v1/societe"</code></pre>
+<p class="mt-3 text-slate-600 leading-relaxed">Response (the field names are in French; they are the same in every response):</p>
+<pre class="mt-4 overflow-x-auto rounded-xl bg-brand-ink p-4 text-xs sm:text-sm leading-relaxed text-slate-100" data-sans-traduction><code>{ "donnees": { "id": "3631dbcd-…", "nom": "My company", "devise": "EUR", "pays": "NC", "offre": "enterprise" } }</code></pre>
+
+</section>
+<section class="mt-12 [&_a]:text-brand-primary [&_a]:font-semibold [&_a]:underline [&_strong]:text-brand-ink">
+<h2 class="font-display font-bold text-2xl text-brand-ink tracking-tight">3. Authenticate</h2>
+
+<p class="mt-3 text-slate-600 leading-relaxed">Put the key <strong>in a header</strong>, never in the address:</p>
+<ul class="mt-4 space-y-2 text-slate-600 leading-relaxed list-disc pl-5 marker:text-brand-teal"><li><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">Authorization: Bearer kla_…</code> (recommended), or</li><li><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">X-API-Key: kla_…</code></li></ul>
+<p class="mt-3 text-slate-600 leading-relaxed">A key placed in the address is rejected: addresses end up in server and browser logs.</p>
+
+</section>
+<section class="mt-12 [&_a]:text-brand-primary [&_a]:font-semibold [&_a]:underline [&_strong]:text-brand-ink">
+<h2 class="font-display font-bold text-2xl text-brand-ink tracking-tight">4. Addresses</h2>
+
+<p class="mt-3 text-slate-600 leading-relaxed">Base address: <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">https://tiayvmnodsbygmuemeuy.supabase.co/functions/v1/kalea-api/v1</code> (also shown in <strong>Account → API for your tools → How to use it</strong>). Only the <strong>GET</strong> method is allowed.</p>
+<div class="mt-4 overflow-x-auto"><table class="w-full min-w-[34rem] border-collapse text-left text-sm text-slate-600">
+<thead><tr><th class="border-b border-brand-borderMuted px-3 py-2 font-semibold text-brand-ink">Address</th><th class="border-b border-brand-borderMuted px-3 py-2 font-semibold text-brand-ink">What it returns</th><th class="border-b border-brand-borderMuted px-3 py-2 font-semibold text-brand-ink">Optional parameters</th></tr></thead>
+<tbody><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">/</code></td><td class="border-b border-brand-borderMuted px-3 py-2">The list of these addresses</td><td class="border-b border-brand-borderMuted px-3 py-2">—</td></tr><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">/societe</code></td><td class="border-b border-brand-borderMuted px-3 py-2">Your company: name, currency, country, plan</td><td class="border-b border-brand-borderMuted px-3 py-2">—</td></tr><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">/machines</code></td><td class="border-b border-brand-borderMuted px-3 py-2">The fleet: meters, purchase price, estimated resale value…</td><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">limite</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">decalage</code></td></tr><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">/echeances</code></td><td class="border-b border-brand-borderMuted px-3 py-2">Maintenance that is overdue or coming up</td><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">jours</code> (0 to 365, default 30), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">limite</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">decalage</code></td></tr><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">/interventions</code></td><td class="border-b border-brand-borderMuted px-3 py-2">History, with parts and labour costs</td><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">machine</code> (identifier), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">limite</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">decalage</code></td></tr><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">/machines/{id}/cout</code></td><td class="border-b border-brand-borderMuted px-3 py-2">A machine's cost over 12 months</td><td class="border-b border-brand-borderMuted px-3 py-2">—</td></tr><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">/alertes-usage</code></td><td class="border-b border-brand-borderMuted px-3 py-2">Forgotten meter readings and accelerated usage</td><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">limite</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">decalage</code></td></tr><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">/stock</code></td><td class="border-b border-brand-borderMuted px-3 py-2">Stock per part and per warehouse, with costs and value</td><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">sous_seuil</code> (1 = only what needs reordering), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">limite</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">decalage</code></td></tr><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">/ordres-travail</code></td><td class="border-b border-brand-borderMuted px-3 py-2">Work orders</td><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">statut</code> (<code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">a_faire</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">en_cours</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">termine</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">valide</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">annule</code>), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">machine</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">limite</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">decalage</code></td></tr><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">/bons-commande</code></td><td class="border-b border-brand-borderMuted px-3 py-2">Purchase orders, with their lines, amounts and currency</td><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">statut</code> (<code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">brouillon</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">envoyee</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">partielle</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">recue</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">annulee</code>), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">limite</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">decalage</code></td></tr></tbody></table></div>
+<p class="mt-3 text-slate-600 leading-relaxed">You never choose the company in the request: it is set by the key. A <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">societe</code> parameter added to the address is ignored.</p>
+
+</section>
+<section class="mt-12 [&_a]:text-brand-primary [&_a]:font-semibold [&_a]:underline [&_strong]:text-brand-ink">
+<h2 class="font-display font-bold text-2xl text-brand-ink tracking-tight">5. Lists: pagination</h2>
+
+<p class="mt-3 text-slate-600 leading-relaxed">Addresses that return a list give <strong>100 rows</strong> by default and <strong>200 at most</strong> (<code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">limite</code>). To read further, use <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">decalage</code> (the offset).</p>
+<pre class="mt-4 overflow-x-auto rounded-xl bg-brand-ink p-4 text-xs sm:text-sm leading-relaxed text-slate-100" data-sans-traduction><code>{
+  "donnees": [ { "id": "…", "nom": "8x4 tipper truck", "…": "…" } ],
+  "pagination": { "total": 6, "limite": 1, "decalage": 0, "suivant": 1 }
+}</code></pre>
+<p class="mt-3 text-slate-600 leading-relaxed"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">total</code> is the total number of rows, and <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">suivant</code> ("next") is the <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">decalage</code> to request for the next page (<code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">null</code> when there are no more).</p>
+
+</section>
+<section class="mt-12 [&_a]:text-brand-primary [&_a]:font-semibold [&_a]:underline [&_strong]:text-brand-ink">
+<h2 class="font-display font-bold text-2xl text-brand-ink tracking-tight">6. Fields</h2>
+
+<p class="mt-3 text-slate-600 leading-relaxed">Amounts are in the stated currency (the company's, or for purchase orders, the order's own). Dates use <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">YYYY-MM-DD</code>; date-times use ISO 8601 (UTC). A field without a value is <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">null</code>. New fields may be added: your tool should ignore those it does not know.</p>
+<ul class="mt-4 space-y-2 text-slate-600 leading-relaxed list-disc pl-5 marker:text-brand-teal"><li><strong>machines</strong>: <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">id</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">nom</code> (name), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">marque_modele</code> (make/model), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">numero_serie</code> (serial no.), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">immatriculation</code> (registration), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">annee_modele</code> (model year), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">statut</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">archivee</code> (archived), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">compteur</code> (meter), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">unite</code> (<code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">hours</code> or <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">km</code>), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">compteur_2</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">unite_2</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">date_mise_en_service</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">prix_achat</code> (purchase price), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">date_achat</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">valeur_revente_estimee</code> (estimated resale value), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">reference_externe</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">cree_le</code> (created)</li><li><strong>echeances</strong>: <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">plan_id</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">machine_id</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">machine</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">mode</code> (<code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">hours</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">km</code> or <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">days</code>), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">echeance_date</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">echeance_compteur</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">compteur</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">unite</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">reste</code> (remaining), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">en_retard</code> (overdue), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">taches</code> (tasks)</li><li><strong>interventions</strong>: <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">id</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">machine_id</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">machine</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">date_intervention</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">compteur</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">compteur_2</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">type</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">composant</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">gravite</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">en_retard</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">description</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">travaux</code> (list of tasks), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">cout_pieces</code> (parts cost), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">cout_main_oeuvre</code> (labour cost), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">heures_main_oeuvre</code> (labour hours)</li><li><strong>machines/{id}/cout</strong>: <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">machine_id</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">machine</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">interventions</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">cout_pieces</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">cout_main_oeuvre</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">cout_total</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">prix_achat</code></li><li><strong>alertes-usage</strong>: <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">machine_id</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">machine</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">compteur_numero</code> (meter number), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">type</code> (<code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">releve_oublie</code> = forgotten reading…), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">detail</code></li><li><strong>stock</strong>: <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">piece_id</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">reference</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">designation</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">unite</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">ean</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">fournisseur</code> (supplier), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">magasin</code> (warehouse), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">emplacement</code> (location), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">statut</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">quantite</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">seuil</code> (reorder point), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">sous_le_seuil</code> (below the reorder point), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">cout_moyen_unitaire</code> (average unit cost), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">valeur</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">prix_catalogue</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">dernier_inventaire</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">modifie_le</code></li><li><strong>ordres-travail</strong>: <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">id</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">numero</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">machine_id</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">machine</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">titre</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">description</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">source</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">priorite</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">statut</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">assigne_a</code> (assignee name), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">echeance</code> (due date), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">duree_estimee_h</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">travaux</code> (list), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">note_statut</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">cree_le</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">demarre_le</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">termine_le</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">valide_le</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">annule_le</code></li><li><strong>bons-commande</strong>: <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">id</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">numero</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">reference</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">fournisseur</code> (supplier name), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">statut</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">devise</code> (currency), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">total_estime</code> (in the order's currency), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">total_estime_devise_societe</code> (in the company currency), <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">livraison_souhaitee</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">note</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">note_cloture</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">cree_le</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">envoye_le</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">cloture_le</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">lignes</code> (list: <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">reference</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">designation</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">conditionnement</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">quantite_commandee</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">quantite_recue</code>, <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">prix_unitaire</code>)</li></ul>
+<p class="mt-3 text-slate-600 leading-relaxed"><strong>What the API never returns</strong>: bank details, detailed supplier records (phone numbers, e-mails), login identifiers, photos, GPS positions.</p>
+
+</section>
+<section class="mt-12 [&_a]:text-brand-primary [&_a]:font-semibold [&_a]:underline [&_strong]:text-brand-ink">
+<h2 class="font-display font-bold text-2xl text-brand-ink tracking-tight">7. Limits and errors</h2>
+
+<p class="mt-3 text-slate-600 leading-relaxed"><strong>60 calls per minute per key.</strong> Beyond that the API answers 429 with a <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">Retry-After</code> header (in seconds): wait, then try again.</p>
+<p class="mt-3 text-slate-600 leading-relaxed">Every error has the same shape, in French and English:</p>
+<pre class="mt-4 overflow-x-auto rounded-xl bg-brand-ink p-4 text-xs sm:text-sm leading-relaxed text-slate-100" data-sans-traduction><code>{ "erreur": { "code": "cle_invalide", "message": "Clé d'API invalide ou révoquée.", "message_en": "Invalid or revoked API key." } }</code></pre>
+<div class="mt-4 overflow-x-auto"><table class="w-full min-w-[34rem] border-collapse text-left text-sm text-slate-600">
+<thead><tr><th class="border-b border-brand-borderMuted px-3 py-2 font-semibold text-brand-ink">HTTP code</th><th class="border-b border-brand-borderMuted px-3 py-2 font-semibold text-brand-ink"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">code</code></th><th class="border-b border-brand-borderMuted px-3 py-2 font-semibold text-brand-ink">Meaning</th></tr></thead>
+<tbody><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2">400</td><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">parametre_invalide</code></td><td class="border-b border-brand-borderMuted px-3 py-2">A parameter is wrong (the message says which one)</td></tr><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2">401</td><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">cle_invalide</code></td><td class="border-b border-brand-borderMuted px-3 py-2">Key missing, malformed, unknown or revoked (same message for all of these)</td></tr><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2">403</td><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">offre_insuffisante</code></td><td class="border-b border-brand-borderMuted px-3 py-2">The company is no longer on the Enterprise plan</td></tr><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2">404</td><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">adresse_inconnue</code> / <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">introuvable</code></td><td class="border-b border-brand-borderMuted px-3 py-2">Unknown address, or the item does not exist in your company</td></tr><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2">405</td><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">methode_non_permise</code></td><td class="border-b border-brand-borderMuted px-3 py-2">Any method other than GET: the API is read-only</td></tr><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2">429</td><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">limite_atteinte</code></td><td class="border-b border-brand-borderMuted px-3 py-2">More than 60 calls in the minute</td></tr><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2">500</td><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">erreur_interne</code></td><td class="border-b border-brand-borderMuted px-3 py-2">A problem on our side: try again later</td></tr><tr class="align-top"><td class="border-b border-brand-borderMuted px-3 py-2">503</td><td class="border-b border-brand-borderMuted px-3 py-2"><code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">service_suspendu</code></td><td class="border-b border-brand-borderMuted px-3 py-2">API temporarily suspended</td></tr></tbody></table></div>
+
+</section>
+<section class="mt-12 [&_a]:text-brand-primary [&_a]:font-semibold [&_a]:underline [&_strong]:text-brand-ink">
+<h2 class="font-display font-bold text-2xl text-brand-ink tracking-tight">8. Examples</h2>
+
+<p class="mt-3 text-slate-600 leading-relaxed"><strong>curl: stock to reorder</strong></p>
+<pre class="mt-4 overflow-x-auto rounded-xl bg-brand-ink p-4 text-xs sm:text-sm leading-relaxed text-slate-100" data-sans-traduction><code>curl -H "Authorization: Bearer kla_YOUR_KEY" \
+  "https://tiayvmnodsbygmuemeuy.supabase.co/functions/v1/kalea-api/v1/stock?sous_seuil=1"</code></pre>
+<p class="mt-3 text-slate-600 leading-relaxed"><strong>Python: read every page</strong> (needs <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">pip install requests</code>). The key is read from an environment variable and never written in the code.</p>
+<pre class="mt-4 overflow-x-auto rounded-xl bg-brand-ink p-4 text-xs sm:text-sm leading-relaxed text-slate-100" data-sans-traduction><code>import os
+import time
+import requests
+
+BASE = os.environ["KALEA_API_URL"]   # e.g. https://tiayvmnodsbygmuemeuy.supabase.co/functions/v1/kalea-api/v1
+CLE = os.environ["KALEA_API_KEY"]    # your "kla_…" key (never written in the code)
+
+
+def lire(adresse, **parametres):
+    """Reads ALL the pages of an address and returns the full list of rows."""
+    lignes, decalage = [], 0
+    while decalage is not None:
+        reponse = requests.get(
+            BASE + adresse,
+            headers={"Authorization": f"Bearer {CLE}"},
+            params={**parametres, "limite": 200, "decalage": decalage},
+            timeout=30,
+        )
+        if reponse.status_code == 429:                      # limit of 60 calls per minute
+            time.sleep(int(reponse.headers.get("Retry-After", "60")))
+            continue
+        reponse.raise_for_status()
+        page = reponse.json()
+        lignes += page["donnees"]
+        decalage = page["pagination"]["suivant"]            # None after the last page
+    return lignes
+
+
+machines = lire("/machines")
+to_reorder = lire("/stock", sous_seuil=1)
+open_orders = lire("/ordres-travail", statut="a_faire")</code></pre>
+
+</section>
+<section class="mt-12 [&_a]:text-brand-primary [&_a]:font-semibold [&_a]:underline [&_strong]:text-brand-ink">
+<h2 class="font-display font-bold text-2xl text-brand-ink tracking-tight">9. Good to know</h2>
+
+<ul class="mt-4 space-y-2 text-slate-600 leading-relaxed list-disc pl-5 marker:text-brand-teal"><li><strong>Data is read live</strong>: every call returns the current state.</li><li><strong>Version</strong>: addresses start with <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">/v1</code>. If a change were to break existing tools, it would appear under <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">/v2</code>, and <code class="rounded bg-slate-100 px-1.5 py-0.5 text-[0.85em] text-brand-ink">/v1</code> would keep working for an announced period.</li><li><strong>Need a field or an address that is missing?</strong> Write to us from <strong>Help &amp; support</strong> in the app, or at support@kalea.pro.</li></ul>
+
+</section>
+<section class="mt-14">
+<h2 class="font-display font-bold text-2xl text-brand-ink tracking-tight">Frequently asked questions</h2>
+<div class="mt-4 divide-y divide-brand-borderMuted rounded-2xl border border-brand-borderMuted bg-white">
+<details class="p-5"><summary class="cursor-pointer font-semibold text-brand-ink">Can the API change my data?</summary><p class="mt-3 text-slate-600 leading-relaxed">No. It is read-only: only the GET method is allowed, and any other method is refused.</p></details>
+<details class="p-5"><summary class="cursor-pointer font-semibold text-brand-ink">Which plan do I need to use the API?</summary><p class="mt-3 text-slate-600 leading-relaxed">The Enterprise plan. If the company leaves that plan, the keys stop working.</p></details>
+<details class="p-5"><summary class="cursor-pointer font-semibold text-brand-ink">What if my key is lost or stolen?</summary><p class="mt-3 text-slate-600 leading-relaxed">Revoke it in Account, in the "API for your tools" section: it stops working immediately. KALEA does not keep the text of the key, so it cannot be shown again; create a new one.</p></details>
+<details class="p-5"><summary class="cursor-pointer font-semibold text-brand-ink">How many calls can I make?</summary><p class="mt-3 text-slate-600 leading-relaxed">60 calls per minute per key. Beyond that, the API answers 429 with the waiting time to respect.</p></details>
+</div></section>
+<section class="mt-14 rounded-3xl bg-brand-ink text-white p-8 sm:p-10">
+<h2 class="font-display font-bold text-2xl tracking-tight">Try KALEA for free</h2>
+<p class="mt-2 text-slate-300 leading-relaxed">Free for 2 machines, no credit card. Upload a manual and watch the maintenance plan build itself.</p>
+<a class="mt-5 inline-block bg-white text-brand-ink text-sm font-bold px-5 py-3 rounded-xl" href="/app.html?inscription=1">Sign up</a>
+</section>
+<nav aria-label="Read next" class="mt-12"><h2 class="font-display font-bold text-lg text-brand-ink">Read next</h2><ul class="mt-3 space-y-2"><li><a class="font-semibold text-brand-primary hover:underline" href="/en/cmms-fleet-maintenance-software.html">CMMS software</a></li><li><a class="font-semibold text-brand-primary hover:underline" href="/en/automatic-maintenance-plan.html">Automatic maintenance plan</a></li><li><a class="font-semibold text-brand-primary hover:underline" href="/en/construction-equipment-maintenance-tracking.html">Equipment maintenance tracking</a></li><li><a class="font-semibold text-brand-primary hover:underline" href="/en/construction-cmms-plant-maintenance.html">Construction CMMS</a></li><li><a class="font-semibold text-brand-primary hover:underline" href="/en/fleet-maintenance-software-transport.html">Transport fleet maintenance</a></li><li><a class="font-semibold text-brand-primary hover:underline" href="/en/hourly-cost-calculator.html">Hourly cost calculator</a></li><li><a class="font-semibold text-brand-primary hover:underline" href="/en/download.html">Download the app</a></li></ul></nav>
+</article>
+</main>
+<footer class="bg-brand-dark text-white border-t border-slate-800 pt-12 pb-8">
+<div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-slate-800/80">
+<!-- Column 1: Brand details -->
+<div class="md:col-span-4 space-y-4">
+<div class="flex items-center gap-3"><div class="w-16 h-16"><svg aria-hidden="true" class="w-full h-full"><use href="#picto-keeva-nuit"></use></svg></div><span class="font-display font-black text-4xl sm:text-5xl tracking-tight text-white">KALEA</span></div>
+<p class="text-xs text-slate-400 leading-relaxed">
+<span class="lang-fr">Maintenance tracking for machines and vehicles: plans built from manufacturer manuals, calendar- or counter-based due dates, reminders and parts list.</span>
+
+</p>
+<p class="text-[11px] text-slate-500 pt-2">
+<span class="lang-fr">Published by SAMPORIA SAS — New Caledonia.</span>
+
+</p>
+</div>
+<!-- Column 2: Produit -->
+<div class="md:col-span-3 space-y-3">
+<p class="font-display font-bold text-xs uppercase tracking-wider text-slate-300">
+<span class="lang-fr">PRODUCT</span>
+
+</p>
+<ul class="space-y-2 text-xs text-slate-400">
+<li class=""><a class="hover:text-white transition-colors" href="/en/#fonctionnalites">Features</a></li>
+<li class=""><a class="hover:text-white transition-colors" href="/en/#vos-donnees">Your data</a></li>
+<li class=""><a class="hover:text-white transition-colors" href="/en/#tarifs">Pricing</a></li>
+<li class=""><a class="hover:text-white transition-colors" href="/en/#faq">FAQ</a></li>
+<li class=""><a class="hover:text-white transition-colors" href="/app.html">Log in</a></li>
+<!-- RESSOURCES:DEBUT -->
+<li class=""><a class="hover:text-white transition-colors" href="/en/cmms-fleet-maintenance-software.html" data-sans-traduction="">CMMS software</a></li>
+<li class=""><a class="hover:text-white transition-colors" href="/en/automatic-maintenance-plan.html" data-sans-traduction="">Automatic maintenance plan</a></li>
+<li class=""><a class="hover:text-white transition-colors" href="/en/construction-equipment-maintenance-tracking.html" data-sans-traduction="">Equipment maintenance tracking</a></li>
+<li class=""><a class="hover:text-white transition-colors" href="/en/construction-cmms-plant-maintenance.html" data-sans-traduction="">Construction CMMS</a></li>
+<li class=""><a class="hover:text-white transition-colors" href="/en/fleet-maintenance-software-transport.html" data-sans-traduction="">Transport fleet maintenance</a></li>
+<li class=""><a class="hover:text-white transition-colors" href="/en/hourly-cost-calculator.html" data-sans-traduction="">Hourly cost calculator</a></li>
+<li class=""><a class="hover:text-white transition-colors" href="/en/download.html" data-sans-traduction="">Download the app</a></li>
+<li class=""><a class="hover:text-white transition-colors" href="/en/api.html" data-sans-traduction="">KALEA API</a></li>
+<!-- RESSOURCES:FIN -->
+</ul>
+</div>
+<!-- Column 3: Légal -->
+<div class="md:col-span-2 space-y-3">
+<p class="font-display font-bold text-xs uppercase tracking-wider text-slate-300">
+<span class="lang-fr">LEGAL</span>
+
+</p>
+<ul class="space-y-2 text-xs text-slate-400">
+<li class=""><a class="hover:text-white transition-colors" href="/mentions-legales.html">Legal notice</a></li>
+<li class=""><a class="hover:text-white transition-colors" href="/cgu.html">Terms</a></li>
+<li class=""><a class="hover:text-white transition-colors" href="/politique-confidentialite.html">Privacy</a></li>
+<li class=""><a class="hover:text-white transition-colors" href="/suppression-compte.html">Account deletion</a></li>
+<li class=""><a class="hover:text-white transition-colors" href="/supprimer-mes-donnees.html">Delete my data</a></li>
+</ul>
+</div>
+<!-- Column 4: Contact -->
+<div class="md:col-span-3 space-y-3">
+<p class="font-display font-bold text-xs uppercase tracking-wider text-slate-300">
+<span class="lang-fr">CONTACT</span>
+
+</p>
+<p class="text-xs">support@kalea.pro</p>
+<!-- RESEAUX:DEBUT -->
+<p class="text-xs text-slate-400 flex items-center gap-4"><a class="hover:text-white transition-colors" href="https://www.linkedin.com/company/kalea-software/" rel="me noopener" target="_blank" data-sans-traduction="">LinkedIn</a><a class="hover:text-white transition-colors" href="https://www.facebook.com/kalea.pro" rel="me noopener" target="_blank" data-sans-traduction="">Facebook</a></p>
+<!-- RESEAUX:FIN -->
+<p class="text-xs text-slate-400 leading-relaxed">
+<span class="lang-fr">A question, a manual that won't cooperate? Write to us.</span>
+
+</p>
+</div>
+</div>
+<!-- Copyright Bar -->
+<div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+<p class="">© <span class="" id="year-placeholder">2026</span> KALEA. All rights reserved.</p>
+<div class="flex items-center gap-6">
+<a class="hover:text-slate-300" href="/politique-confidentialite.html">Privacy policy</a>
+<a class="hover:text-slate-300" href="/cgu.html">Terms and conditions</a>
+</div>
+</div>
+</div>
+</footer>
+<script src="/selecteur-langue.js"></script>
+<script src="/bouton-theme.js"></script>
+<script src="/mesure.js"></script>
+</body>
+</html>

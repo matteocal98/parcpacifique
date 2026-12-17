@@ -327,6 +327,7 @@ function pageContenu(p, lg, parties, htmlFrSource) {
   const sections = l.sections.map((s) => `<section class="mt-12 [&_a]:text-brand-primary [&_a]:font-semibold [&_a]:underline [&_strong]:text-brand-ink">
 <h2 class="font-display font-bold text-2xl text-brand-ink tracking-tight">${s.h2}</h2>
 ${(s.paras || []).map((t) => `<p class="mt-3 text-slate-600 leading-relaxed">${p1(t)}</p>`).join('\n')}
+${s.html ? p1(s.html) : ''}
 ${s.liste ? `<ul class="mt-4 space-y-3 text-slate-600 leading-relaxed list-disc pl-5 marker:text-brand-teal">${s.liste.map((t) => `<li>${p1(t)}</li>`).join('')}</ul>` : ''}
 </section>`).join('\n');
   const faq = `<section class="mt-14">
@@ -335,7 +336,7 @@ ${s.liste ? `<ul class="mt-4 space-y-3 text-slate-600 leading-relaxed list-disc 
 ${l.faq.map((f) => `<details class="p-5"><summary class="cursor-pointer font-semibold text-brand-ink">${f.q}</summary><p class="mt-3 text-slate-600 leading-relaxed">${p1(f.r)}</p></details>`).join('\n')}
 </div></section>`;
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: l.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.r.replace(/<[^>]+>/g, '') } })) };
-  const liees = PAGES.filter((x) => x.id !== p.id).map((x) => `<li><a class="font-semibold text-brand-primary hover:underline" href="${cheminPage(x, lg)}">${x[lg].fil}</a></li>`).join('');
+  const liees = PAGES.filter((x) => x.id !== p.id && !x.doc).map((x) => `<li><a class="font-semibold text-brand-primary hover:underline" href="${cheminPage(x, lg)}">${x[lg].fil}</a></li>`).join('');
   return `<!DOCTYPE html>
 <html lang="${lg}" class="scroll-smooth">
 <head>
