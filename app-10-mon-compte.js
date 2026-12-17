@@ -331,6 +331,44 @@ VIEWS.account = {
         </div>
       </section>` : ''}
 
+      ${(estGerant() && planCouvreStock()) ? `
+      <!-- ── API (lecture seule) : clés secrètes de la société, Enterprise, administrateur et direction. Créer / révoquer par les fonctions api_cle_* (migrations/api-cles.sql) ; la clé n'est montrée qu'UNE fois. -->
+      <section class="ui-section" id="acc-api">
+        ${tete('cadenas', trad('API pour vos outils'), trad('Relier Excel, Power BI ou un autre logiciel à vos données KALEA, en lecture seule.'))}
+        <div class="ui-section-corps">
+          <div class="ui-encadre is-attention">
+            ${picto('alerte')}
+            <p><strong>${trad('Une clé donne l\'accès d\'un administrateur')}</strong><br>${trad('Toute personne qui possède une clé lit les données de la société, montants compris. Ne la partagez pas et ne la collez pas dans un document public. Vous pouvez la révoquer à tout moment : elle cesse alors de fonctionner aussitôt.')}</p>
+          </div>
+          <div class="ui-aide" id="acc-api-msg" role="status" aria-live="polite"></div>
+          <div id="acc-api-liste" class="ui-section-corps">${trad('Chargement des clés…')}</div>
+          <div><button type="button" class="ui-btn ui-btn-pastille" id="acc-api-creer">${picto('plusCercle')}<span>${trad('Créer une clé')}</span></button></div>
+          <details class="ui-groupe bio-detail" id="acc-api-aide-bloc">
+            <summary>${trad('Comment s\'en servir')}</summary>
+            <div class="ui-section-corps">
+              <p class="ui-aide">${trad('Adresse de base :')}</p>
+              <div class="ui-ligne is-deux"><div class="ui-ligne-id"><div class="ui-ligne-textes"><span class="ui-ligne-nom" id="acc-api-url" style="word-break:break-all"></span></div></div>
+                <div class="ui-ligne-action"><button type="button" class="ui-btn ui-btn-pastille" id="acc-api-copier-url">${picto('copier')}<span>${trad('Copier')}</span></button></div></div>
+              <p class="ui-aide">${trad('Envoyez votre clé dans l\'en-tête « Authorization: Bearer VOTRE_CLÉ ». Jamais dans l\'adresse.')}</p>
+              <ul class="ui-aide" style="margin:0;padding-left:18px">
+                <li><code>/societe</code> — ${trad('votre société (devise, pays, offre)')}</li>
+                <li><code>/machines</code> — ${trad('le parc, avec compteurs et prix d\'achat')}</li>
+                <li><code>/echeances</code> — ${trad('les entretiens en retard ou à venir')}</li>
+                <li><code>/interventions</code> — ${trad('l\'historique, avec les montants')}</li>
+                <li><code>/machines/{id}/cout</code> — ${trad('le coût d\'une machine sur 12 mois')}</li>
+                <li><code>/alertes-usage</code> — ${trad('relevés oubliés et rythme accéléré')}</li>
+              </ul>
+              <p class="ui-aide">${trad('Lecture seule : rien ne peut être modifié. 60 appels par minute au plus. Les montants sont dans la devise de la société.')}</p>
+            </div>
+          </details>
+          <details class="ui-groupe bio-detail" id="acc-api-journal-bloc">
+            <summary>${trad('Derniers appels')}</summary>
+            <div id="acc-api-journal"></div>
+            <div class="ui-aide">${trad('Seuls l\'adresse, le résultat et la durée sont notés — jamais les données échangées. Conservé 90 jours.')}</div>
+          </details>
+        </div>
+      </section>` : ''}
+
 
       <section class="ui-section">
         ${tete('bouclier', trad('Données locales & Sécurité'), trad('Mode hors-ligne chantier et langue de l\'interface.'))}
@@ -461,6 +499,7 @@ VIEWS.account = {
     habillerSelect(root.querySelector('#acc-invite-role'), trad('Droit d\'accès'));
     preparerCarteEquipe(root);
     brancherConnecteurIA(root);
+    brancherApiOuverte(root);
 
     // ── CE QUE CHAQUE RÔLE PEUT FAIRE, ET CE QU'ON EN DIT ────────────────────
     // Les droits sont ceux de `migration-roles-equipe.sql` : ce tableau n'est
@@ -1517,6 +1556,164 @@ function brancherConnecteurIA(root) {
     msg.textContent = voulu ? trad('Connecteur activé.') : trad('Connecteur désactivé : les accès sont coupés.');
     if (blocJournal.open) rafraichirJournal();
   });
+}
+
+// ── API (lecture seule) : clés secrètes de la société ─────────────────────────────────────────────────────────────────────────────
+// Fonctions de la base (migrations/api-cles.sql, exécutées le 2026-12-17) : api_cle_creer(nom) → { id, cle, prefixe } (la clé n'existe en clair QU'À CETTE
+// RÉPONSE : la base ne garde que son empreinte), api_cle_lister(), api_cle_revoquer(id), api_journal_recent(n). Le serveur refuse tout ce que l'écran masque
+// (rôle, offre Enterprise, 5 clés actives au plus) : l'écran ne fait que relayer. La clé n'est JAMAIS écrite dans la page ailleurs que dans la fenêtre de
+// création, et cette fenêtre la retire de la page à sa fermeture.
+function brancherApiOuverte(root) {
+  const section = root.querySelector('#acc-api');
+  if (!section) return;
+  const liste = section.querySelector('#acc-api-liste');
+  const msg = section.querySelector('#acc-api-msg');
+  const boutonCreer = section.querySelector('#acc-api-creer');
+  const blocJournal = section.querySelector('#acc-api-journal-bloc');
+  const listeJournal = section.querySelector('#acc-api-journal');
+  const adresseBase = `${SUPABASE_URL}/functions/v1/kalea-api/v1`;
+  section.querySelector('#acc-api-url').textContent = adresseBase;
+
+  const copier = (texte, ok) => {
+    const copie = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(texte) : Promise.reject(new Error('copie indisponible'));
+    return copie.then(() => { showToast(ok); return true; }, () => { showToast(trad('Copie impossible : sélectionnez le texte et copiez-le.')); return false; });
+  };
+  const texteErreur = (error) => {
+    const m = String((error && error.message) || '');
+    if (/Cinq cles/i.test(m)) return trad('Cinq clés actives au plus : révoquez-en une avant d\'en créer une autre.');
+    if (/Enterprise/i.test(m)) return trad('L\'API est réservée à l\'offre Enterprise.');
+    if (/Reserve au gerant/i.test(m)) return trad('Réservé à l\'administrateur et à la direction.');
+    if (/Nom invalide/i.test(m)) return trad('Donnez un nom à la clé (60 caractères au plus).');
+    return trad('Opération impossible pour le moment.');
+  };
+
+  const charger = async () => {
+    const { data, error } = await sb.rpc('api_cle_lister');
+    if (error) { liste.innerHTML = `<p class="ui-aide">${esc(texteErreur(error))}</p>`; return; }
+    const cles = data || [];
+    const actives = cles.filter((c) => !c.revoquee_le);
+    boutonCreer.disabled = actives.length >= 5;
+    if (!cles.length) { liste.innerHTML = `<p class="ui-aide">${trad('Aucune clé pour le moment. Créez-en une pour relier un outil à vos données.')}</p>`; return; }
+    const ligne = (c) => {
+      const revoquee = !!c.revoquee_le;
+      const sous = [
+        `${esc(c.prefixe)}…`,
+        tR('créée le {date}', { date: formatDateHeureMouvement(c.cree_le) }) + (c.cree_par_nom ? ` · ${esc(c.cree_par_nom)}` : ''),
+        c.derniere_utilisation ? tR('dernier usage : {date}', { date: formatDateHeureMouvement(c.derniere_utilisation) }) : trad('jamais utilisée'),
+      ].join(' · ');
+      return `
+        <div class="ui-ligne is-deux">
+          <div class="ui-ligne-id"><div class="ui-ligne-textes">
+            <span class="ui-ligne-nom">${esc(c.nom)}</span>
+            <span class="ui-ligne-sous">${sous}</span>
+          </div></div>
+          <div class="ui-ligne-action">${revoquee
+            ? `<span class="ui-statut is-retard">${trad('Révoquée')}</span>`
+            : `<button type="button" class="ui-btn ui-btn-pastille is-danger" data-api-revoquer="${esc(c.id)}" data-api-nom="${esc(c.nom)}">${picto('corbeille')}<span>${trad('Révoquer')}</span></button>`}</div>
+        </div>`;
+    };
+    // Les clés actives d'abord, puis les révoquées (historique).
+    liste.innerHTML = `<div class="ui-liste">${[...actives, ...cles.filter((c) => c.revoquee_le)].map(ligne).join('')}</div>`;
+  };
+
+  const chargerJournal = async () => {
+    const { data, error } = await sb.rpc('api_journal_recent', { p_limite: 10 });
+    if (error) { listeJournal.innerHTML = `<p class="ui-aide">${trad('Lecture impossible pour le moment.')}</p>`; return; }
+    listeJournal.innerHTML = !(data || []).length
+      ? `<p class="ui-aide">${trad('Aucun appel pour le moment.')}</p>`
+      : `<div class="ui-liste">${data.map((l) => `
+        <div class="ui-ligne is-deux">
+          <div class="ui-ligne-id"><div class="ui-ligne-textes">
+            <span class="ui-ligne-nom">${esc(l.adresse)}</span>
+            <span class="ui-ligne-sous">${esc(l.cle_nom || '')} · ${esc(formatDateHeureMouvement(l.quand))}${l.duree_ms != null ? ` · ${esc(String(l.duree_ms))} ms` : ''}</span>
+          </div></div>
+          <div class="ui-ligne-action"><span class="ui-statut ${l.code === 200 ? 'is-ok' : 'is-retard'}">${esc(String(l.code))}</span></div>
+        </div>`).join('')}</div>`;
+  };
+  blocJournal.addEventListener('toggle', () => { if (blocJournal.open) chargerJournal(); });
+  section.querySelector('#acc-api-copier-url').addEventListener('click', () => copier(adresseBase, trad('Adresse copiée')));
+
+  liste.addEventListener('click', async (e) => {
+    const bouton = e.target.closest('[data-api-revoquer]');
+    if (!bouton) return;
+    const nom = bouton.getAttribute('data-api-nom') || '';
+    if (!window.confirm(tR('Révoquer la clé « {nom} » ? Tout outil qui l\'utilise cessera aussitôt de fonctionner. Cette action est définitive.', { nom }))) return;
+    bouton.disabled = true;
+    msg.textContent = '';
+    const { error } = await sb.rpc('api_cle_revoquer', { p_id: bouton.getAttribute('data-api-revoquer') });
+    if (error) { bouton.disabled = false; msg.textContent = texteErreur(error); return; }
+    msg.textContent = trad('Clé révoquée.');
+    charger();
+    if (blocJournal.open) chargerJournal();
+  });
+
+  // Fenêtre de création : 1) le nom, 2) la clé, montrée UNE SEULE FOIS (on ne ferme pas en touchant à côté, pour ne pas la perdre par mégarde).
+  boutonCreer.addEventListener('click', () => {
+    const overlay = document.createElement('div');
+    overlay.className = 'overlay';
+    document.body.appendChild(overlay);
+    const fermer = () => overlay.remove();
+    overlay.innerHTML = `
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="api-creer-titre">
+        <h2 id="api-creer-titre">${trad('Créer une clé d\'API')}</h2>
+        <p style="margin:0;font-size:14px;line-height:1.4">${trad('Cette clé donnera accès aux données de la société, montants compris.')}</p>
+        <div class="ui-champ-groupe">
+          <label class="ui-etiquette" for="api-creer-nom">${trad('Nom de la clé')}</label>
+          <input id="api-creer-nom" class="ui-champ" maxlength="60" autocomplete="off" placeholder="${esc(trad('Ex. : Tableau Excel de la direction'))}">
+          <div class="ui-aide">${trad('Pour reconnaître quel outil l\'utilise (60 caractères au plus).')}</div>
+        </div>
+        <div id="api-creer-msg" class="ui-aide" role="status" aria-live="polite"></div>
+        <div class="modal-actions">
+          <button type="button" class="ui-btn ui-btn-pastille" id="api-creer-annuler">${trad('Annuler')}</button>
+          <button type="button" class="ui-btn ui-btn-plein" id="api-creer-go">${trad('Créer la clé')}</button>
+        </div>
+      </div>`;
+    const champNom = overlay.querySelector('#api-creer-nom');
+    const msgFenetre = overlay.querySelector('#api-creer-msg');
+    const boutonGo = overlay.querySelector('#api-creer-go');
+    overlay.querySelector('#api-creer-annuler').addEventListener('click', fermer);
+    overlay.addEventListener('click', (ev) => { if (ev.target === overlay && overlay.querySelector('#api-creer-nom')) fermer(); });
+    champNom.focus();
+    const creer = async () => {
+      const nom = champNom.value.trim();
+      if (!nom) { msgFenetre.textContent = trad('Donnez un nom à la clé (60 caractères au plus).'); champNom.focus(); return; }
+      boutonGo.disabled = true;
+      msgFenetre.textContent = '';
+      const { data, error } = await sb.rpc('api_cle_creer', { p_nom: nom });
+      const cle = Array.isArray(data) ? data[0] : data;
+      if (error || !cle || !cle.cle) { boutonGo.disabled = false; msgFenetre.textContent = texteErreur(error); return; }
+      overlay.querySelector('.modal').innerHTML = `
+        <h2 id="api-creer-titre">${trad('Votre clé est prête')}</h2>
+        <!-- Ligne simple (pas .ui-aide ni .ui-encadre : le téléphone les replie sous un « i », et celle-ci ne doit JAMAIS être manquée). -->
+        <p style="margin:0;font-size:14px;line-height:1.4"><strong>${trad('Copiez cette clé maintenant : elle ne sera plus jamais affichée.')}</strong></p>
+        <div class="ui-encadre is-attention">
+          ${picto('alerte')}
+          <p>${trad('KALEA n\'en garde pas le texte. Si vous la perdez, révoquez-la et créez-en une autre.')}</p>
+        </div>
+        <div class="ui-champ-groupe">
+          <label class="ui-etiquette" for="api-cle-texte">${esc(nom)}</label>
+          <input id="api-cle-texte" class="ui-champ" readonly value="${esc(cle.cle)}" style="font-family:ui-monospace,Consolas,monospace" aria-label="${esc(trad('Clé d\'API'))}">
+        </div>
+        <div id="api-creer-msg" class="ui-aide" role="status" aria-live="polite"></div>
+        <div class="modal-actions">
+          <button type="button" class="ui-btn ui-btn-pastille" id="api-cle-copier">${picto('copier')}<span>${trad('Copier la clé')}</span></button>
+          <button type="button" class="ui-btn ui-btn-plein" id="api-cle-fermer">${trad('J\'ai copié la clé')}</button>
+        </div>`;
+      const champCle = overlay.querySelector('#api-cle-texte');
+      champCle.addEventListener('focus', () => champCle.select());
+      champCle.select();
+      overlay.querySelector('#api-cle-copier').addEventListener('click', async () => {
+        const reussi = await copier(cle.cle, trad('Clé copiée'));
+        overlay.querySelector('#api-creer-msg').textContent = reussi ? trad('Clé copiée. Collez-la dans votre outil.') : trad('Copie impossible : sélectionnez la clé et copiez-la.');
+      });
+      overlay.querySelector('#api-cle-fermer').addEventListener('click', () => { champCle.value = ''; fermer(); });
+      charger();
+    };
+    boutonGo.addEventListener('click', creer);
+    champNom.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); creer(); } });
+  });
+
+  charger();
 }
 
 function brancherSuppressionCompte(root) {
