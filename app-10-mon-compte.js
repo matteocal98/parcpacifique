@@ -673,8 +673,8 @@ VIEWS.account = {
       const texteHeuresMembre = (profil) => {
         const c = capaciteEquipe(profil);
         const h = planningEquipeHeuresTexte(c.heures);
-        if (c.origine === 'societe') return h + ' · ' + trad('valeur par défaut de la société');
-        if (c.origine === 'pays') return h + ' · ' + trad('valeur du pays');
+        if (c.origine === 'societe') return h + ' · ' + trad('valeur de l\'entreprise');
+        if (c.origine === 'pays') return h + ' · ' + trad('valeur de l\'entreprise');
         return h;
       };
       const peutAgirSur = (m) => peutGererEquipe() && !m.est_moi && m.role !== 'gerant' && (m.role !== 'direction' || estAdministrateur());
@@ -743,7 +743,10 @@ VIEWS.account = {
         const filtre = racine._equipeFiltre || 'tous';
         const plusieurs = membres.length > 6;
         const barre = racine.querySelector('#acc-equipe-barre');
-        if (barre) barre.hidden = !peutGererEquipe();
+        const planningOk = typeof planningEquipeDispo === 'function' && planningEquipeDispo();
+        if (barre) barre.hidden = !(peutGererEquipe() || planningOk);
+        const boutonAjouter = racine.querySelector('#acc-equipe-ajouter');
+        if (boutonAjouter) boutonAjouter.hidden = !peutGererEquipe();
         const blocRecherche = racine.querySelector('#acc-equipe-recherche-bloc');
         if (blocRecherche) blocRecherche.hidden = !plusieurs;
         const zoneFiltres = racine.querySelector('#acc-equipe-filtres');
@@ -860,7 +863,7 @@ VIEWS.account = {
         racine._equipeOuvert = null;
         dessinerListe();
       }, 'input');
-      cabler(racine.querySelector('#acc-equipe-barre'), '_equipeAjouterCable', 'button', () => { if (peutGererEquipe()) ouvrirAjout(); });
+      cabler(racine.querySelector('#acc-equipe-barre'), '_equipeAjouterCable', 'button', (b) => { if (b.id === 'acc-equipe-ajouter' && peutGererEquipe()) ouvrirAjout(); });
       cabler(ajout, '_equipeAjoutFermerCable', 'button', (b) => { if (b.hasAttribute('data-equipe-fermer-ajout')) ajout.hidden = true; });
 
       // ── LA CRÉATION DIRECTE, EN PREMIER ───────────────────────────────────
@@ -1523,11 +1526,11 @@ VIEWS.equipe = {
           <!-- Une ligne par personne (détail déroulable), recherche et filtres dès 7 personnes ; l'AJOUT (création directe + invitation) est dans une fenêtre. -->
           <div id="acc-equipe-barre" class="equipe-barre" hidden>
             <div id="acc-equipe-recherche-bloc" hidden><input id="acc-equipe-recherche" class="ui-champ" type="search" autocomplete="off" placeholder="${esc(trad('Chercher une personne'))}" aria-label="${esc(trad('Chercher une personne'))}"></div>
+            <div id="acc-equipe-raccourcis" class="equipe-raccourcis" hidden>
+              <button type="button" class="ui-btn ui-btn-pastille" id="acc-equipe-planning">${picto('calendrier')}<span>${trad('Planning de l\'équipe')}</span></button>
+              <button type="button" class="ui-btn ui-btn-pastille" id="acc-equipe-heures-defaut" hidden><span class="material-symbols-outlined" aria-hidden="true">schedule</span><span>${trad('Heures par défaut')}</span></button>
+            </div>
             <button type="button" class="ui-btn ui-btn-pastille" id="acc-equipe-ajouter">${picto('ajoutPersonne')}<span>${trad('Ajouter')}</span></button>
-          </div>
-          <div id="acc-equipe-raccourcis" class="equipe-raccourcis" hidden>
-            <button type="button" class="ui-btn ui-btn-pastille" id="acc-equipe-planning">${picto('calendrier')}<span>${trad('Planning de l\'équipe')}</span></button>
-            <button type="button" class="ui-btn ui-btn-pastille" id="acc-equipe-heures-defaut" hidden><span class="material-symbols-outlined" aria-hidden="true">schedule</span><span>${trad('Heures par défaut')}</span></button>
           </div>
           <div id="acc-equipe-filtres" class="ui-puces" hidden></div>
           <div id="acc-equipe-liste" class="ui-section-corps">${trad('Chargement de l\'équipe…')}</div>

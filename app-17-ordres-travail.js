@@ -942,8 +942,8 @@ function capaciteEquipe(profilId) {
 }
 function capaciteOrigineTexte(origine) {
   if (origine === 'personne') return trad('Capacité : valeur réglée pour cette personne');
-  if (origine === 'societe') return trad('Capacité : valeur par défaut de la société');
-  return trad('Capacité : valeur du pays');
+  if (origine === 'societe') return trad('Capacité : valeur de l\'entreprise');
+  return trad('Capacité : valeur de l\'entreprise');
 }
 function planningEquipeNom(m) {   // même nom que sur la fiche de l'ordre
   return (UI.equipeOrdres || []).some((x) => String(x.id) === String(m.id)) ? otNomEquipe(m.id) : m.nom_affiche;
