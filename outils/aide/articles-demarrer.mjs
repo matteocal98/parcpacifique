@@ -135,7 +135,7 @@ export const ARTICLES_DEMARRER = [
         `Chaque demande remplace la précédente : si vous avez demandé plusieurs codes, utilisez toujours le dernier reçu.`,
         `Le message {{ui:Ce code a expiré ou a déjà servi. Demandez un nouveau code.}} signifie que le code n'est plus valable. Cliquez sur {{ui:Renvoyer un code}} : un court délai s'écoule avant de pouvoir le redemander.`,
         `Si vous arrivez par un ancien lien de réinitialisation, KALEA affiche {{ui:Ce lien de réinitialisation a expiré ou a déjà servi.}} : cliquez sur {{ui:Recevoir un nouveau code}}.`,
-        `Un membre d'atelier qui n'a pas d'adresse e-mail ne peut pas recevoir de code : l'administrateur lui génère un nouveau mot de passe depuis {{ui:Gestion de l'équipe}}, avec le bouton {{ui:Nouveau mot de passe}}. Ce mot de passe n'est affiché qu'une seule fois.`,
+        `Un membre d'atelier qui n'a pas d'adresse e-mail ne peut pas recevoir de code : l'administrateur lui génère un nouveau mot de passe depuis {{ui:Paramètres}}, onglet {{ui:Équipe}}, avec le bouton {{ui:Nouveau mot de passe}}. Ce mot de passe n'est affiché qu'une seule fois.`,
       ],
       liees: ['dem-se-connecter', 'dem-code-non-recu', 'dem-changer-email'],
     },
@@ -160,7 +160,7 @@ export const ARTICLES_DEMARRER = [
         `Each request replaces the previous one: if you asked for several codes, always use the last one you received.`,
         `The message {{ui:Ce code a expiré ou a déjà servi. Demandez un nouveau code.}} means the code is no longer valid. Click {{ui:Renvoyer un code}}: a short delay applies before you can ask again.`,
         `If you arrive from an old reset link, KALEA shows {{ui:Ce lien de réinitialisation a expiré ou a déjà servi.}}: click {{ui:Recevoir un nouveau code}}.`,
-        `A workshop member who has no email address cannot receive a code: the administrator generates a new password from {{ui:Gestion de l'équipe}}, with the {{ui:Nouveau mot de passe}} button. This password is shown only once.`,
+        `A workshop member who has no email address cannot receive a code: the administrator generates a new password from {{ui:Paramètres}}, {{ui:Équipe}} tab, with the {{ui:Nouveau mot de passe}} button. This password is shown only once.`,
       ],
       liees: ['dem-se-connecter', 'dem-code-non-recu', 'dem-changer-email'],
     },
@@ -238,7 +238,7 @@ export const ARTICLES_DEMARRER = [
       notes: [
         `L'invitation n'est valable que pour l'adresse e-mail à laquelle elle a été envoyée : avec une autre adresse, elle est refusée.`,
         `Un compte déjà rattaché à une autre société ne peut pas être déplacé par une invitation. En cas de refus, KALEA affiche le message du serveur tel quel.`,
-        `Pour inviter quelqu'un, l'administrateur ouvre {{ui:Mon compte}}, puis {{ui:Gestion de l'équipe}}, clique sur {{ui:Ajouter}} et ouvre {{ui:Inviter par e-mail}}. Il choisit le droit d'accès, clique sur {{ui:Créer l'invitation}}, puis envoie le lien avec {{ui:Envoyer l'invitation par e-mail}}.`,
+        `Pour inviter quelqu'un, l'administrateur ouvre {{ui:Paramètres}}, onglet {{ui:Équipe}}, clique sur {{ui:Ajouter}} et ouvre {{ui:Inviter par e-mail}}. Il choisit le droit d'accès, clique sur {{ui:Créer l'invitation}}, puis envoie le lien avec {{ui:Envoyer l'invitation par e-mail}}.`,
       ],
       liees: ['dem-creer-compte', 'dem-se-connecter', 'dem-je-ne-vois-pas'],
     },
@@ -260,7 +260,7 @@ export const ARTICLES_DEMARRER = [
       notes: [
         `The invitation is only valid for the email address it was sent to: with another address, it is refused.`,
         `An account already attached to another company cannot be moved by an invitation. If it is refused, KALEA shows the server's message as it is.`,
-        `To invite someone, the administrator opens {{ui:Mon compte}}, then {{ui:Gestion de l'équipe}}, clicks {{ui:Ajouter}} and opens {{ui:Inviter par e-mail}}. They choose the access level, click {{ui:Créer l'invitation}}, then send the link with {{ui:Envoyer l'invitation par e-mail}}.`,
+        `To invite someone, the administrator opens {{ui:Paramètres}}, {{ui:Équipe}} tab, clicks {{ui:Ajouter}} and opens {{ui:Inviter par e-mail}}. They choose the access level, click {{ui:Créer l'invitation}}, then send the link with {{ui:Envoyer l'invitation par e-mail}}.`,
       ],
       liees: ['dem-creer-compte', 'dem-se-connecter', 'dem-je-ne-vois-pas'],
     },
@@ -373,7 +373,7 @@ export const ARTICLES_DEMARRER = [
       etapes: [
         { titre: `Sur ordinateur : la barre de gauche`, texte: `Elle liste les rubriques : {{ui:Tableau de bord}}, {{ui:Machines}}, {{ui:Planning}}, {{ui:Stock & achats}}, {{ui:Statistiques}}, {{ui:Aide & support}} et {{ui:Compte}}. En bas se trouvent le numéro de version et le bouton {{ui:Se déconnecter}}.`,
           image: { nom: 'barre', alt: `La barre de gauche : la liste des rubriques (1) et, tout en bas, le bouton Se déconnecter (5).` } },
-        { titre: `Ouvrez une rubrique et ses onglets`, texte: `Quand une rubrique contient plusieurs écrans, des onglets apparaissent sous le titre. {{ui:Machines}} : {{ui:Machines}}, {{ui:Plans d'entretien}}, {{ui:Télémétrie}}. {{ui:Planning}} : {{ui:Agenda et préparation}}, {{ui:Ordres de travail}}. {{ui:Stock & achats}} : {{ui:Stocks & SAV}}, {{ui:Coûts & TCO}}. {{ui:Compte}} : {{ui:Mon compte}}, {{ui:Rappels et notifications}}. Un clic sur une rubrique rouvre le dernier écran que vous y avez consulté.`,
+        { titre: `Ouvrez une rubrique et ses onglets`, texte: `Quand une rubrique contient plusieurs écrans, des onglets apparaissent sous le titre. {{ui:Machines}} : {{ui:Machines}}, {{ui:Plans d'entretien}}, {{ui:Télémétrie}}. {{ui:Planning}} : {{ui:Agenda et préparation}}, {{ui:Ordres de travail}}. {{ui:Stock & achats}} : {{ui:Stocks & SAV}}, {{ui:Achats}}, {{ui:Coûts & TCO}}. {{ui:Paramètres}} : {{ui:Mon compte}}, {{ui:Équipe}}, {{ui:Rappels et notifications}}. Un clic sur une rubrique rouvre le dernier écran que vous y avez consulté.`,
           image: { nom: 'onglets', alt: `Les onglets sous le titre de la rubrique Machines (2) : Machines, Plans d'entretien et Télémétrie.` } },
         { titre: `Sur téléphone : la barre du bas`, texte: `Pour l'administrateur et la direction, elle contient {{ui:Accueil}}, {{ui:Machines}}, le bouton rond « + » ({{ui:Actions rapides}}), {{ui:Planning}} et {{ui:Plus}}. Le reste du menu se trouve dans <a href="{{lien:dem-bouton-plus}}">le bouton Plus</a>.`,
           image: { nom: 'telephone', alt: `L'écran d'un téléphone : la barre du bas (3) et, en haut à droite, les deux icônes Aide & support et Mon compte (4).` } },
@@ -397,7 +397,7 @@ export const ARTICLES_DEMARRER = [
       etapes: [
         { titre: `On a computer: the left-hand bar`, texte: `It lists the sections: {{ui:Tableau de bord}}, {{ui:Machines}}, {{ui:Planning}}, {{ui:Stock & achats}}, {{ui:Statistiques}}, {{ui:Aide & support}} and {{ui:Compte}}. At the bottom you will find the version number and the {{ui:Se déconnecter}} button.`,
           image: { nom: 'barre', alt: `The left-hand bar: the list of sections (1) and, at the very bottom, the Sign out button (5).` } },
-        { titre: `Open a section and its tabs`, texte: `When a section contains several screens, tabs appear under the title. {{ui:Machines}}: {{ui:Machines}}, {{ui:Plans d'entretien}}, {{ui:Télémétrie}}. {{ui:Planning}}: {{ui:Agenda et préparation}}, {{ui:Ordres de travail}}. {{ui:Stock & achats}}: {{ui:Stocks & SAV}}, {{ui:Coûts & TCO}}. {{ui:Compte}}: {{ui:Mon compte}}, {{ui:Rappels et notifications}}. Clicking a section reopens the last screen you viewed in it.`,
+        { titre: `Open a section and its tabs`, texte: `When a section contains several screens, tabs appear under the title. {{ui:Machines}}: {{ui:Machines}}, {{ui:Plans d'entretien}}, {{ui:Télémétrie}}. {{ui:Planning}}: {{ui:Agenda et préparation}}, {{ui:Ordres de travail}}. {{ui:Stock & achats}}: {{ui:Stocks & SAV}}, {{ui:Achats}}, {{ui:Coûts & TCO}}. {{ui:Paramètres}}: {{ui:Mon compte}}, {{ui:Équipe}}, {{ui:Rappels et notifications}}. Clicking a section reopens the last screen you viewed in it.`,
           image: { nom: 'onglets', alt: `The tabs under the title of the Machines section (2): Machines, Maintenance plans and Telemetry.` } },
         { titre: `On a phone: the bottom bar`, texte: `For the administrator and the director, it contains {{ui:Accueil}}, {{ui:Machines}}, the round “+” button ({{ui:Actions rapides}}), {{ui:Planning}} and {{ui:Plus}}. The rest of the menu is in <a href="{{lien:dem-bouton-plus}}">the More button</a>.`,
           image: { nom: 'telephone', alt: `A phone screen: the bottom bar (3) and, at the top right, the two icons Help & support and My account (4).` } },
@@ -429,8 +429,8 @@ export const ARTICLES_DEMARRER = [
         { titre: `Lisez l'en-tête`, texte: `Il rappelle votre nom, votre société et le nombre de machines suivies.`,
           image: { nom: 'feuille', alt: `La feuille Plus ouverte : l'en-tête avec votre nom et votre société (2), la section Navigation parc (3) et la croix de fermeture (5).` } },
         { titre: `Choisissez un écran du parc`, texte: `La section {{ui:Navigation parc}} contient {{ui:Plans d'entretien}}, {{ui:Ordres de travail}}, {{ui:Agenda & Échéances}}, {{ui:Coûts & TCO}}, {{ui:Statistiques}}, {{ui:Télémétrie}} et {{ui:Stocks & SAV}}. Touchez une ligne pour ouvrir l'écran.` },
-        { titre: `Choisissez un écran du compte`, texte: `La section {{ui:Compte & organisation}} contient {{ui:Aide & support}}, {{ui:Mon compte}}, {{ui:Rappels et notifications}} et {{ui:Se déconnecter}}.`,
-          image: { nom: 'feuille-compte', alt: `La même feuille défilée vers le bas : la section Compte & organisation (4), de Aide & support jusqu'à Se déconnecter.` } },
+        { titre: `Choisissez un écran du compte`, texte: `La section {{ui:Paramètres}} contient {{ui:Aide & support}}, {{ui:Mon compte}}, {{ui:Équipe}}, {{ui:Rappels et notifications}} et {{ui:Se déconnecter}}.`,
+          image: { nom: 'feuille-compte', alt: `La même feuille défilée vers le bas : la section Paramètres (4), de Aide & support jusqu'à Se déconnecter.` } },
         { titre: `Fermez la feuille`, texte: `Touchez la croix ({{ui:Fermer le menu}}) ou la zone grisée au-dessus de la feuille.` },
       ],
       notes: [
@@ -452,7 +452,7 @@ export const ARTICLES_DEMARRER = [
         { titre: `Read the header`, texte: `It reminds you of your name, your company and the number of machines tracked.`,
           image: { nom: 'feuille', alt: `The More sheet open: the header with your name and company (2), the Fleet navigation section (3) and the close cross (5).` } },
         { titre: `Choose a fleet screen`, texte: `The {{ui:Navigation parc}} section contains {{ui:Plans d'entretien}}, {{ui:Ordres de travail}}, {{ui:Agenda & Échéances}}, {{ui:Coûts & TCO}}, {{ui:Statistiques}}, {{ui:Télémétrie}} and {{ui:Stocks & SAV}}. Tap a line to open the screen.` },
-        { titre: `Choose an account screen`, texte: `The {{ui:Compte & organisation}} section contains {{ui:Aide & support}}, {{ui:Mon compte}}, {{ui:Rappels et notifications}} and {{ui:Se déconnecter}}.`,
+        { titre: `Choose an account screen`, texte: `The {{ui:Paramètres}} section contains {{ui:Aide & support}}, {{ui:Mon compte}}, {{ui:Équipe}}, {{ui:Rappels et notifications}} and {{ui:Se déconnecter}}.`,
           image: { nom: 'feuille-compte', alt: `The same sheet scrolled down: the Account & organisation section (4), from Help & support to Sign out.` } },
         { titre: `Close the sheet`, texte: `Tap the cross ({{ui:Fermer le menu}}) or the greyed area above the sheet.` },
       ],
@@ -528,12 +528,12 @@ export const ARTICLES_DEMARRER = [
       description: `Un écran ou un bouton manque dans KALEA : comprendre le rôle des droits d'accès (administrateur, direction, gestion, saisie, achat) et de l'offre.`,
       intro: `Dans KALEA, chaque personne voit les écrans et les boutons qui correspondent à son droit d'accès, et certains écrans dépendent aussi de l'offre de la société. Un bouton absent n'est donc pas forcément une panne.`,
       etapes: [
-        { titre: `Retrouvez votre droit d'accès`, texte: `Ouvrez {{ui:Mon compte}} puis la carte {{ui:Gestion de l'équipe}} : une phrase commençant par « Votre accès » donne votre droit et ce qu'il permet. L'administrateur voit à la place la liste de l'équipe.`,
+        { titre: `Retrouvez votre droit d'accès`, texte: `Ouvrez {{ui:Paramètres}}, onglet {{ui:Équipe}}, puis la carte {{ui:Gestion de l'équipe}} : une phrase commençant par « Votre accès » donne votre droit et ce qu'il permet. L'administrateur voit à la place la liste de l'équipe.`,
           image: { nom: 'acces', alt: `La carte Gestion de l'équipe vue avec un droit de gestion : la phrase Votre accès : Droit de gestion… indique votre droit et ce qu'il permet (1).` } },
         { titre: `Comparez avec ce que votre droit permet`, texte: `{{ui:Administrateur}} : tout. {{ui:Direction}} : tout le quotidien, sauf l'abonnement, les comptes de direction et l'identité légale de la société. {{ui:Droit de gestion}} : le parc, les entretiens, les ordres de travail et les pannes ; pas de {{ui:Coûts & TCO}}, de {{ui:Statistiques}} ni de {{ui:Télémétrie}}. {{ui:Droit de saisie}} : les compteurs, ses ordres de travail et les pannes ; en plus, pas d'{{ui:Agenda et préparation}} ni de {{ui:Stocks & SAV}}. {{ui:Droit d'achat}} : le stock, les fournisseurs et les commandes, avec les coûts ; pas d'{{ui:Agenda et préparation}}, de {{ui:Télémétrie}} ni d'{{ui:Ordres de travail}}.` },
         { titre: `Pensez aux écrans qui dépendent de l'offre`, texte: `Selon l'offre de la société, certains écrans n'apparaissent pas : {{ui:Coûts & TCO}}, {{ui:Statistiques}}, {{ui:Ordres de travail}}, {{ui:Stocks & SAV}} et {{ui:Télémétrie}}. Le scanner de QR codes dépend aussi de l'offre. Le détail figure sur <a href="/#tarifs">la page des offres</a>.` },
         { titre: `Pensez aux boutons réservés`, texte: `Modifier les informations de la société, les rappels par e-mail et {{ui:Importer des machines}} : administrateur et direction. Modifier la raison sociale, le pays, la devise et gérer l'abonnement : administrateur seul. {{ui:Télémétrie}} : administrateur et direction, avec une offre qui l'inclut.` },
-        { titre: `Demandez le changement qu'il vous faut`, texte: `Pour obtenir un autre droit, demandez à l'administrateur : dans {{ui:Gestion de l'équipe}}, il ouvre votre ligne et utilise {{ui:Changer le droit}}. Pour une question sur l'offre, écrivez via {{ui:Aide & support}}.` },
+        { titre: `Demandez le changement qu'il vous faut`, texte: `Pour obtenir un autre droit, demandez à l'administrateur : dans {{ui:Paramètres}}, onglet {{ui:Équipe}}, il ouvre votre ligne et utilise {{ui:Changer le droit}}. Pour une question sur l'offre, écrivez via {{ui:Aide & support}}.` },
       ],
       notes: [
         `Ces règles sont aussi appliquées par le serveur : même un bouton que l'on parviendrait à afficher serait refusé.`,
@@ -549,12 +549,12 @@ export const ARTICLES_DEMARRER = [
       description: `A screen or a button is missing in KALEA: understand the role of access levels (administrator, director, management, data entry, purchasing) and of the plan.`,
       intro: `In KALEA, each person sees the screens and buttons that match their access level, and some screens also depend on the company's plan. A missing button is therefore not necessarily a fault.`,
       etapes: [
-        { titre: `Find your access level`, texte: `Open {{ui:Mon compte}} then the {{ui:Gestion de l'équipe}} card: a sentence starting with “Your access” gives your level and what it allows. The administrator sees the team list instead.`,
+        { titre: `Find your access level`, texte: `Open {{ui:Paramètres}}, {{ui:Équipe}} tab, then the {{ui:Gestion de l'équipe}} card: a sentence starting with “Your access” gives your level and what it allows. The administrator sees the team list instead.`,
           image: { nom: 'acces', alt: `The Team management card seen with the management access level: the sentence Your access: Management access… gives your level and what it allows (1).` } },
         { titre: `Compare with what your level allows`, texte: `{{ui:Administrateur}}: everything. {{ui:Direction}}: everything day to day, except the subscription, director accounts and the company's legal identity. {{ui:Droit de gestion}}: the fleet, maintenance, work orders and faults; no {{ui:Coûts & TCO}}, {{ui:Statistiques}} or {{ui:Télémétrie}}. {{ui:Droit de saisie}}: counters, its own work orders and faults; also no {{ui:Agenda et préparation}} or {{ui:Stocks & SAV}}. {{ui:Droit d'achat}}: stock, suppliers and orders, with costs; no {{ui:Agenda et préparation}}, {{ui:Télémétrie}} or {{ui:Ordres de travail}}.` },
         { titre: `Think of the screens that depend on the plan`, texte: `Depending on the company's plan, some screens do not appear: {{ui:Coûts & TCO}}, {{ui:Statistiques}}, {{ui:Ordres de travail}}, {{ui:Stocks & SAV}} and {{ui:Télémétrie}}. The QR code scanner also depends on the plan. The details are on <a href="/en/#tarifs">the plans page</a>.` },
         { titre: `Think of the restricted buttons`, texte: `Editing company details, email reminders and {{ui:Importer des machines}}: administrator and director. Editing the company name, country, currency and managing the subscription: administrator only. {{ui:Télémétrie}}: administrator and director, with a plan that includes it.` },
-        { titre: `Ask for the change you need`, texte: `To get another access level, ask the administrator: in {{ui:Gestion de l'équipe}}, they open your row and use {{ui:Changer le droit}}. For a question about the plan, write through {{ui:Aide & support}}.` },
+        { titre: `Ask for the change you need`, texte: `To get another access level, ask the administrator: in {{ui:Paramètres}}, {{ui:Équipe}} tab, they open your row and use {{ui:Changer le droit}}. For a question about the plan, write through {{ui:Aide & support}}.` },
       ],
       notes: [
         `These rules are also enforced by the server: even a button you managed to display would be refused.`,
@@ -575,7 +575,7 @@ export const ARTICLES_DEMARRER = [
       description: `Passer KALEA du français à l'anglais, ou l'inverse, depuis l'écran de connexion ou depuis Mon compte.`,
       intro: `KALEA existe en français et en anglais. Vous pouvez changer de langue à tout moment, sur l'écran de connexion comme une fois connecté.`,
       etapes: [
-        { titre: `Ouvrez le réglage`, texte: `Une fois connecté, ouvrez {{ui:Mon compte}} (rubrique {{ui:Compte}}, ou {{ui:Plus}} sur téléphone) puis la section {{ui:Données locales & Sécurité}}. Sur l'écran de connexion, le sélecteur est déjà visible, en haut de la page ou dans la carte.` },
+        { titre: `Ouvrez le réglage`, texte: `Une fois connecté, ouvrez {{ui:Mon compte}} (rubrique {{ui:Paramètres}}, ou {{ui:Plus}} sur téléphone) puis la section {{ui:Données locales & Sécurité}}. Sur l'écran de connexion, le sélecteur est déjà visible, en haut de la page ou dans la carte.` },
         { titre: `Choisissez la langue`, texte: `Sous {{ui:Langue de l'interface}}, touchez Français ou English.`,
           image: { nom: 'langue', alt: `La section Données locales & Sécurité de Mon compte (1) et, dedans, les deux boutons Français et English sous Langue de l'interface (2).` } },
         { titre: `Laissez la page se recharger`, texte: `KALEA se recharge pour que tous les libellés passent dans la nouvelle langue. C'est normal.` },
@@ -596,7 +596,7 @@ export const ARTICLES_DEMARRER = [
       description: `Switch KALEA from French to English, or the other way round, from the sign-in screen or from My account.`,
       intro: `KALEA is available in French and in English. You can change language at any time, on the sign-in screen as well as once signed in.`,
       etapes: [
-        { titre: `Open the setting`, texte: `Once signed in, open {{ui:Mon compte}} ({{ui:Compte}} section, or {{ui:Plus}} on a phone) then the {{ui:Données locales & Sécurité}} section. On the sign-in screen, the selector is already visible, at the top of the page or in the card.` },
+        { titre: `Open the setting`, texte: `Once signed in, open {{ui:Mon compte}} ({{ui:Paramètres}} section, or {{ui:Plus}} on a phone) then the {{ui:Données locales & Sécurité}} section. On the sign-in screen, the selector is already visible, at the top of the page or in the card.` },
         { titre: `Choose the language`, texte: `Under {{ui:Langue de l'interface}}, tap Français or English.`,
           image: { nom: 'langue', alt: `The Local data & Security section of My account (1) and, inside it, the Français and English buttons under Interface language (2).` } },
         { titre: `Let the page reload`, texte: `KALEA reloads so that every label switches to the new language. That is normal.` },
@@ -622,7 +622,7 @@ export const ARTICLES_DEMARRER = [
       description: `Choisir l'apparence de KALEA : thème clair, thème sombre, ou automatique selon le réglage de votre téléphone ou de votre ordinateur.`,
       intro: `KALEA peut s'afficher en clair ou en sombre. Le réglage {{ui:Auto}} suit celui de votre téléphone ou de votre ordinateur.`,
       etapes: [
-        { titre: `Ouvrez Mon compte`, texte: `Ouvrez {{ui:Mon compte}} : rubrique {{ui:Compte}} sur ordinateur, bouton {{ui:Plus}} puis {{ui:Mon compte}} sur téléphone.` },
+        { titre: `Ouvrez Mon compte`, texte: `Ouvrez {{ui:Mon compte}} : rubrique {{ui:Paramètres}} sur ordinateur, bouton {{ui:Plus}} puis {{ui:Mon compte}} sur téléphone.` },
         { titre: `Descendez à la section des réglages locaux`, texte: `Ouvrez la section {{ui:Données locales & Sécurité}}. Sur téléphone, touchez son titre pour la déplier.` },
         { titre: `Choisissez le thème`, texte: `Sous {{ui:Thème de l'interface}}, touchez {{ui:Auto}}, {{ui:Clair}} ou {{ui:Sombre}}. Le changement est immédiat.`,
           image: { nom: 'theme', alt: `La section Données locales & Sécurité (2) et les trois boutons Auto, Clair et Sombre sous Thème de l'interface (3), avec le thème sombre appliqué.` } },
@@ -642,7 +642,7 @@ export const ARTICLES_DEMARRER = [
       description: `Choose how KALEA looks: light theme, dark theme, or automatic according to your phone or computer setting.`,
       intro: `KALEA can be shown in light or dark. The {{ui:Auto}} setting follows your phone or computer.`,
       etapes: [
-        { titre: `Open My account`, texte: `Open {{ui:Mon compte}}: {{ui:Compte}} section on a computer, {{ui:Plus}} button then {{ui:Mon compte}} on a phone.` },
+        { titre: `Open My account`, texte: `Open {{ui:Mon compte}}: {{ui:Paramètres}} section on a computer, {{ui:Plus}} button then {{ui:Mon compte}} on a phone.` },
         { titre: `Scroll to the local settings section`, texte: `Open the {{ui:Données locales & Sécurité}} section. On a phone, tap its title to unfold it.` },
         { titre: `Choose the theme`, texte: `Under {{ui:Thème de l'interface}}, tap {{ui:Auto}}, {{ui:Clair}} or {{ui:Sombre}}. The change is immediate.`,
           image: { nom: 'theme', alt: `The Local data & Security section (2) and the three buttons Auto, Light and Dark under Interface theme (3), with the dark theme applied.` } },
@@ -667,7 +667,7 @@ export const ARTICLES_DEMARRER = [
       description: `Modifier la raison sociale, l'activité, le pays, le numéro d'immatriculation, le contact et le téléphone de votre société dans Mon compte.`,
       intro: `Les informations de votre société se complètent et se corrigent à tout moment dans {{ui:Mon compte}}, en deux blocs : l'identité de la société, puis le contact.`,
       etapes: [
-        { titre: `Ouvrez Mon compte`, texte: `Rubrique {{ui:Compte}} sur ordinateur ; {{ui:Plus}} puis {{ui:Mon compte}} sur téléphone. Sur téléphone, chaque section est repliée : touchez son titre pour la déplier.` },
+        { titre: `Ouvrez Mon compte`, texte: `Rubrique {{ui:Paramètres}} sur ordinateur ; {{ui:Plus}} puis {{ui:Mon compte}} sur téléphone. Sur téléphone, chaque section est repliée : touchez son titre pour la déplier.` },
         { titre: `Complétez l'identité de la société`, texte: `Dans {{ui:Société & Identité légale}}, modifiez {{ui:Raison sociale}}, {{ui:Activité principale}} et {{ui:Pays}}. Le champ d'immatriculation porte le nom du pays : RIDET en Nouvelle-Calédonie, SIRET en France, par exemple.`,
           image: { nom: 'identite', alt: `La section Société & Identité légale : les champs à compléter (2) et le bouton Enregistrer les modifications (3).` } },
         { titre: `Enregistrez cette section`, texte: `Cliquez sur {{ui:Enregistrer les modifications}}. KALEA affiche {{ui:Société mise à jour}}.` },
@@ -691,7 +691,7 @@ export const ARTICLES_DEMARRER = [
       description: `Edit your company's name, activity, country, registration number, contact and phone in My account.`,
       intro: `Your company details can be completed and corrected at any time in {{ui:Mon compte}}, in two blocks: the company's identity, then the contact.`,
       etapes: [
-        { titre: `Open My account`, texte: `{{ui:Compte}} section on a computer; {{ui:Plus}} then {{ui:Mon compte}} on a phone. On a phone, each section is folded: tap its title to unfold it.` },
+        { titre: `Open My account`, texte: `{{ui:Paramètres}} section on a computer; {{ui:Plus}} then {{ui:Mon compte}} on a phone. On a phone, each section is folded: tap its title to unfold it.` },
         { titre: `Complete the company's identity`, texte: `In {{ui:Société & Identité légale}}, edit {{ui:Raison sociale}}, {{ui:Activité principale}} and {{ui:Pays}}. The registration field is named after the country: RIDET in New Caledonia, SIRET in France, for example.`,
           image: { nom: 'identite', alt: `The Company & legal identity section: the fields to complete (2) and the Save changes button (3).` } },
         { titre: `Save this section`, texte: `Click {{ui:Enregistrer les modifications}}. KALEA shows {{ui:Société mise à jour}}.` },
@@ -928,7 +928,7 @@ export const ARTICLES_DEMARRER = [
       description: `Changer d'offre KALEA, résilier, changer de carte ou télécharger vos factures : où cliquer dans Mon compte, et qui peut le faire.`,
       intro: `L'abonnement est géré par l'administrateur de la société, depuis {{ui:Mon compte}}. Cet article explique où cliquer ; les contenus et les tarifs des offres figurent sur <a href="/#tarifs">la page des offres</a>.`,
       etapes: [
-        { titre: `Ouvrez Mon compte`, texte: `Rubrique {{ui:Compte}} sur ordinateur ; {{ui:Plus}} puis {{ui:Mon compte}} sur téléphone. Dans la section {{ui:Société & Identité légale}}, descendez jusqu'à la ligne qui indique votre offre actuelle.`,
+        { titre: `Ouvrez Mon compte`, texte: `Rubrique {{ui:Paramètres}} sur ordinateur ; {{ui:Plus}} puis {{ui:Mon compte}} sur téléphone. Dans la section {{ui:Société & Identité légale}}, descendez jusqu'à la ligne qui indique votre offre actuelle.`,
           image: { nom: 'ligne-offre', alt: `Dans Mon compte, la ligne qui indique l'offre actuelle (1) et son bouton Changer d'offre (2).` } },
         { titre: `Ouvrez la fenêtre des offres`, texte: `Cliquez sur {{ui:Changer d'offre}}. La fenêtre {{ui:Les offres KALEA}} s'ouvre, avec le sur-titre {{ui:Choisissez votre offre}}. Votre offre est repérée par {{ui:Offre actuelle}}. Si votre offre gratuite est déjà pleine, la fenêtre s'ouvre avec le titre {{ui:Limite de votre offre atteinte}} : on y trouve les mêmes offres.`,
           image: { nom: 'fenetre', alt: `Le haut de la fenêtre Les offres KALEA : le sur-titre Choisissez votre offre et, sur la carte de votre offre, le repère Offre actuelle (2).` } },
@@ -958,7 +958,7 @@ export const ARTICLES_DEMARRER = [
       description: `Change your KALEA plan, cancel, change card or download your invoices: where to click in My account, and who can do it.`,
       intro: `The subscription is managed by the company's administrator, from {{ui:Mon compte}}. This article explains where to click; the contents and prices of the plans are on <a href="/en/#tarifs">the plans page</a>.`,
       etapes: [
-        { titre: `Open My account`, texte: `{{ui:Compte}} section on a computer; {{ui:Plus}} then {{ui:Mon compte}} on a phone. In the {{ui:Société & Identité légale}} section, scroll down to the row that shows your current plan.`,
+        { titre: `Open My account`, texte: `{{ui:Paramètres}} section on a computer; {{ui:Plus}} then {{ui:Mon compte}} on a phone. In the {{ui:Société & Identité légale}} section, scroll down to the row that shows your current plan.`,
           image: { nom: 'ligne-offre', alt: `In My account, the row showing the current plan (1) and its Change plan button (2).` } },
         { titre: `Open the plans window`, texte: `Click {{ui:Changer d'offre}}. The {{ui:Les offres KALEA}} window opens, with the heading {{ui:Choisissez votre offre}}. Your plan is marked {{ui:Offre actuelle}}. If your free plan is already full, the window opens with the title {{ui:Limite de votre offre atteinte}}: the same plans are shown there.`,
           image: { nom: 'fenetre', alt: `The top of the KALEA plans window: the Choose your plan heading and, on your plan's card, the Current plan marker (2).` } },

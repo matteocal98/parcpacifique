@@ -343,7 +343,7 @@ export const ARTICLES_ORDRES = [
       etapes: [
         { titre: 'Cherchez au bon endroit', texte: 'Sur ordinateur, ouvrez {{ui:Planning}} : les ordres sont dans l\'onglet {{ui:Ordres de travail}}. Sur téléphone, le gérant utilise l\'onglet {{ui:Planning}} en bas de l\'écran ; les autres utilisateurs passent par le bouton {{ui:Plus}}, puis {{ui:Ordres de travail}}.',
           image: { nom: 'planning', alt: 'Le menu avec la rubrique Planning (1) et, dans la page, l\'onglet Ordres de travail (2).' } },
-        { titre: 'Vérifiez votre droit d\'accès', texte: 'Ouvrez {{ui:Mon compte}}, section {{ui:Gestion de l\'équipe}} : votre droit y est indiqué. Une personne qui a le droit d\'achat n\'a pas accès aux ordres de travail. Une personne qui a le droit de saisie voit ses propres ordres, sans pouvoir en créer.' },
+        { titre: 'Vérifiez votre droit d\'accès', texte: 'Ouvrez {{ui:Paramètres}}, onglet {{ui:Équipe}}, section {{ui:Gestion de l\'équipe}} : votre droit y est indiqué. Une personne qui a le droit d\'achat n\'a pas accès aux ordres de travail. Une personne qui a le droit de saisie voit ses propres ordres, sans pouvoir en créer.' },
         { titre: 'Vérifiez votre offre', texte: 'Les ordres de travail ne sont pas inclus dans toutes les offres. Les offres sont décrites sur <a href="/#tarifs">la page des offres</a> ; le gérant peut y comparer et changer d\'offre.' },
         { titre: 'Contactez-nous si besoin', texte: 'Si votre droit et votre offre sont les bons et que le menu manque toujours, ouvrez {{ui:Aide & support}} et écrivez-nous : l\'équipe vous répond dans le même écran.' },
       ],
@@ -364,7 +364,7 @@ export const ARTICLES_ORDRES = [
       etapes: [
         { titre: 'Look in the right place', texte: 'On a computer, open {{ui:Planning}}: the orders are in the {{ui:Ordres de travail}} tab. On a phone, the manager uses the {{ui:Planning}} tab at the bottom of the screen; other users go through the {{ui:Plus}} button, then {{ui:Ordres de travail}}.',
           image: { nom: 'planning', alt: 'The menu with the Schedule section (1) and, in the page, the Work orders tab (2).' } },
-        { titre: 'Check your access level', texte: 'Open {{ui:Mon compte}}, {{ui:Gestion de l\'équipe}} section: your level is shown there. A person with the purchasing rights has no access to work orders. A person with the data-entry access sees their own orders, without being able to create any.' },
+        { titre: 'Check your access level', texte: 'Open {{ui:Paramètres}}, {{ui:Équipe}} tab, {{ui:Gestion de l\'équipe}} section: your level is shown there. A person with the purchasing rights has no access to work orders. A person with the data-entry access sees their own orders, without being able to create any.' },
         { titre: 'Check your plan', texte: 'Work orders are not included in every plan. Plans are described on <a href="/en/#tarifs">the plans page</a>; the manager can compare them and change plan there.' },
         { titre: 'Contact us if needed', texte: 'If your level and your plan are the right ones and the menu is still missing, open {{ui:Aide & support}} and write to us: the team replies in the same screen.' },
       ],
@@ -445,7 +445,7 @@ export const ARTICLES_ORDRES = [
       description: 'Dans KALEA, tenir le catalogue des qualifications, saisir les habilitations de chaque personne avec leur date d\'expiration et définir qui peut intervenir sur quelle machine.',
       intro: 'KALEA vous aide à savoir qui est habilité à intervenir sur quelle machine : un catalogue de qualifications, les habilitations de chaque personne avec leurs dates, et des exigences par machine ou par catégorie. Cette fonction dépend de votre offre : voir <a href="/#tarifs">la page des offres</a>.',
       etapes: [
-        { titre: 'Ouvrez la gestion', texte: 'Dans {{ui:Planning}}, puis {{ui:Ordres de travail}}, descendez en bas de la page et cliquez sur {{ui:Qualifications et habilitations}}. Cette fenêtre est réservée au gérant.',
+        { titre: 'Ouvrez la gestion', texte: 'Dans {{ui:Planning}}, puis {{ui:Ordres de travail}}, descendez en bas de la page et cliquez sur {{ui:Qualifications et habilitations}} (le même bouton se trouve dans {{ui:Paramètres}}, onglet {{ui:Équipe}}). Cette fenêtre est réservée au gérant.',
           image: { nom: 'bouton', alt: 'Le bas de la page des ordres de travail : le bouton Qualifications et habilitations est repéré par le numéro 1.' } },
         { titre: 'Remplissez le catalogue', texte: 'Ouvrez l\'onglet {{ui:Catalogue}} et cliquez sur {{ui:Ajouter}}. Donnez le nom de la qualification et, si elle expire, sa {{ui:Durée de validité en mois (facultatif)}}. Laissez vide pour une qualification sans expiration. Enregistrez.',
           image: { nom: 'catalogue', alt: 'L\'onglet Catalogue (1) de la fenêtre Qualifications et habilitations, avec le bouton Ajouter (2).' } },
@@ -473,7 +473,7 @@ export const ARTICLES_ORDRES = [
       description: 'In KALEA, keep the qualification catalogue, enter each person\'s certifications with their expiry date and define who may work on which machine.',
       intro: 'KALEA helps you know who is qualified to work on which machine: a catalogue of qualifications, each person\'s certifications with their dates, and requirements per machine or per category. This feature depends on your plan: see <a href="/en/#tarifs">the plans page</a>.',
       etapes: [
-        { titre: 'Open the management window', texte: 'In {{ui:Planning}}, then {{ui:Ordres de travail}}, scroll to the bottom of the page and click {{ui:Qualifications et habilitations}}. This window is reserved for the manager.',
+        { titre: 'Open the management window', texte: 'In {{ui:Planning}}, then {{ui:Ordres de travail}}, scroll to the bottom of the page and click {{ui:Qualifications et habilitations}} (the same button is in {{ui:Paramètres}}, {{ui:Équipe}} tab). This window is reserved for the manager.',
           image: { nom: 'bouton', alt: 'The bottom of the work orders page: the Qualifications and certifications button is marked with number 1.' } },
         { titre: 'Fill in the catalogue', texte: 'Open the {{ui:Catalogue}} tab and click {{ui:Ajouter}}. Give the qualification\'s name and, if it expires, its {{ui:Durée de validité en mois (facultatif)}}. Leave it empty for a qualification that does not expire. Save.',
           image: { nom: 'catalogue', alt: 'The Catalog tab (1) of the Qualifications and certifications window, with the Add button (2).' } },
@@ -553,7 +553,7 @@ export const ARTICLES_ORDRES = [
       description: 'Administrateur, Direction, droit de gestion, droit de saisie, droit d\'achat : ce que chaque droit d\'accès permet de voir et de faire dans KALEA.',
       intro: 'Chaque personne de la société a un <strong>droit d\'accès</strong>. Il décide de ce qu\'elle voit et de ce qu\'elle peut modifier. Les noms sont les mêmes partout dans KALEA.',
       etapes: [
-        { titre: 'Retrouvez votre droit', texte: 'Ouvrez {{ui:Mon compte}}, section {{ui:Gestion de l\'équipe}}. Si vous n\'êtes ni administrateur ni direction, vous y lisez votre droit sous la forme « Votre accès : … ». Le gérant y voit toute l\'équipe, avec le droit de chacun.',
+        { titre: 'Retrouvez votre droit', texte: 'Ouvrez {{ui:Paramètres}}, onglet {{ui:Équipe}}, section {{ui:Gestion de l\'équipe}}. Si vous n\'êtes ni administrateur ni direction, vous y lisez votre droit sous la forme « Votre accès : … ». Le gérant y voit toute l\'équipe, avec le droit de chacun.',
           image: { nom: 'equipe', alt: 'La carte Gestion de l\'équipe : la liste des personnes avec le droit de chacune (1) et, sur une ligne dépliée, ce que la personne peut faire (2).' } },
         { titre: 'Administrateur et Direction', texte: '<strong>Administrateur</strong> : tout, c\'est-à-dire le parc, les plans, l\'équipe et l\'abonnement.<br><strong>Direction</strong> : tout le quotidien comme l\'administrateur (parc, ordres de travail, équipe, stock, coûts…), sauf l\'abonnement, les comptes Direction et l\'identité légale.' },
         { titre: 'Droit de gestion', texte: '<strong>Droit de gestion</strong> : le parc, les entretiens, les ordres de travail et les pannes. La personne ajoute, modifie et marque « fait », mais ne gère pas l\'équipe.' },
@@ -577,7 +577,7 @@ export const ARTICLES_ORDRES = [
       description: 'Administrator, Director, management, data-entry and purchasing access levels: what each one lets you see and do in KALEA.',
       intro: 'Each person in the company has an <strong>access level</strong>. It decides what they see and what they can change. The names are the same everywhere in KALEA.',
       etapes: [
-        { titre: 'Find your level', texte: 'Open {{ui:Mon compte}}, {{ui:Gestion de l\'équipe}} section. If you are neither Administrator nor Director, you read your level there as “Your access: …”. The manager sees the whole team there, with everyone\'s level.',
+        { titre: 'Find your level', texte: 'Open {{ui:Paramètres}}, {{ui:Équipe}} tab, {{ui:Gestion de l\'équipe}} section. If you are neither Administrator nor Director, you read your level there as “Your access: …”. The manager sees the whole team there, with everyone\'s level.',
           image: { nom: 'equipe', alt: 'The Team management card: the list of people with each one\'s access level (1) and, on an expanded row, what the person can do (2).' } },
         { titre: 'Administrator and Director', texte: '<strong>Administrator</strong>: everything, meaning the fleet, the plans, the team and the subscription.<br><strong>Director</strong>: all the day-to-day like the Administrator (fleet, work orders, team, stock, costs…), except the subscription, Director accounts and the legal identity.' },
         { titre: 'Management access', texte: '<strong>Management access</strong>: the fleet, the maintenance, the work orders and the breakdowns. The person adds, edits and marks as “done”, but does not manage the team.' },
@@ -606,7 +606,7 @@ export const ARTICLES_ORDRES = [
       description: 'Inviter quelqu\'un à rejoindre votre société dans KALEA : créer l\'invitation, envoyer le lien par e-mail, puis la personne l\'accepte.',
       intro: 'Pour une personne qui a une adresse e-mail (chef d\'équipe, comptable…), le plus simple est de l\'inviter : elle reçoit un lien et crée son compte elle-même.',
       etapes: [
-        { titre: 'Ouvrez l\'ajout d\'un membre', texte: 'Ouvrez {{ui:Mon compte}}, section {{ui:Gestion de l\'équipe}}, puis cliquez sur {{ui:Ajouter}}. La fenêtre {{ui:Ajouter un membre}} s\'ouvre.',
+        { titre: 'Ouvrez l\'ajout d\'un membre', texte: 'Ouvrez {{ui:Paramètres}}, onglet {{ui:Équipe}}, section {{ui:Gestion de l\'équipe}}, puis cliquez sur {{ui:Ajouter}}. La fenêtre {{ui:Ajouter un membre}} s\'ouvre.',
           image: { nom: 'ajouter', alt: 'La carte Gestion de l\'équipe : le bouton Ajouter est repéré par le numéro 1.' } },
         { titre: 'Déroulez l\'invitation', texte: 'Cliquez sur {{ui:Inviter par e-mail}} pour dérouler le formulaire.' },
         { titre: 'Remplissez l\'invitation', texte: 'Écrivez l\'adresse dans {{ui:E-mail de la personne}} et choisissez le {{ui:Droit d\'accès}} : droit de gestion, de saisie ou d\'achat. Cliquez sur {{ui:Créer l\'invitation}}.',
@@ -631,7 +631,7 @@ export const ARTICLES_ORDRES = [
       description: 'Invite someone to join your company in KALEA: create the invitation, send the link by email, then the person accepts it.',
       intro: 'For a person who has an email address (team leader, accountant…), the simplest way is to invite them: they receive a link and create their own account.',
       etapes: [
-        { titre: 'Open the add-member window', texte: 'Open {{ui:Mon compte}}, {{ui:Gestion de l\'équipe}} section, then click {{ui:Ajouter}}. The {{ui:Ajouter un membre}} window opens.',
+        { titre: 'Open the add-member window', texte: 'Open {{ui:Paramètres}}, {{ui:Équipe}} tab, {{ui:Gestion de l\'équipe}} section, then click {{ui:Ajouter}}. The {{ui:Ajouter un membre}} window opens.',
           image: { nom: 'ajouter', alt: 'The Team management card: the Add button is marked with number 1.' } },
         { titre: 'Expand the invitation', texte: 'Click {{ui:Inviter par e-mail}} to expand the form.' },
         { titre: 'Fill in the invitation', texte: 'Type the address in {{ui:E-mail de la personne}} and choose the {{ui:Droit d\'accès}}: management, data-entry or purchasing. Click {{ui:Créer l\'invitation}}.',
@@ -661,7 +661,7 @@ export const ARTICLES_ORDRES = [
       description: 'Dans KALEA, donner un accès à un mécanicien ou à un chauffeur qui n\'a pas d\'e-mail : KALEA crée son login et son mot de passe.',
       intro: 'Un membre d\'atelier n\'a souvent pas d\'adresse e-mail. Vous indiquez son prénom et son nom, KALEA crée son accès et vous donne son login et son mot de passe.',
       etapes: [
-        { titre: 'Ouvrez l\'ajout d\'un membre', texte: 'Ouvrez {{ui:Mon compte}}, section {{ui:Gestion de l\'équipe}}, puis cliquez sur {{ui:Ajouter}}.' },
+        { titre: 'Ouvrez l\'ajout d\'un membre', texte: 'Ouvrez {{ui:Paramètres}}, onglet {{ui:Équipe}}, section {{ui:Gestion de l\'équipe}}, puis cliquez sur {{ui:Ajouter}}.' },
         { titre: 'Écrivez son identité', texte: 'Dans {{ui:Ajouter un membre direct}}, remplissez {{ui:Prénom}} et {{ui:Nom}}. Le nom de famille s\'écrit en majuscules sur la fiche. Le champ {{ui:Métier (facultatif)}} est un simple libellé, par exemple « Chef d\'atelier » : il ne change aucun droit.',
           image: { nom: 'identite', alt: 'La fenêtre Ajouter un membre, section Ajouter un membre direct : les champs Prénom (1), Nom (2) et Métier (3).' } },
         { titre: 'Choisissez ce qu\'il peut faire', texte: 'Dans {{ui:Ce qu\'il peut faire dans l\'application}}, choisissez le droit : par exemple droit de gestion ou droit de saisie. Une aide sous la liste rappelle ce que chaque droit permet.',
@@ -684,7 +684,7 @@ export const ARTICLES_ORDRES = [
       description: 'In KALEA, give access to a mechanic or a driver who has no email: KALEA creates their login and password.',
       intro: 'A workshop member often has no email address. You enter their first and last name, KALEA creates their access and gives you their login and password.',
       etapes: [
-        { titre: 'Open the add-member window', texte: 'Open {{ui:Mon compte}}, {{ui:Gestion de l\'équipe}} section, then click {{ui:Ajouter}}.' },
+        { titre: 'Open the add-member window', texte: 'Open {{ui:Paramètres}}, {{ui:Équipe}} tab, {{ui:Gestion de l\'équipe}} section, then click {{ui:Ajouter}}.' },
         { titre: 'Enter their identity', texte: 'In {{ui:Ajouter un membre direct}}, fill in {{ui:Prénom}} and {{ui:Nom}}. The surname is written in capitals on the record. The {{ui:Métier (facultatif)}} field is just a label, for example “Workshop manager”: it changes no access level.',
           image: { nom: 'identite', alt: 'The Add a member window, Add a direct member section: the First name (1), Last name (2) and Trade (3) fields.' } },
         { titre: 'Choose what they can do', texte: 'In {{ui:Ce qu\'il peut faire dans l\'application}}, choose the level: for example management or data-entry. A help text under the list reminds you what each level allows.',
@@ -712,7 +712,7 @@ export const ARTICLES_ORDRES = [
       description: 'Dans KALEA, changer le droit d\'accès d\'une personne de l\'équipe, générer un nouveau mot de passe ou la retirer de la société.',
       intro: 'Quelqu\'un change de poste, a perdu son mot de passe ou quitte la société : tout se règle depuis la liste de l\'équipe, par l\'administrateur ou la direction.',
       etapes: [
-        { titre: 'Ouvrez la ligne de la personne', texte: 'Ouvrez {{ui:Mon compte}}, section {{ui:Gestion de l\'équipe}}. Cliquez sur la ligne de la personne pour la déplier : vous y voyez ce qu\'elle peut faire, son login et ses boutons d\'action. À partir de sept personnes, un champ de recherche et des filtres par droit apparaissent.',
+        { titre: 'Ouvrez la ligne de la personne', texte: 'Ouvrez {{ui:Paramètres}}, onglet {{ui:Équipe}}, section {{ui:Gestion de l\'équipe}}. Cliquez sur la ligne de la personne pour la déplier : vous y voyez ce qu\'elle peut faire, son login et ses boutons d\'action. À partir de sept personnes, un champ de recherche et des filtres par droit apparaissent.',
           image: { nom: 'ligne', alt: 'La ligne d\'une personne dépliée : les boutons Nouveau mot de passe (1), Changer le droit (2) et Retirer (3).' } },
         { titre: 'Changez son droit', texte: 'Cliquez sur {{ui:Changer le droit}}. Dans la fenêtre, choisissez le nouveau {{ui:Droit d\'accès}} puis cliquez sur {{ui:Enregistrer}}. KALEA confirme « Droit modifié. ». Si vous choisissez le droit qu\'elle a déjà, il vous demande d\'en choisir un autre.',
           image: { nom: 'droit', alt: 'La fenêtre Changer le droit : la liste Droit d\'accès (1) et le bouton Enregistrer (2).' } },
@@ -724,6 +724,7 @@ export const ARTICLES_ORDRES = [
         'Seul l\'administrateur peut agir sur un compte Direction, et l\'option « Direction » n\'est proposée qu\'à lui.',
         'Le bouton {{ui:Nouveau mot de passe}} est pensé pour les membres créés sans e-mail, qui ne peuvent pas utiliser « Mot de passe oublié ».',
         'Pour comprendre ce que change un droit, voir <a href="{{lien:ord-droits-acces}}">les droits d\'accès expliqués</a>.',
+        'Sur la même fiche, {{ui:Heures par semaine}} règle le temps de travail de la personne : le planning de l\'équipe s\'en sert pour signaler une semaine trop chargée. Laissée vide, la valeur par défaut de la société s\'applique ({{ui:Heures par défaut}}, en haut de la liste), puis celle du pays. Le bouton {{ui:Planning de l\'équipe}} ouvre directement ce planning (offres Business et Enterprise).',
       ],
       liees: ['ord-droits-acces', 'ord-inviter-email', 'ord-membre-direct'],
     },
@@ -735,7 +736,7 @@ export const ARTICLES_ORDRES = [
       description: 'In KALEA, change a team member\'s access level, generate a new password or remove them from the company.',
       intro: 'Someone changes role, has lost their password or leaves the company: everything is handled from the team list, by the Administrator or Director.',
       etapes: [
-        { titre: 'Open the person\'s row', texte: 'Open {{ui:Mon compte}}, {{ui:Gestion de l\'équipe}} section. Click the person\'s row to expand it: you see what they can do, their login and their action buttons. From seven people on, a search field and filters by level appear.',
+        { titre: 'Open the person\'s row', texte: 'Open {{ui:Paramètres}}, {{ui:Équipe}} tab, {{ui:Gestion de l\'équipe}} section. Click the person\'s row to expand it: you see what they can do, their login and their action buttons. From seven people on, a search field and filters by level appear.',
           image: { nom: 'ligne', alt: 'A person\'s expanded row: the New password (1), Change access level (2) and Remove (3) buttons.' } },
         { titre: 'Change their level', texte: 'Click {{ui:Changer le droit}}. In the window, choose the new {{ui:Droit d\'accès}} then click {{ui:Enregistrer}}. KALEA confirms “Access level updated.”. If you choose the level they already have, it asks you to choose another.',
           image: { nom: 'droit', alt: 'The Change access level window: the Access level list (1) and the Save button (2).' } },
@@ -747,6 +748,7 @@ export const ARTICLES_ORDRES = [
         'Only the Administrator can act on a Director account, and the “Director” option is only offered to them.',
         'The {{ui:Nouveau mot de passe}} button is meant for members created without an email, who cannot use “Forgot password”.',
         'To understand what a level changes, see <a href="{{lien:ord-droits-acces}}">access levels explained</a>.',
+        'On the same row, {{ui:Heures par semaine}} sets the person\'s working time: the team schedule uses it to flag an overloaded week. Left empty, the company default applies ({{ui:Heures par défaut}}, at the top of the list), then the country\'s. The {{ui:Planning de l\'équipe}} button opens that schedule directly (Business and Enterprise plans).',
       ],
       liees: ['ord-droits-acces', 'ord-inviter-email', 'ord-membre-direct'],
     },

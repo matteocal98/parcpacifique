@@ -62,10 +62,10 @@ async function installerEquipe(c) {
     return true;
   })()`);
 }
-// Ouvre « Mon compte » avec la fausse équipe, une fois la carte « Gestion de l'équipe » dessinée.
+// Ouvre Paramètres › Équipe avec la fausse équipe, une fois la carte « Gestion de l'équipe » dessinée.
 async function ouvrirEquipe(c) {
   await installerEquipe(c);
-  await c.ev("goTo('account'); true");
+  await c.ev("goTo('equipe'); true");
   await c.attendre('#acc-equipe .equipe-ligne');
   await c.dort(700);
 }

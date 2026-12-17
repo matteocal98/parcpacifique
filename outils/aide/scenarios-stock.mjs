@@ -180,6 +180,14 @@ async function vueStock(c, onglet, opts) {
   await c.dort(900);
 }
 
+// Ouvre l'onglet Achats (Stock & achats), fournisseurs, commande directe et commandes, avec le stock fictif injecté.
+async function vueAchats(c, opts) {
+  await injecter(c, opts);
+  await c.ev("goTo('achats'); true");
+  await c.attendre('#achats-direct');
+  await c.dort(900);
+}
+
 // Ouvre « Enregistrer une intervention » sur la pelle (coûts et TCO actifs, stock injecté).
 async function ouvrirIntervention(c) {
   await injecter(c, { tco: true });
@@ -557,9 +565,9 @@ export const SCENARIOS = [
   {
     id: 'stk-fournisseur',
     etapes: [
-      // 1. Réglages › Fournisseurs : « Nouveau fournisseur ».
+      // 1. Achats › Fournisseurs : « Nouveau fournisseur ».
       { nom: 'liste', ecran: 'bureau', async jouer(c) {
-        await vueStock(c, 'organisation');
+        await vueAchats(c);
         await c.attendre('#stock-fournisseur-nouveau');
         await c.marquer('#stock-fournisseur-nouveau', 'four', 'section');
         await c.repere('#stock-fournisseur-nouveau', 1);
@@ -585,37 +593,37 @@ export const SCENARIOS = [
   {
     id: 'stk-commande-reception',
     etapes: [
-      // 1-3. Commandes : l'onglet (1), les réglages du calcul (2), « Préparer le bon » (3).
+      // 1-3. Achats : l'onglet (1), les réglages du calcul (2), « Préparer le bon » (3).
       { nom: 'suggestions', ecran: 'bureau', async jouer(c) {
-        await vueStock(c, 'achats', { achats: true });
+        await vueAchats(c, { achats: true });
         await c.attendre('[data-achats-bon]');
         await c.dort(700);
         await c.marquer('[data-achats-bon]', 'groupe', '.achats-groupe');
-        await c.repere('[data-stock-onglet="achats"]', 1);
+        await c.repere('[data-nav="achats"]', 1);
         await c.repere('.achats-params', 2);
         await c.repere('[data-achats-bon]', 3);
-        await toutDansLaZone(c, ['[data-stock-onglet="achats"]', '.achats-params', '[data-achats-bon]'], '#view-root');
-        const z = await c.zoneJusqua('.stock-onglets', '[data-aide="groupe"]', 24);
+        await toutDansLaZone(c, ['.achats-params', '[data-achats-bon]'], '#view-root');
+        const z = await c.zoneJusqua('.sous-nav', '[data-aide="groupe"]', 24);
         return { ...z, x: z.x + 12, largeur: z.largeur - 24 };
       } },
       // 3-4. Le bon de commande : livraison et adresse (3), « Enregistrer la commande » et les autres sorties (4).
       { nom: 'bon', ecran: 'bureau', async jouer(c) {
-        await vueStock(c, 'achats', { achats: true });
+        await vueAchats(c, { achats: true });
         await c.attendre('[data-achats-bon]');
         await c.dort(500);
         await c.ev("document.querySelector('[data-achats-bon]').click(); true");
         await c.attendre('#bon-enregistrer');
         await c.dort(700);
-        await c.repere('#bon-livraison', 3, { cote: 'droite' });
+        await c.repere('#bon-livraison-bouton', 3, { cote: 'droite' });
         await c.repere('#bon-adresse', null);
         await c.repere('#bon-enregistrer', 4);
         await c.repere('#bon-imprimer', null);
-        await toutDansLaZone(c, ['#bon-livraison', '#bon-adresse', '#bon-enregistrer', '#bon-imprimer'], '.overlay .modal');
+        await toutDansLaZone(c, ['#bon-livraison-bouton', '#bon-adresse', '#bon-enregistrer', '#bon-imprimer'], '.overlay .modal');
         return c.zone('.overlay .modal', 12);
       } },
       // 5-6. La commande enregistrée : « Marquer envoyée » (5) et « Réceptionner » (6).
       { nom: 'commande', ecran: 'bureau', async jouer(c) {
-        await vueStock(c, 'achats', { achats: true });
+        await vueAchats(c, { achats: true });
         await c.attendre('[data-commande-ouvrir]');
         await c.ev("document.querySelector('[data-commande-ouvrir]').click(); true");
         await c.attendre('#cmd-recevoir');
@@ -627,7 +635,7 @@ export const SCENARIOS = [
       } },
       // 6. La réception : magasin de réception (6), quantités et prix reçus, « Valider la réception » (6).
       { nom: 'reception', ecran: 'bureau', async jouer(c) {
-        await vueStock(c, 'achats', { achats: true });
+        await vueAchats(c, { achats: true });
         await c.attendre('[data-commande-ouvrir]');
         await c.ev("document.querySelector('[data-commande-ouvrir]').click(); true");
         await c.attendre('#cmd-recevoir');

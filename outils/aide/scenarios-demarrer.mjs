@@ -591,10 +591,10 @@ export const SCENARIOS = [
     etapes: [
       // Étape 1 : la phrase « Votre accès : … » de la carte « Gestion de l'équipe », telle que la voit un droit de gestion.
       { nom: 'acces', ecran: 'bureau', async jouer(c) {
-        await c.ev("UI.role = 'mecanicien'; goTo('account'); true");
-        await c.attendre('#view-root .compte-page .ui-section');
+        await c.ev("UI.role = 'mecanicien'; goTo('equipe'); true");
+        await c.attendre('#view-root .equipe-page .ui-section');
         await c.dort(900);
-        await c.ev("(() => { const re = /Votre accès|Your access/i; const f = [...document.querySelectorAll('#view-root .compte-page *')].filter((e) => !e.children.length && re.test(e.textContent)); if (!f.length) throw new Error('phrase « Votre accès » absente'); f[0].setAttribute('data-aide', 'acces'); f[0].closest('.ui-section').setAttribute('data-aide', 'equipe'); return true; })()");
+        await c.ev("(() => { const re = /Votre accès|Your access/i; const f = [...document.querySelectorAll('#view-root .equipe-page *')].filter((e) => !e.children.length && re.test(e.textContent)); if (!f.length) throw new Error('phrase « Votre accès » absente'); f[0].setAttribute('data-aide', 'acces'); f[0].closest('.ui-section').setAttribute('data-aide', 'equipe'); return true; })()");
         await c.voir('[data-aide="equipe"]', 'center');
         await c.dort(300);
         await c.repere('[data-aide="acces"]', 1, { marge: 6, cote: 'gauche-centre' });
