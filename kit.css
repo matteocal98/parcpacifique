@@ -4090,40 +4090,95 @@ html[data-theme="dark"] [style*="background:#FFFFFF" i],html[data-theme="dark"] 
 .overlay .modal .field-row.abo-cp-ville > div{width:auto;}
 .overlay .modal .field-row.abo-cp-ville > div:first-child{flex:0 0 36%;}
 
-/* ── Agenda : vue « Équipe » (planning d'équipe, 2026-12-17) ─────────────────────────────────────────────────────────────────────────
-   Une ligne par personne, une colonne par jour : les cases sont des éléments blancs posés sur le fond de la section (règle « flottant partout »). */
-.equipe-defile{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;}
-.equipe-table{border-collapse:separate;border-spacing:4px;width:100%;min-width:640px;}
-.equipe-table th,.equipe-table td{font-weight:400;text-align:center;vertical-align:middle;padding:0;}
-.equipe-table thead th{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.03em;padding:2px 2px 6px;}
-.equipe-table thead th span{display:block;}
-.equipe-table thead th strong{display:block;font-family:'Space Grotesk',sans-serif;font-size:15px;color:var(--ink);}
-.equipe-table thead th.is-aujourdhui strong{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;padding:1px 7px;}
-.equipe-table .equipe-col-bord{font-size:10px;line-height:1.15;max-width:70px;}
-.equipe-table .equipe-coin{text-align:left;}
-.equipe-table .equipe-nom{text-align:left;min-width:120px;max-width:170px;padding:4px 6px 4px 0;position:sticky;left:0;background:var(--surface-soft,transparent);z-index:1;}
-.equipe-table .equipe-nom span{display:block;font-weight:700;font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.equipe-table .equipe-nom small{display:block;font-size:11px;color:var(--ink-3);}
-.equipe-table td{height:46px;min-width:54px;border-radius:10px;}
-.equipe-table td.equipe-vide{background:rgba(14,19,51,.04);}
-.equipe-table td.is-aujourdhui.equipe-vide{background:rgba(99,102,241,.10);}
-.equipe-case{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;min-height:46px;border:0;border-radius:10px;background:var(--surface);box-shadow:var(--shadow-soft);cursor:pointer;font:inherit;color:var(--ink);padding:2px;}
-.equipe-case strong{font-family:'Space Grotesk',sans-serif;font-size:16px;line-height:1.1;}
-.equipe-case span{font-size:10px;font-weight:700;color:var(--ink-3);}
-.equipe-case.is-retard{box-shadow:inset 0 -3px 0 var(--late),var(--shadow-soft);}
-.equipe-case:hover{background:rgba(99,102,241,.08);}
-.equipe-table tfoot td{background:transparent;height:auto;padding-top:4px;}
-.equipe-table tfoot td strong{display:block;font-family:'Space Grotesk',sans-serif;font-size:14px;}
-.equipe-table tfoot td span{font-size:10px;font-weight:700;color:var(--ink-3);}
-.equipe-note{margin-top:10px;}
+/* ── Agenda : vue « Équipe » (planning d'équipe, 2026-12-17) — dessin validé sur maquette Figma ─────────────────────────────────────
+   Un bandeau de chiffres, une carte blanche par personne (capacité hebdomadaire + une case par colonne), un bandeau « Total ».
+   Préfixe peq- (les classes equipe-* servent à Mon compte › Équipe). */
+.peq-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+.peq-kpi{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow-soft);min-width:0;}
+.peq-kpi strong{font-family:'Space Grotesk',sans-serif;font-size:26px;line-height:1.1;color:var(--ink);}
+.peq-kpi span{font-size:12px;font-weight:600;color:var(--ink-2);}
+.peq-kpi.is-alerte{background:color-mix(in srgb,var(--late) 16%,var(--surface));}
+.peq-kpi.is-alerte strong{color:color-mix(in srgb,var(--late) 75%,#000);}
 
-/* Planning d'équipe — capacité hebdomadaire : une jauge sous le nom (verte < 90 %, orange de 90 à 100 %, rouge au-delà) et le bouton de réglage. */
-.equipe-table .equipe-nom .equipe-jauge{height:6px;border-radius:99px;background:rgba(14,19,51,.10);margin:5px 0 3px;overflow:hidden;}
-.equipe-table .equipe-nom .equipe-jauge i{display:block;height:100%;border-radius:99px;background:var(--ok);}
-.equipe-table .equipe-nom .equipe-jauge.is-presque i{background:var(--late);}
-.equipe-table .equipe-nom .equipe-jauge.is-depasse i{background:#C0392B;}
-.equipe-table .equipe-nom small.equipe-semaine{font-weight:600;}
-.equipe-table .equipe-nom small.equipe-semaine.is-presque{color:var(--late);}
-.equipe-table .equipe-nom small.equipe-semaine.is-depasse{color:#C0392B;font-weight:800;}
-.equipe-reglage{margin-top:10px;}
-.equipe-reglage .material-symbols-outlined{font-size:16px;}
+/* En-tête commun des colonnes (grand écran) ; il s'aligne sur les cases des cartes (16 px de marge intérieure). */
+.peq-entete,.peq-cases{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;}
+.peq-entete{padding:0 16px;margin-bottom:6px;align-items:end;}
+.peq-col{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-3);text-align:center;line-height:1.15;}
+.peq-col em{font-style:normal;}
+.peq-col strong{font-family:'Space Grotesk',sans-serif;font-size:15px;color:var(--ink);letter-spacing:0;padding:1px 7px;border-radius:9px;}
+.peq-col.is-aujourdhui em{color:var(--ink);}
+.peq-col.is-aujourdhui strong{background:var(--ink);color:#fff;}
+.peq-col.is-avant{color:color-mix(in srgb,var(--late) 75%,#000);}
+.peq-col.is-apres{color:color-mix(in srgb,var(--soon) 80%,#000);}
+
+/* Une carte par personne. */
+.peq-carte{display:flex;flex-direction:column;gap:12px;padding:16px;margin-bottom:12px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow-soft);}
+.peq-tete{display:flex;align-items:center;gap:12px;}
+.peq-avatar{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--primary-dark);color:#fff;font-size:14px;font-weight:800;}
+.peq-carte.is-alerte .peq-avatar{background:color-mix(in srgb,var(--late) 24%,var(--surface));color:color-mix(in srgb,var(--late) 70%,#000);}
+.peq-qui{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;}
+.peq-qui strong{font-size:16px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.peq-qui small{font-size:12px;font-weight:500;color:var(--ink-3);}
+.peq-cap{flex:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-size:13px;font-weight:700;color:var(--ink-3);}
+.peq-cap strong{font-family:'Space Grotesk',sans-serif;font-size:22px;line-height:1.1;color:color-mix(in srgb,var(--ok) 65%,#000);}
+.peq-cap small{font-size:11px;font-weight:500;}
+.peq-cap.is-presque strong{color:color-mix(in srgb,var(--late) 72%,#000);}
+.peq-cap.is-depasse strong{color:#C0392B;}
+.peq-a-assigner{flex:none;padding:6px 12px;border-radius:14px;background:color-mix(in srgb,var(--late) 22%,var(--surface));color:color-mix(in srgb,var(--late) 70%,#000);font-size:12px;font-weight:800;}
+.peq-jauge{height:8px;border-radius:99px;background:rgba(14,19,51,.08);overflow:hidden;}
+.peq-jauge i{display:block;height:100%;border-radius:99px;background:var(--ok);}
+.peq-jauge.is-presque i{background:var(--late);}
+.peq-jauge.is-depasse i{background:#C0392B;}
+
+/* Les cases : vide = gris très pâle ; plus la journée est chargée, plus la case est foncée (n1 < n2 < n3) ; Avant orange ; Plus tard violet. */
+.peq-c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:62px;min-width:0;padding:4px 2px;border:0;border-radius:12px;font:inherit;color:var(--ink);text-align:center;}
+button.peq-c{cursor:pointer;}
+.peq-c strong{font-family:'Space Grotesk',sans-serif;font-size:20px;line-height:1.1;}
+.peq-c span{font-size:11px;font-weight:700;opacity:.9;}
+.peq-lib{display:none;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;line-height:1.1;opacity:.75;}
+.peq-c.is-vide{background:var(--surface-soft);}
+.peq-c.n1{background:color-mix(in srgb,var(--primary) 16%,var(--surface));}
+.peq-c.n2{background:color-mix(in srgb,var(--primary) 36%,var(--surface));}
+.peq-c.n3{background:color-mix(in srgb,var(--primary) 80%,var(--surface));color:#fff;}
+.peq-c.is-avant:not(.is-vide){background:color-mix(in srgb,var(--late) 24%,var(--surface));color:color-mix(in srgb,var(--late) 68%,#000);}
+.peq-c.is-apres:not(.is-vide){background:color-mix(in srgb,var(--soon) 17%,var(--surface));color:color-mix(in srgb,var(--soon) 80%,#000);}
+.peq-c.is-aujourdhui{outline:2px solid var(--ink);outline-offset:-2px;}
+.peq-c.is-retard{box-shadow:inset 0 -3px 0 var(--late);}
+button.peq-c:hover{filter:brightness(.96);}
+button.peq-c:focus-visible{outline:3px solid var(--primary-tint-2);outline-offset:2px;}
+
+/* Bandeau « Total » : cases blanches pleines sur fond foncé, jours vides en pointillés. */
+.peq-total{display:flex;flex-direction:column;gap:8px;padding:16px;margin-bottom:12px;border-radius:16px;background:var(--primary-dark);}
+.peq-total h3{margin:0;font-size:14px;font-weight:800;color:#fff;}
+.peq-c.peq-tot{min-height:56px;background:#fff;color:#00526A;}
+.peq-c.peq-tot.is-vide{background:transparent;border:1.5px dashed rgba(255,255,255,.35);}
+.peq-total .peq-c.peq-tot:not(.is-vide){background:#fff;color:#00526A;}
+
+.peq-legende{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:12px;font-weight:600;color:var(--ink-2);}
+.peq-legende span{display:inline-flex;align-items:center;gap:6px;}
+.peq-legende i{display:inline-block;width:22px;height:6px;border-radius:3px;background:var(--ok);}
+.peq-legende i.is-presque{background:var(--late);}
+.peq-legende i.is-depasse{background:#C0392B;}
+.peq-note{margin-top:10px;}
+.peq-reglage{margin-top:10px;}
+.peq-reglage .material-symbols-outlined{font-size:16px;}
+
+/* Téléphone : plus d'en-tête commun ; chaque case porte son étiquette ; « Avant » et « Plus tard » forment une 1re ligne, les 7 jours la 2e. */
+@media (max-width:560px){
+  .peq-entete{display:none;}
+  .peq-cases{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
+  .peq-lib{display:block;}
+  .peq-c{min-height:54px;border-radius:10px;}
+  .peq-c.is-avant{grid-column:1 / 4;grid-row:1;}
+  .peq-c.is-apres{grid-column:4 / 8;grid-row:1;}
+  .peq-c strong{font-size:17px;}
+  .peq-c span{font-size:10px;}
+  .peq-carte{padding:12px;}
+  .peq-total{padding:12px;}
+  .peq-kpi{padding:10px 10px;}
+  .peq-kpi strong{font-size:22px;}
+}
+@media (max-width:380px){.peq-avatar{display:none;}}
+html[data-theme="dark"] .peq-c.is-avant:not(.is-vide){color:var(--late);}
+html[data-theme="dark"] .peq-c.is-apres:not(.is-vide){color:#A5A7FF;}
+html[data-theme="dark"] .peq-jauge{background:rgba(255,255,255,.12);}

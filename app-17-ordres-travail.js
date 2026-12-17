@@ -1023,6 +1023,16 @@ function planningEquipeColonneTexte(cle) {
   return formatLongDate(cle);
 }
 
+function planningEquipeNombre(h) {   // « 5,5 » (sans l'unité), virgule en français
+  const arrondi = Math.round(h * 10) / 10;
+  return LANGUE === 'en' ? String(arrondi) : String(arrondi).replace('.', ',');
+}
+function planningEquipeInitiales(nom) {
+  return String(nom).split(/\s+/).filter(Boolean).slice(0, 2).map((s) => s.charAt(0).toUpperCase()).join('') || '?';
+}
+
+// Dessin du planning (maquette Figma validée le 2026-12-17) : un bandeau de chiffres, une carte blanche par personne (capacité + une case par colonne),
+// puis un bandeau « Total ». Plus la journée est chargée, plus la case est foncée ; « Avant » est orange, « Plus tard » violet.
 function planningEquipeHtml() {
   if (!UI.ordres) return `<div class="ui-aide">${trad('Chargement…')}</div>`;
   const debut = agendaDebutSemaine(agendaRefIso());
@@ -1030,47 +1040,66 @@ function planningEquipeHtml() {
   const { jours, cles, lignes } = planningEquipeDonnees(debut);
   if (!lignes.length) return `<div class="ui-aide">${trad('Aucune personne à qui assigner un ordre de travail.')}</div>`;
   const noms = [trad('Lun'), trad('Mar'), trad('Mer'), trad('Jeu'), trad('Ven'), trad('Sam'), trad('Dim')];
+  const classeBord = (cle) => (cle === 'avant' ? ' is-avant' : (cle === 'apres' ? ' is-apres' : ''));
+  const libelleCourt = (cle) => (cle === 'avant' ? trad('Avant') : (cle === 'apres' ? trad('Plus tard') : noms[jours.indexOf(cle)]));
+  // Étiquette dans la case : cachée sur grand écran (l'en-tête commun la remplace), visible sur téléphone.
+  const lib = (cle) => `<em class="peq-lib">${esc(libelleCourt(cle))}</em>`;
+
   const entete = cles.map((cle) => {
-    if (cle === 'avant') return `<th scope="col" class="equipe-col-bord">${trad('Avant')}</th>`;
-    if (cle === 'apres') return `<th scope="col" class="equipe-col-bord">${trad('Plus tard ou sans date')}</th>`;
-    const i = jours.indexOf(cle);
-    return `<th scope="col" class="${cle === aujourdhui ? 'is-aujourdhui' : ''}"><span>${esc(noms[i])}</span><strong>${Number(cle.slice(8))}</strong></th>`;
+    if (cle === 'avant' || cle === 'apres') return `<span class="peq-col${classeBord(cle)}" title="${esc(planningEquipeColonneTexte(cle))}">${esc(libelleCourt(cle))}</span>`;
+    return `<span class="peq-col${cle === aujourdhui ? ' is-aujourdhui' : ''}"><em>${esc(libelleCourt(cle))}</em><strong>${Number(cle.slice(8))}</strong></span>`;
   }).join('');
-  const caseHtml = (id, cle, liste) => {
-    if (!liste.length) return '<td class="equipe-vide"></td>';
+
+  const caseHtml = (l, cle, liste) => {
+    const base = `peq-c${classeBord(cle)}${cle === aujourdhui ? ' is-aujourdhui' : ''}`;
+    if (!liste.length) return `<div class="${base} is-vide">${lib(cle)}</div>`;
     const retard = liste.some((o) => o.echeance && o.echeance < aujourdhui);
     const h = planningEquipeHeures(liste);
-    return `<td class="${cle === aujourdhui ? 'is-aujourdhui' : ''}"><button type="button" class="equipe-case${retard ? ' is-retard' : ''}" data-equipe-case="${esc(id)}|${esc(cle)}" aria-label="${esc(tR('{n} ordre(s)', { n: liste.length }))}"><strong>${liste.length}</strong>${h > 0 ? `<span>${esc(planningEquipeHeuresTexte(h))}</span>` : ''}</button></td>`;
+    const niveau = h > 3 ? 'n3' : (h > 1.5 ? 'n2' : 'n1');
+    const etiquette = `${l.nom} · ${planningEquipeColonneTexte(cle)} · ${tR('{n} ordre(s)', { n: liste.length })}`;
+    return `<button type="button" class="${base} ${niveau}${retard ? ' is-retard' : ''}" data-equipe-case="${esc(l.id)}|${esc(cle)}" aria-label="${esc(etiquette)}">${lib(cle)}<strong>${liste.length}</strong>${h > 0 ? `<span>${esc(planningEquipeHeuresTexte(h))}</span>` : ''}</button>`;
   };
-  const corps = lignes.map((l) => {
+
+  const carte = (l) => {
     const tous = [...l.cases.values()].flat();
     const total = tous.length ? `${tR('{n} ordre(s)', { n: tous.length })}${planningEquipeHeures(tous) > 0 ? ` · ${planningEquipeHeuresTexte(planningEquipeHeures(tous))}` : ''}` : trad('Aucun ordre ouvert');
-    let semaine = '';
-    if (l.id !== '') {   // « Non assigné » n'a pas de capacité
-      const sem = jours.flatMap((j) => l.cases.get(j));
-      const h = planningEquipeHeures(sem);
-      const cap = capaciteEquipe(l.id);
-      const ratio = cap.heures > 0 ? h / cap.heures : 0;
-      const niveau = ratio > 1 ? ' is-depasse' : (ratio >= 0.9 ? ' is-presque' : '');
-      const sansDuree = sem.filter((o) => !(Number(o.duree_estimee_h) > 0)).length;
-      const texte = tR('Semaine : {h} sur {cap}', { h: planningEquipeHeuresTexte(h), cap: planningEquipeHeuresTexte(cap.heures) }) + (sansDuree ? ' · ' + tR('{n} sans durée', { n: sansDuree }) : '');
-      semaine = `<div class="equipe-jauge${niveau}" title="${esc(capaciteOrigineTexte(cap.origine))}"><i style="width:${Math.min(100, Math.round(ratio * 100))}%"></i></div><small class="equipe-semaine${niveau}">${esc(texte)}</small>`;
+    const cases = `<div class="peq-cases">${cles.map((cle) => caseHtml(l, cle, l.cases.get(cle))).join('')}</div>`;
+    if (l.id === '') {   // « Non assigné » : pas de capacité, une pastille d'alerte à la place
+      return `<section class="peq-carte is-alerte"><div class="peq-tete"><span class="peq-avatar">?</span><div class="peq-qui"><strong>${esc(l.nom)}</strong><small>${esc(total)}</small></div><span class="peq-a-assigner">${trad('À assigner')}</span></div>${cases}</section>`;
     }
-    return `<tr><th scope="row" class="equipe-nom"><span>${esc(l.nom)}</span><small>${esc(total)}</small>${semaine}</th>${cles.map((cle) => caseHtml(l.id, cle, l.cases.get(cle))).join('')}</tr>`;
-  }).join('');
+    const sem = jours.flatMap((j) => l.cases.get(j));
+    const h = planningEquipeHeures(sem);
+    const cap = capaciteEquipe(l.id);
+    const ratio = cap.heures > 0 ? h / cap.heures : 0;
+    const niveau = ratio > 1 ? ' is-depasse' : (ratio >= 0.9 ? ' is-presque' : '');
+    const sansDuree = sem.filter((o) => !(Number(o.duree_estimee_h) > 0)).length;
+    const legende = trad('cette semaine') + (sansDuree ? ' · ' + tR('{n} sans durée', { n: sansDuree }) : '');
+    return `<section class="peq-carte"><div class="peq-tete"><span class="peq-avatar">${esc(planningEquipeInitiales(l.nom))}</span><div class="peq-qui"><strong>${esc(l.nom)}</strong><small>${esc(total)}</small></div>
+      <div class="peq-cap${niveau}" title="${esc(capaciteOrigineTexte(cap.origine))}"><span><strong>${esc(planningEquipeNombre(h))}</strong> / ${esc(planningEquipeHeuresTexte(cap.heures))}</span><small>${esc(legende)}</small></div></div>
+      <div class="peq-jauge${niveau}"><i style="width:${Math.min(100, Math.round(ratio * 100))}%"></i></div>${cases}</section>`;
+  };
+
+  const toutes = lignes.flatMap((l) => [...l.cases.values()].flat());
+  const nonAssignes = (lignes.find((l) => l.id === '') || { cases: new Map() });
+  const nbNonAssignes = [...nonAssignes.cases.values()].flat().length;
+  const kpis = `<div class="peq-kpis">
+      <div class="peq-kpi"><strong>${toutes.length}</strong><span>${trad('Ordres ouverts')}</span></div>
+      <div class="peq-kpi"><strong>${esc(planningEquipeHeuresTexte(planningEquipeHeures(toutes)))}</strong><span>${trad('Heures estimées')}</span></div>
+      <div class="peq-kpi${nbNonAssignes ? ' is-alerte' : ''}"><strong>${nbNonAssignes}</strong><span>${trad('À assigner')}</span></div></div>`;
+
   const pied = cles.map((cle) => {
     const liste = lignes.flatMap((l) => l.cases.get(cle));
     const h = planningEquipeHeures(liste);
-    return `<td class="${cle === aujourdhui ? 'is-aujourdhui' : ''}">${liste.length ? `<strong>${liste.length}</strong>${h > 0 ? `<span>${esc(planningEquipeHeuresTexte(h))}</span>` : ''}` : ''}</td>`;
+    return `<div class="peq-c peq-tot${classeBord(cle)}${liste.length ? '' : ' is-vide'}">${lib(cle)}${liste.length ? `<strong>${liste.length}</strong>${h > 0 ? `<span>${esc(planningEquipeHeuresTexte(h))}</span>` : ''}` : ''}</div>`;
   }).join('');
-  return `
-    <div class="equipe-defile"><table class="equipe-table">
-      <thead><tr><th scope="col" class="equipe-coin">${trad('Équipe')}</th>${entete}</tr></thead>
-      <tbody>${corps}</tbody>
-      <tfoot><tr><th scope="row" class="equipe-nom"><span>${trad('Total')}</span></th>${pied}</tr></tfoot>
-    </table></div>
-    <p class="ui-aide equipe-note">${trad('Ordres de travail ouverts, rangés par échéance. Les heures sont les durées estimées saisies sur chaque ordre. Touchez une case pour voir les ordres.')}</p>
-    ${estGerant() ? `<div class="equipe-reglage"><button type="button" class="ui-btn ui-btn-teinte" data-equipe-capacites><span class="material-symbols-outlined" aria-hidden="true">schedule</span>${trad('Heures par semaine')}</button></div>` : ''}`;
+
+  return `${kpis}
+    <div class="peq-entete" aria-hidden="true">${entete}</div>
+    ${lignes.map(carte).join('')}
+    <section class="peq-total"><h3>${trad('Total')}</h3><div class="peq-cases">${pied}</div></section>
+    <div class="peq-legende"><span><i class="is-ok"></i>${trad('Normal')}</span><span><i class="is-presque"></i>${trad('≥ 90 % : presque plein')}</span><span><i class="is-depasse"></i>${trad('> 100 % : dépassé')}</span></div>
+    <p class="ui-aide peq-note">${trad('Ordres de travail ouverts, rangés par échéance. Plus la case est foncée, plus la journée est chargée. Les heures sont les durées estimées saisies sur chaque ordre. Touchez une case pour voir les ordres.')}</p>
+    ${estGerant() ? `<div class="peq-reglage"><button type="button" class="ui-btn ui-btn-teinte" data-equipe-capacites><span class="material-symbols-outlined" aria-hidden="true">schedule</span>${trad('Heures par semaine')}</button></div>` : ''}`;
 }
 
 // Le détail d'une case : la liste des ordres (mêmes lignes que l'écran Ordres de travail), un toucher ouvre la fiche de l'ordre.
