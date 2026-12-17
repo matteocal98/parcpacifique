@@ -61,10 +61,10 @@ function actionsRapidesDuRole() {
       agir: () => { ouvrirNouveauMouvementModal(); document.querySelector('.stock-mouvement-modal input[name="mvt-type"][value="sortie"]')?.click(); },
     });
   }
-  if (UI.role === 'achats' && SCHEMA.hasCommandes && vueAutoriseePourRole('stock')) {
+  if (UI.role === 'achats' && SCHEMA.hasCommandes && vueAutoriseePourRole('achats')) {
     actions.push({
       id: 'commandes', court: trad('Commandes'), titre: trad('Commandes fournisseurs'), sous: trad('Suggestions, bons de commande et réceptions'), picto: 'export', teinte: 'is-olive',
-      agir: () => { UI.stockOnglet = 'achats'; goTo('stock'); },
+      agir: () => { goTo('achats'); },
     });
   }
   actions.push({
@@ -342,7 +342,7 @@ function brancherAccueilRole(root) {
     else if (id === 'ordres') { goTo('ordres'); }
     else if (id === 'pieces') { UI.stockOnglet = 'apercu'; goTo('stock'); }
     else if (id === 'seuil') { UI.stockOnglet = 'pieces'; UI.stockPiecesVue = 'stock'; goTo('stock'); }
-    else if (id === 'commandes') { UI.stockOnglet = 'achats'; goTo('stock'); }
+    else if (id === 'commandes') { goTo('achats'); }
     else if (id === 'couts') goTo('tco');
   });
   if (!estRoleTerrain()) { chargerVigilanceCommandes(root); chargerVigilancePannes(root); }

@@ -4146,8 +4146,8 @@ function ligneFournisseurHtml(f) {
 }
 // Normalise pour la recherche : sans accents ni majuscules.
 function formeRecherche(texte) { return String(texte || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
-function fournisseursFiltres() {
-  const terme = formeRecherche(UI.stockRechercheFournisseurs).trim();
+function fournisseursFiltres(termeBrut = UI.stockRechercheFournisseurs) {
+  const terme = formeRecherche(termeBrut).trim();
   const liste = UI.suppliers || [];
   if (!terme) return liste;
   const mots = terme.split(/\s+/).filter(Boolean);
@@ -4181,6 +4181,8 @@ function blocFournisseursStockHtml() {
 }
 // Met à jour la liste affichée (si la page Stock est à l'écran) sans reconstruire la page.
 function rafraichirListeFournisseurs() {
+  const racine = document.getElementById('view-root');
+  if (racine && racine.querySelector('#direct-corps') && typeof dessinerCommandeDirecte === 'function') dessinerCommandeDirecte(racine); // liste de la commande directe
   const liste = document.getElementById('stock-fournisseurs-liste');
   if (liste) liste.innerHTML = listeFournisseursHtml();
   const badge = document.getElementById('stock-fournisseurs-badge');
@@ -4942,12 +4944,11 @@ async function rafraichirAchats(root) {
     + (lignes.length ? groupesAchat(lignes).map(groupeAchatHtml).join('') : `<div class="ui-aide">${trad('Rien à commander avec ces réglages.')}</div>`);
   majTotauxAchats(root, lignes);
 }
-// « Commander » depuis l'état du stock (pièce en seuil bas) : bascule sur l'onglet Commandes, repère la pièce dans le bon suggéré, l'inclut,
+// « Commander » depuis l'état du stock (pièce en seuil bas) : bascule sur l'écran Achats (UI.achatPieceACommander, lu par VIEWS.achats.mount), repère la pièce dans le bon suggéré, l'inclut,
 // puis ouvre le bon de commande de SON fournisseur pour CETTE pièce (quantité suggérée par le calcul des achats). Si le calcul ne propose rien
 // (stock total tous magasins suffisant, ou quantité déjà en commande), on l'explique plutôt que d'ouvrir un bon vide.
 async function commanderPieceDepuisStock(root, partId) {
   if (!root.querySelector('#achats-section')) return;
-  stockAllerOnglet(root, 'achats');
   if (!root._lignesAchats) await rafraichirAchats(root); // le calcul est asynchrone (rythme de sortie) : on attend qu'il soit prêt
   let lignes = root._lignesAchats || [];
   let ligne = lignes.find((l) => String(l.piece.id) === String(partId));
@@ -5026,6 +5027,263 @@ function cablerAchats(root) {
     rafraichirAchats(root);
   })();
 }
+// Câblage de la liste des fournisseurs (recherche, création, modification, suppression) : écran Achats.
+function cablerFournisseurs(root) {
+  if (fournisseursActifs()) {
+    root.querySelector('#stock-fournisseur-recherche')?.addEventListener('input', (e) => {
+      UI.stockRechercheFournisseurs = e.target.value;
+      const zone = root.querySelector('#stock-fournisseurs-liste');
+      if (zone) zone.innerHTML = listeFournisseursHtml();
+      const badge = root.querySelector('#stock-fournisseurs-badge');
+      if (badge) badge.textContent = UI.stockRechercheFournisseurs ? tR('{a} / {n} fournisseur(s)', { a: fournisseursFiltres().length, n: (UI.suppliers || []).length }) : tR('{n} fournisseur(s)', { n: (UI.suppliers || []).length });
+    });
+    root.querySelector('#stock-fournisseur-nouveau')?.addEventListener('click', () => ouvrirEditionFournisseur(null));
+    root.querySelector('#stock-fournisseurs-liste')?.addEventListener('click', (e) => {
+      const modifier = e.target.closest('[data-fournisseur-modifier]');
+      if (modifier) {
+        const f = fournisseurParId(modifier.getAttribute('data-fournisseur-modifier'));
+        if (f) ouvrirEditionFournisseur(f);
+        return;
+      }
+      const retirer = e.target.closest('[data-fournisseur-retirer]');
+      if (retirer) supprimerFournisseur(retirer.getAttribute('data-fournisseur-retirer'));
+    });
+  }
+}
+
+// ── COMMANDE DIRECTE ─────────────────────────────────────────────────────────────────────────────────────────
+// On choisit un fournisseur (recherche par nom, contact, ville ou pièce), puis on coche les pièces qui lui sont rattachées et on règle les
+// quantités : « Préparer le bon » ouvre le MÊME bon de commande que les suggestions (devise, impression, e-mail, enregistrement).
+// Les lignes du bon ont le même format que celles du calcul des achats ; leur identifiant commence par « direct: » pour ne jamais se mélanger
+// avec elles dans UI.achatsQuantites / UI.achatsExclus.
+function etatCommandeDirecte() {
+  if (!UI.achatDirect) UI.achatDirect = { fournisseurId: null, recherche: '', recherchePieces: '', coches: new Set(), quantites: {} };
+  return UI.achatDirect;
+}
+// Pièces rattachées à un fournisseur : par fiche (supplier_id), ou — anciennes saisies sans fiche — par nom identique.
+function piecesPourCommandeDirecte(f) {
+  const nom = formeRecherche(f.name).trim();
+  return (UI.partsCatalog || [])
+    .filter((p) => String(p.supplier_id) === String(f.id) || (!p.supplier_id && p.supplier_name && formeRecherche(p.supplier_name).trim() === nom))
+    .slice().sort((a, b) => String(a.designation).localeCompare(String(b.designation)));
+}
+function stockLibreDePiece(partId) {
+  return (UI.stockItems || [])
+    .filter((it) => String(it.part_id) === String(partId) && statutLigneStock(it) === 'libere')
+    .reduce((somme, it) => somme + (Number(it.quantity) || 0), 0);
+}
+// Quantité proposée d'office : de quoi remonter au double du seuil si le stock est au seuil ou dessous, sinon 1.
+function quantiteInitialeDirecte(piece) {
+  const seuil = Number(piece.default_reorder_point) || 0;
+  const stock = stockLibreDePiece(piece.id);
+  return seuil > 0 && stock <= seuil ? Math.max(1, Math.ceil(2 * seuil - stock)) : 1;
+}
+function ligneFournisseurChoixHtml(f) {
+  const sous = [
+    tR('{n} pièce(s)', { n: piecesPourCommandeDirecte(f).length }),
+    f.lead_time_days != null ? tR('Délai : {n} j', { n: f.lead_time_days }) : '',
+    f.city,
+  ].filter(Boolean).join(' · ');
+  return `
+    <div class="ui-ligne is-deux">
+      <div class="ui-ligne-id">
+        <div class="ui-ligne-icone is-ambre">${picto('mallette')}</div>
+        <div class="ui-ligne-textes"><span class="ui-ligne-nom">${esc(f.name)}</span><span class="ui-ligne-sous">${esc(sous)}</span></div>
+      </div>
+      <div class="ui-ligne-action"><button type="button" class="ui-btn ui-btn-pastille" data-direct-choisir="${esc(f.id)}" aria-label="${esc(tR('Commander chez {nom}', { nom: f.name }))}"><span>${trad('Choisir')}</span></button></div>
+    </div>`;
+}
+function listeFournisseursChoixHtml() {
+  const e = etatCommandeDirecte();
+  const actifs = fournisseursFiltres(e.recherche).filter((f) => f.active !== false);
+  if (!(UI.suppliers || []).length) return `<div class="ui-aide">${trad('Aucun fournisseur pour l\'instant. Créez-en un dans la section « Fournisseurs » ci-dessous.')}</div>`;
+  return actifs.length ? actifs.map(ligneFournisseurChoixHtml).join('') : `<div class="ui-aide">${trad('Aucun fournisseur ne correspond à cette recherche.')}</div>`;
+}
+function lignePieceDirecteHtml(piece) {
+  const e = etatCommandeDirecte();
+  const id = String(piece.id);
+  const coche = e.coches.has(id);
+  const qte = e.quantites[id] != null ? e.quantites[id] : quantiteInitialeDirecte(piece);
+  const enCommande = SCHEMA.hasCommandes ? (quantitesEnCommande().get(id) || 0) : 0;
+  const faits = [
+    tR('Stock : {n}', { n: texteAvecSeparateurs(stockLibreDePiece(id)) }),
+    enCommande ? tR('En commande : {n}', { n: texteAvecSeparateurs(enCommande) }) : '',
+    piece.unit_price ? texteAvecSeparateurs(piece.unit_price) + ' ' + deviseCourte() : '',
+  ].filter(Boolean).join(' · ');
+  const total = piece.unit_price ? texteAvecSeparateurs((nombrePositif(qte, 0)) * (Number(piece.unit_price) || 0)) + ' ' + deviseCourte() : '—';
+  return `
+    <div class="achats-ligne${coche ? '' : ' is-exclue'}" data-direct-ligne="${esc(id)}">
+      <label class="achats-case"><input type="checkbox" data-direct-coche="${esc(id)}"${coche ? ' checked' : ''} aria-label="${esc(tR('Inclure {nom} dans le bon', { nom: piece.designation }))}"></label>
+      <div class="achats-textes">
+        <span class="ui-ligne-nom">${esc(piece.designation)}${piece.packaging ? `<span class="ui-tag">${esc(piece.packaging)}</span>` : ''}</span>
+        <span class="ui-ligne-sous">${esc([piece.reference || trad('Sans référence'), piece.ean ? 'EAN ' + piece.ean : ''].filter(Boolean).join(' · '))}</span>
+        <span class="ui-ligne-sous">${esc(faits)}</span>
+      </div>
+      <div class="achats-qte">
+        <label class="sr-only" for="direct-qte-${esc(id)}">${trad('Quantité à commander')}</label>
+        <input id="direct-qte-${esc(id)}" class="ui-champ" type="text" inputmode="decimal" data-direct-qte="${esc(id)}" value="${esc(String(qte))}">
+        <span class="ui-ligne-sous" data-direct-total="${esc(id)}">${esc(total)}</span>
+      </div>
+    </div>`;
+}
+function piecesDirectesFiltrees(f) {
+  const terme = formeRecherche(etatCommandeDirecte().recherchePieces).trim();
+  const toutes = piecesPourCommandeDirecte(f);
+  if (!terme) return toutes;
+  const mots = terme.split(/\s+/).filter(Boolean);
+  return toutes.filter((p) => { const botte = formeRecherche([p.designation, p.reference, p.ean].filter(Boolean).join(' ')); return mots.every((m) => botte.includes(m)); });
+}
+function listePiecesDirectesHtml(f) {
+  const toutes = piecesPourCommandeDirecte(f);
+  if (!toutes.length) return `<div class="ui-aide">${trad('Aucune pièce du catalogue n\'est rattachée à ce fournisseur. Rattachez-les depuis le catalogue de pièces (champ « Fournisseur »).')}</div>`;
+  const filtrees = piecesDirectesFiltrees(f);
+  return filtrees.length ? filtrees.map(lignePieceDirecteHtml).join('') : `<div class="ui-aide">${trad('Aucune pièce ne correspond à cette recherche.')}</div>`;
+}
+function blocCommandeDirecteHtml() {
+  return `
+    <section class="ui-section" id="achats-direct">
+      ${teteSectionKit('mallette', trad('Commander à un fournisseur'), trad('Choisissez un fournisseur, cochez les pièces qui lui sont rattachées, puis préparez le bon de commande.'))}
+      <div class="ui-section-corps" id="direct-corps"></div>
+    </section>`;
+}
+// Lignes cochées du fournisseur choisi, au format du calcul des achats (voir calculerSuggestionsAchat).
+function lignesCommandeDirecte(f) {
+  const e = etatCommandeDirecte();
+  UI.achatsQuantites = UI.achatsQuantites || {};
+  UI.achatsExclus = UI.achatsExclus || new Set();
+  return piecesPourCommandeDirecte(f).filter((p) => e.coches.has(String(p.id))).map((piece) => {
+    const id = 'direct:' + piece.id;
+    const brut = e.quantites[String(piece.id)] != null ? e.quantites[String(piece.id)] : quantiteInitialeDirecte(piece);
+    UI.achatsQuantites[id] = String(brut);
+    UI.achatsExclus.delete(id);
+    return { id, piece, fournisseur: f, delai: null, stock: stockLibreDePiece(piece.id), taux: 0, jours: null, seuil: Number(piece.default_reorder_point) || 0,
+      enCommande: 0, besoinEntretien: 0, demande: 0, aCommander: null, raisons: ['direct'], urgence: 'ok' };
+  });
+}
+function resumeCommandeDirecte(f) {
+  const lignes = lignesCommandeDirecte(f).map((l) => ({ l, qte: nombrePositif(quantiteAchat(l), 0) })).filter((x) => x.qte > 0);
+  const total = lignes.reduce((somme, x) => somme + x.qte * (Number(x.l.piece.unit_price) || 0), 0);
+  return lignes.length ? tR('{n} pièce(s) à commander · total estimé {t}', { n: lignes.length, t: texteAvecSeparateurs(total) + ' ' + deviseCourte() }) : trad('Cochez au moins une pièce avec une quantité.');
+}
+function dessinerCommandeDirecte(root) {
+  const corps = root.querySelector('#direct-corps');
+  if (!corps) return;
+  const e = etatCommandeDirecte();
+  const f = e.fournisseurId ? fournisseurParId(e.fournisseurId) : null;
+  if (!f) {
+    e.fournisseurId = null;
+    corps.innerHTML = `
+      <div class="ui-barre"><input id="direct-recherche" class="ui-champ" type="search" autocomplete="off" value="${esc(e.recherche)}" placeholder="${esc(trad('Rechercher un fournisseur (nom, contact, ville, pièce…)'))}" aria-label="${esc(trad('Rechercher un fournisseur'))}"></div>
+      <div class="ui-liste is-defilant" id="direct-fournisseurs">${listeFournisseursChoixHtml()}</div>`;
+    return;
+  }
+  const toutes = piecesPourCommandeDirecte(f);
+  corps.innerHTML = `
+    <div class="ui-ligne is-deux">
+      <div class="ui-ligne-id">
+        <div class="ui-ligne-icone is-ambre">${picto('mallette')}</div>
+        <div class="ui-ligne-textes"><span class="ui-ligne-nom">${esc(f.name)}</span><span class="ui-ligne-sous">${esc([f.contact_name, f.phone, f.lead_time_days != null ? tR('Délai : {n} j', { n: f.lead_time_days }) : ''].filter(Boolean).join(' · '))}</span></div>
+      </div>
+      <div class="ui-ligne-action"><button type="button" class="ui-btn ui-btn-pastille" id="direct-changer">${trad('Changer de fournisseur')}</button></div>
+    </div>
+    ${toutes.length > 6 ? `<div class="ui-barre"><input id="direct-recherche-pieces" class="ui-champ" type="search" autocomplete="off" value="${esc(e.recherchePieces)}" placeholder="${esc(trad('Rechercher une pièce de ce fournisseur'))}" aria-label="${esc(trad('Rechercher une pièce de ce fournisseur'))}"></div>` : ''}
+    <div class="achats-lignes" id="direct-pieces">${listePiecesDirectesHtml(f)}</div>
+    <div id="direct-resume" class="ui-aide" role="status" aria-live="polite">${esc(resumeCommandeDirecte(f))}</div>
+    <div><button type="button" class="ui-btn ui-btn-plein" id="direct-bon">${picto('export')}<span>${trad('Préparer le bon')}</span></button></div>`;
+}
+function cablerCommandeDirecte(root) {
+  if (!root.querySelector('#direct-corps')) return;
+  const e = etatCommandeDirecte();
+  dessinerCommandeDirecte(root);
+  const fournisseurChoisi = () => (e.fournisseurId ? fournisseurParId(e.fournisseurId) : null);
+  const majResume = () => { const f = fournisseurChoisi(); const r = root.querySelector('#direct-resume'); if (f && r) r.textContent = resumeCommandeDirecte(f); };
+  const corps = root.querySelector('#direct-corps');
+  corps.addEventListener('input', (ev) => {
+    if (ev.target.id === 'direct-recherche') {
+      e.recherche = ev.target.value;
+      const zone = root.querySelector('#direct-fournisseurs');
+      if (zone) zone.innerHTML = listeFournisseursChoixHtml();
+      return;
+    }
+    if (ev.target.id === 'direct-recherche-pieces') {
+      e.recherchePieces = ev.target.value;
+      const f = fournisseurChoisi();
+      const zone = root.querySelector('#direct-pieces');
+      if (f && zone) zone.innerHTML = listePiecesDirectesHtml(f);
+      return;
+    }
+    const champ = ev.target.closest('[data-direct-qte]');
+    if (!champ) return;
+    const id = champ.getAttribute('data-direct-qte');
+    e.quantites[id] = champ.value;
+    const piece = (UI.partsCatalog || []).find((p) => String(p.id) === id);
+    const cible = root.querySelector(`[data-direct-total="${CSS.escape(id)}"]`);
+    if (cible && piece) cible.textContent = piece.unit_price ? texteAvecSeparateurs(nombrePositif(champ.value, 0) * (Number(piece.unit_price) || 0)) + ' ' + deviseCourte() : '—';
+    majResume();
+  });
+  corps.addEventListener('change', (ev) => {
+    const caseEl = ev.target.closest('[data-direct-coche]');
+    if (!caseEl) return;
+    const id = caseEl.getAttribute('data-direct-coche');
+    if (caseEl.checked) e.coches.add(id); else e.coches.delete(id);
+    caseEl.closest('.achats-ligne')?.classList.toggle('is-exclue', !caseEl.checked);
+    majResume();
+  });
+  corps.addEventListener('click', (ev) => {
+    const choisir = ev.target.closest('[data-direct-choisir]');
+    if (choisir) {
+      e.fournisseurId = choisir.getAttribute('data-direct-choisir');
+      e.recherchePieces = '';
+      e.coches = new Set();
+      e.quantites = {};
+      dessinerCommandeDirecte(root);
+      return;
+    }
+    if (ev.target.closest('#direct-changer')) { e.fournisseurId = null; dessinerCommandeDirecte(root); return; }
+    if (ev.target.closest('#direct-bon')) {
+      const f = fournisseurChoisi();
+      if (!f) return;
+      const lignes = lignesCommandeDirecte(f);
+      if (!lignes.some((l) => nombrePositif(quantiteAchat(l), 0) > 0)) { showToast(trad('Cochez au moins une pièce avec une quantité.')); return; }
+      ouvrirBonDeCommande({ cle: String(f.id), fournisseur: f, nom: f.name, lignes });
+    }
+  });
+}
+
+// ── ÉCRAN « ACHATS » (rubrique Stock & achats) : commande directe, bon suggéré, suivi des commandes, fournisseurs ──
+function achatsActif() {
+  return !!(SCHEMA.hasStock && typeof planCouvreStock === 'function' && planCouvreStock() && (peutGererMouvementsStock() || peutAcheter()));
+}
+VIEWS.achats = {
+  fondBlanc: true,
+  title: trad('Achats'),
+  subtitle: () => trad('Fournisseurs, bons de commande et suivi des commandes'),
+  render() {
+    return `
+      <div class="ui-page"><div class="ui-colonnes">
+        <div class="ui-colonne">
+          ${fournisseursActifs() ? blocCommandeDirecteHtml() : ''}
+          ${fournisseursActifs() ? blocFournisseursStockHtml() : ''}
+        </div>
+        <div class="ui-colonne">
+          ${blocAchatsHtml()}
+        </div>
+      </div></div>`;
+  },
+  mount() {
+    const root = document.getElementById('view-root');
+    if (!root) return;
+    if (fournisseursActifs()) { cablerCommandeDirecte(root); cablerFournisseurs(root); }
+    cablerAchats(root);
+    // « Commander » depuis l'état du stock : la pièce demandée est repérée dans le bon suggéré, et son bon s'ouvre.
+    const pieceDemandee = UI.achatPieceACommander;
+    if (pieceDemandee) {
+      UI.achatPieceACommander = null;
+      commanderPieceDepuisStock(root, pieceDemandee);
+    }
+  },
+};
+
 // ── Taux de change des achats en devise (table exchange_rates, remplie chaque jour ouvré par la fonction serveur taux-de-change-quotidien) ──
 // UI.tauxChange = { USD: { taux, date }, … } : le taux le plus récent de chaque devise suivie (l'euro et le franc Pacifique n'y figurent pas :
 // voir tauxParEuro). Relu au plus toutes les 10 minutes. Sans réseau, on garde ce qu'on avait : sans taux, seule la devise de la société reste proposée.
@@ -5747,9 +6005,8 @@ function stockOngletsDisponibles() {
   if (SCHEMA.hasKits) liste.push({ id: 'apercu', libelle: trad('Aperçu'), picto: 'alerte', aide: trad('Les pièces à commander avant les prochains entretiens.') });
   liste.push({ id: 'pieces', libelle: trad('Pièces'), picto: 'boite', aide: trad('Ce qu\'il y a en stock, magasin par magasin, et le catalogue des références.') });
   liste.push({ id: 'mouvements', libelle: trad('Mouvements'), picto: 'calendrier', aide: trad('Entrées, sorties, transferts et ajustements.') });
-  if (SCHEMA.hasStock && (peutGererMouvementsStock() || peutAcheter())) liste.push({ id: 'achats', libelle: trad('Commandes'), picto: 'export', aide: trad('Bon de commande suggéré : les pièces à commander avant la rupture.') });
   if (inventairePhysiquePossible()) liste.push({ id: 'inventaire', libelle: trad('Inventaire'), picto: 'coche', aide: trad('Compter le stock réel et régulariser les écarts.') });
-  liste.push({ id: 'organisation', libelle: trad('Réglages'), picto: 'reglages', aide: trad('Magasins, fournisseurs et kits d\'entretien (réglages rarement modifiés).') });
+  liste.push({ id: 'organisation', libelle: trad('Réglages'), picto: 'reglages', aide: trad('Magasins et kits d\'entretien (réglages rarement modifiés).') });
   return liste;
 }
 function stockOngletActif(onglets) {
@@ -5811,11 +6068,9 @@ VIEWS.stock = {
           <div class="stock-pieces-vue" data-stock-pieces-bloc="stock"${piecesActives === 'stock' ? '' : ' hidden'}>${blocInventaireStockHtml()}</div>
           <div class="stock-pieces-vue" data-stock-pieces-bloc="catalogue"${piecesActives === 'catalogue' ? '' : ' hidden'}>${blocCatalogueTcoHtml()}</div>`)}
         ${panneau('mouvements', blocHorsStockHtml() + blocMouvementsStockHtml())}
-        ${onglets.some((o) => o.id === 'achats') ? panneau('achats', blocAchatsHtml()) : ''}
         ${inventairePhysiquePossible() ? panneau('inventaire', blocInventairePhysiqueHtml()) : ''}
         ${panneau('organisation', `
           ${blocMagasinsStockHtml()}
-          ${fournisseursActifs() ? blocFournisseursStockHtml() : ''}
           ${SCHEMA.hasKits ? blocKitsEntretienStockHtml() : ''}`)}
       </div>`;
   },
@@ -5894,7 +6149,6 @@ VIEWS.stock = {
     // câblage que sur la page TCO pour les autres paliers — voir
     // cablerCatalogueTco() et VIEWS.tco.mount().
     cablerCatalogueTco(root);
-    cablerAchats(root);
 
     // ── Inventaire : filtre magasin + recherche, entièrement en mémoire
     // (UI.stockItems déjà chargé au boot — jamais un second fetch ici). ──
@@ -5927,34 +6181,12 @@ VIEWS.stock = {
     root.querySelector('#stock-etiquettes-ouvrir')?.addEventListener('click', ouvrirModaleEtiquettes);
     root.querySelector('#stock-inventaire-liste')?.addEventListener('click', (e) => {
       const commander = e.target.closest('[data-stock-commander]');
-      if (commander) { commanderPieceDepuisStock(root, commander.getAttribute('data-stock-commander')); return; }
+      if (commander) { UI.achatPieceACommander = commander.getAttribute('data-stock-commander'); goTo('achats'); return; }
       const bouton = e.target.closest('[data-stock-emplacement]');
       if (!bouton) return;
       const [partId, magasinId] = bouton.getAttribute('data-stock-emplacement').split('|');
       ouvrirModaleEmplacementStock(partId, magasinId);
     });
-
-    // ── Fournisseurs : création / modification / suppression (gérant). ──
-    if (fournisseursActifs()) {
-      root.querySelector('#stock-fournisseur-recherche')?.addEventListener('input', (e) => {
-        UI.stockRechercheFournisseurs = e.target.value;
-        const zone = root.querySelector('#stock-fournisseurs-liste');
-        if (zone) zone.innerHTML = listeFournisseursHtml();
-        const badge = root.querySelector('#stock-fournisseurs-badge');
-        if (badge) badge.textContent = UI.stockRechercheFournisseurs ? tR('{a} / {n} fournisseur(s)', { a: fournisseursFiltres().length, n: (UI.suppliers || []).length }) : tR('{n} fournisseur(s)', { n: (UI.suppliers || []).length });
-      });
-      root.querySelector('#stock-fournisseur-nouveau')?.addEventListener('click', () => ouvrirEditionFournisseur(null));
-      root.querySelector('#stock-fournisseurs-liste')?.addEventListener('click', (e) => {
-        const modifier = e.target.closest('[data-fournisseur-modifier]');
-        if (modifier) {
-          const f = fournisseurParId(modifier.getAttribute('data-fournisseur-modifier'));
-          if (f) ouvrirEditionFournisseur(f);
-          return;
-        }
-        const retirer = e.target.closest('[data-fournisseur-retirer]');
-        if (retirer) supprimerFournisseur(retirer.getAttribute('data-fournisseur-retirer'));
-      });
-    }
 
     // ── Inventaire physique : liste des sessions chargée en asynchrone (jamais au boot). ──
     if (inventairePhysiquePossible()) {

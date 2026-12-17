@@ -47,6 +47,7 @@ const NAV_ITEMS = [
   { id: 'reminders', label: trad('Rappels et notifications'), short: trad('Rappels'), icon: 'rappels' },
   { id: 'tco', label: trad('Coûts & TCO'), short: trad('Coûts'), icon: 'couts' },
   { id: 'stock', label: trad('Stocks & SAV'), short: trad('Stocks'), icon: 'stock' },
+  { id: 'achats', label: trad('Achats'), short: trad('Achats'), icon: 'stock' },
   { id: 'stats', label: trad('Statistiques'), short: trad('Stats'), icon: 'graphique' },
   { id: 'telemetrie', label: trad('Télémétrie'), short: trad('Télémétrie'), icon: 'telemetrie' },
   { id: 'support', label: trad('Aide & support'), short: trad('Aide'), icon: 'support' },
@@ -71,7 +72,7 @@ const NAV_ITEMS = [
 //   droit d'achat (achats)        : stock, fournisseurs, commandes et coûts ; parc et plans en lecture.
 const VUES_MASQUEES_PAR_ROLE = {
   mecanicien: ['tco', 'stats', 'telemetrie'],
-  chauffeur: ['agenda', 'stock', 'tco', 'stats', 'telemetrie'],
+  chauffeur: ['agenda', 'stock', 'achats', 'tco', 'stats', 'telemetrie'],
   // Droit d'achat : stock, fournisseurs, commandes et coûts ; le parc et les plans en lecture ; ni agenda ni télémétrie.
   achats: ['agenda', 'telemetrie', 'ordres'],
 };
@@ -89,6 +90,8 @@ function navItemsVisibles() {
     if (item.id === 'tco') return tcoActif();
     if (item.id === 'stats') return tcoActif();
     if (item.id === 'stock') return SCHEMA.hasStock && planCouvreStock();
+    // Achats : fournisseurs, commandes et bons — gérant, droit d'achat et droit de gestion (comme les mouvements de stock).
+    if (item.id === 'achats') return typeof achatsActif === 'function' && achatsActif();
     // Ordres de travail : migration en place (SCHEMA.hasOrdres) ET offre Business ou Enterprise (ordresActif, app-17).
     if (item.id === 'ordres') return typeof ordresActif === 'function' && ordresActif();
     // Télémétrie : migration en place (SCHEMA) ET offre Enterprise ET gérant — la
@@ -108,18 +111,18 @@ const RUBRIQUES = [
   { id: 'dashboard', label: trad('Tableau de bord'), short: trad('Accueil'), icon: 'accueil', vues: ['dashboard'] },
   { id: 'parc', label: trad('Machines'), short: trad('Machines'), icon: 'parc', vues: ['machines', 'manuals', 'telemetrie'] },
   { id: 'planning', label: trad('Planning'), short: trad('Planning'), icon: 'agenda', vues: ['agenda', 'ordres'] },
-  { id: 'stock', label: trad('Stock & achats'), short: trad('Stock'), icon: 'stock', vues: ['stock', 'tco'] },
+  { id: 'stock', label: trad('Stock & achats'), short: trad('Stock'), icon: 'stock', vues: ['stock', 'achats', 'tco'] },
   { id: 'stats', label: trad('Statistiques'), short: trad('Stats'), icon: 'graphique', vues: ['stats'] },
   { id: 'support', label: trad('Aide & support'), short: trad('Aide'), icon: 'support', vues: ['support'] },
   { id: 'compte', label: trad('Paramètres'), short: trad('Paramètres'), icon: 'compte', vues: ['account', 'equipe', 'abonnement', 'reminders'] },
 ];
 const LIBELLE_SOUS_VUE = () => ({
   machines: trad('Machines'), manuals: trad('Plans d\'entretien'), telemetrie: trad('Télémétrie'),
-  agenda: trad('Agenda et préparation'), ordres: trad('Ordres de travail'), stock: trad('Stocks & SAV'), tco: trad('Coûts & TCO'), stats: trad('Statistiques'),
+  agenda: trad('Agenda et préparation'), ordres: trad('Ordres de travail'), stock: trad('Stocks & SAV'), achats: trad('Achats'), tco: trad('Coûts & TCO'), stats: trad('Statistiques'),
   account: trad('Mon compte'), equipe: trad('Équipe'), abonnement: trad('Mon abonnement'), reminders: trad('Rappels et notifications'),
 });
 const LIBELLE_SOUS_VUE_COURT = () => ({
-  manuals: trad('Plans'), agenda: trad('Agenda'), ordres: trad('Ordres'), stock: trad('Stock'), tco: trad('Coûts'), stats: trad('Stats'), account: trad('Compte'), equipe: trad('Équipe'), abonnement: trad('Abonnement'), reminders: trad('Rappels'),
+  manuals: trad('Plans'), agenda: trad('Agenda'), ordres: trad('Ordres'), stock: trad('Stock'), achats: trad('Achats'), tco: trad('Coûts'), stats: trad('Stats'), account: trad('Compte'), equipe: trad('Équipe'), abonnement: trad('Abonnement'), reminders: trad('Rappels'),
 });
 function rubriqueDe(viewId) { return RUBRIQUES.find((r) => r.vues.includes(viewId)) || null; }
 function rubriquesVisibles() {

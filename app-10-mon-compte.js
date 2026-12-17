@@ -1951,6 +1951,7 @@ function openPlusSheet() {
           ${(tcoActif() && vueAutoriseePourRole('stats')) ? itemHtml('stats', 'graphique', 'is-royal', trad('Statistiques'), trad('Dépenses, maintenance et stock en graphiques'), '') : ''}
           ${(telemetrieActif() && estGerant()) ? itemHtml('telemetrie', 'telemetrie', 'is-indigo', trad('Télémétrie'), trad('Compteurs automatiques des machines'), '') : ''}
           ${(SCHEMA.hasStock && planCouvreStock() && vueAutoriseePourRole('stock')) ? itemHtml('stock', 'stock', 'is-olive', trad('Stocks & SAV'), trad('Magasins, mouvements & alertes de seuil'), (UI.stockCounts?.seuilBas || 0) > 0 ? `<span class="plus-sheet-item-pastille"><span></span><span></span></span>` : '') : ''}
+          ${(typeof achatsActif === 'function' && achatsActif() && vueAutoriseePourRole('achats')) ? itemHtml('achats', 'stock', 'is-olive', trad('Achats'), trad('Fournisseurs, commandes et bons'), '') : ''}
         </div>
         <div class="plus-sheet-separateur"></div>
         <div class="plus-sheet-section">
