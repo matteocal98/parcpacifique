@@ -949,51 +949,6 @@ function planningEquipeNom(m) {   // même nom que sur la fiche de l'ordre
   return (UI.equipeOrdres || []).some((x) => String(x.id) === String(m.id)) ? otNomEquipe(m.id) : m.nom_affiche;
 }
 
-// La fenêtre « Heures par semaine » : la valeur par défaut de la société, puis une ligne par personne. Vide = on reprend le niveau au-dessus.
-async function ouvrirCapacitesEquipe() {
-  if (!estGerant() || typeof habMiniFormulaire !== 'function') return;
-  if (!UI.equipeAssignable) {
-    try { await chargerOrdres(); } catch (err) { showToast(trad('Ordres de travail indisponibles pour le moment.')); return; }
-  }
-  UI.capacitesEquipe = await lireCapacitesEquipe();
-  const explicite = (profil) => {
-    const c = UI.capacitesEquipe.find((x) => (profil ? x.profil_id && String(x.profil_id) === String(profil) : !x.profil_id));
-    return c ? Number(c.heures_semaine) : null;
-  };
-  const personnes = (UI.equipeAssignable || []).map((m) => ({ id: String(m.id), nom: planningEquipeNom(m) }));
-  const borne = [1, 80, 0.5];
-  const champs = [{ id: 'societe', etiquette: trad('Par défaut, pour toute la société'), type: 'nombre', borne, valeur: explicite(null) ?? '',
-    aide: tR('Vide : valeur du pays ({h}). Pour une personne, vide : cette valeur par défaut.', { h: planningEquipeHeuresTexte(capaciteDuPays()) }) }]
-    .concat(personnes.map((p) => ({ id: 'p_' + p.id, etiquette: p.nom, type: 'nombre', borne, valeur: explicite(p.id) ?? '' })));
-  const lire = (texte) => {
-    const t = String(texte).replace(',', '.');
-    return t === '' ? null : Number(t);
-  };
-  const cibles = (v) => [{ profil: null, nom: trad('Par défaut, pour toute la société'), brut: v.societe }]
-    .concat(personnes.map((p) => ({ profil: p.id, nom: p.nom, brut: v['p_' + p.id] })));
-  const fait = await habMiniFormulaire({
-    titre: trad('Heures par semaine'), sousTitre: trad('Combien d\'heures chaque personne fait par semaine : le planning s\'en sert pour signaler une semaine trop chargée.'),
-    symbole: 'schedule', etape: trad('Équipe'), bouton: trad('Enregistrer'), champs,
-    valider: async (v) => {
-      for (const c of cibles(v)) {
-        const n = lire(c.brut);
-        if (n !== null && (!Number.isFinite(n) || n < 1 || n > 80)) return tR('Heures par semaine : entre 1 et 80 ({nom}).', { nom: c.nom });
-      }
-      for (const c of cibles(v)) {
-        const n = lire(c.brut);
-        if (n === explicite(c.profil)) continue;
-        const { error } = await sb.rpc('capacite_equipe_definir', { p_profil: c.profil, p_heures: n });
-        if (error) return String(error.message || error);
-      }
-      return null;
-    },
-  });
-  if (!fait) return;
-  UI.capacitesEquipe = await lireCapacitesEquipe();
-  showToast(trad('Heures enregistrées.'));
-  if (document.querySelector('.agenda-calendrier') && agendaVueActive() === 'equipe') { UI.ordresChargeLe = Date.now(); goTo('agenda'); }
-}
-
 // Les lignes (une par personne assignable, plus « Non assigné » s'il y a des ordres sans responsable) et leurs cases.
 function planningEquipeDonnees(debut) {
   const fin = addDaysIso(debut, 6);
@@ -1098,8 +1053,7 @@ function planningEquipeHtml() {
     ${lignes.map(carte).join('')}
     <section class="peq-total"><h3>${trad('Total')}</h3><div class="peq-cases">${pied}</div></section>
     <div class="peq-legende"><span><i class="is-ok"></i>${trad('Normal')}</span><span><i class="is-presque"></i>${trad('≥ 90 % : presque plein')}</span><span><i class="is-depasse"></i>${trad('> 100 % : dépassé')}</span></div>
-    <p class="ui-aide peq-note">${trad('Ordres de travail ouverts, rangés par échéance. Plus la case est foncée, plus la journée est chargée. Les heures sont les durées estimées saisies sur chaque ordre. Touchez une case pour voir les ordres.')}</p>
-    ${estGerant() ? `<div class="peq-reglage"><button type="button" class="ui-btn ui-btn-teinte" data-equipe-capacites><span class="material-symbols-outlined" aria-hidden="true">schedule</span>${trad('Heures par semaine')}</button></div>` : ''}`;
+    <p class="ui-aide peq-note">${trad('Ordres de travail ouverts, rangés par échéance. Plus la case est foncée, plus la journée est chargée. Les heures sont les durées estimées saisies sur chaque ordre. Touchez une case pour voir les ordres.')}</p>`;
 }
 
 // Le détail d'une case : la liste des ordres (mêmes lignes que l'écran Ordres de travail), un toucher ouvre la fiche de l'ordre.
@@ -1141,16 +1095,12 @@ function planningEquipeMonter(racine) {
   if (!zone) return;
   const brancher = () => zone.querySelectorAll('[data-equipe-case]').forEach((b) => b.addEventListener('click', () => ouvrirCasePlanningEquipe(b.dataset.equipeCase)));
   brancher();
-  const reglage = racine.querySelector('[data-equipe-capacites]');
-  if (reglage) reglage.addEventListener('click', () => ouvrirCapacitesEquipe());
   if (UI.ordres && UI.ordresChargeLe && Date.now() - UI.ordresChargeLe < 30000) return;
   chargerOrdres().then(() => {
     UI.ordresChargeLe = Date.now();
     if (!document.body.contains(zone) || agendaVueActive() !== 'equipe') return;
     zone.innerHTML = planningEquipeHtml();
     brancher();
-    const reglage2 = zone.querySelector('[data-equipe-capacites]');
-    if (reglage2) reglage2.addEventListener('click', () => ouvrirCapacitesEquipe());
   }).catch(() => {
     if (!UI.ordres && document.body.contains(zone)) zone.innerHTML = `<div class="ui-aide">${trad('Ordres de travail indisponibles pour le moment.')}</div>`;
   });

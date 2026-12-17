@@ -537,6 +537,14 @@ VIEWS.account = {
         return;
       }
 
+      // Heures par semaine de chaque personne (planning d'équipe, offres Business et Enterprise, gérant et Direction seulement) : le champ vit ici, dans la fiche.
+      const heuresActives = peutGererEquipe() && typeof planningEquipeDispo === 'function' && planningEquipeDispo() && typeof lireCapacitesEquipe === 'function';
+      if (heuresActives) UI.capacitesEquipe = await lireCapacitesEquipe();
+      const raccourcis = racine.querySelector('#acc-equipe-raccourcis');
+      if (raccourcis) raccourcis.hidden = !(typeof planningEquipeDispo === 'function' && planningEquipeDispo());
+      const boutonHeuresDefaut = racine.querySelector('#acc-equipe-heures-defaut');
+      if (boutonHeuresDefaut) boutonHeuresDefaut.hidden = !heuresActives;
+
       const nomAffiche = (m) => (m.email ? String(m.email).split('@')[0] : trad('Membre'));
 
       // ★ LA VUE DE L'ENSEMBLE DE L'ÉQUIPE EST RÉSERVÉE AU GÉRANT.
@@ -661,6 +669,14 @@ VIEWS.account = {
         if (role === 'direction') return trad('Tout, sauf l\'abonnement et les comptes Direction');
         return trad('À confirmer');
       };
+      // « 35 h », suivi de l'origine de la valeur quand elle n'est pas propre à la personne.
+      const texteHeuresMembre = (profil) => {
+        const c = capaciteEquipe(profil);
+        const h = planningEquipeHeuresTexte(c.heures);
+        if (c.origine === 'societe') return h + ' · ' + trad('valeur par défaut de la société');
+        if (c.origine === 'pays') return h + ' · ' + trad('valeur du pays');
+        return h;
+      };
       const peutAgirSur = (m) => peutGererEquipe() && !m.est_moi && m.role !== 'gerant' && (m.role !== 'direction' || estAdministrateur());
       const ligneMembre = (m) => {
         const { prenom, nom } = morceauxDe(m);
@@ -683,10 +699,12 @@ VIEWS.account = {
         const role = m.role || '';
         const acces = estMembreCree(m) ? identiteDe(m) : String(m.email || trad('Invitation en attente'));
         const metier = String(m.metier || '').trim();
-        const actions = peutAgirSur(m) ? `
+        const boutonHeures = heuresActives ? `
+              <button type="button" class="ui-btn ui-btn-teinte" data-equipe-heures="${esc(m.id)}"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>${trad('Heures par semaine')}</button>` : '';
+        const actions = boutonHeures + (peutAgirSur(m) ? `
               <button type="button" class="ui-btn ui-btn-teinte" data-pw-reset="${esc(m.id)}"><span class="material-symbols-outlined" aria-hidden="true">key</span>${trad('Nouveau mot de passe')}</button>
               <button type="button" class="ui-btn ui-btn-teinte" data-equipe-role="${esc(m.id)}" data-role-actuel="${esc(role)}"><span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span>${trad('Changer le droit')}</button>
-              <button type="button" class="ui-btn ui-btn-teinte is-danger equipe-retirer" data-equipe-retirer="${esc(m.id)}"><span class="material-symbols-outlined" aria-hidden="true">person_remove</span>${trad('Retirer')}</button>` : '';
+              <button type="button" class="ui-btn ui-btn-teinte is-danger equipe-retirer" data-equipe-retirer="${esc(m.id)}"><span class="material-symbols-outlined" aria-hidden="true">person_remove</span>${trad('Retirer')}</button>` : '');
         // Personne n'a de bouton sur SA PROPRE ligne : on ne se rétrograde pas
         // soi-même, et le retrait de son propre compte est un autre sujet.
         const motDePasse = peutAgirSur(m) ? `<span class="ui-ligne-sous">${trad('Mot de passe : non conservé — il n\'est affiché qu\'une fois, à sa création.')}</span>` : '';
@@ -701,6 +719,7 @@ VIEWS.account = {
                   ${ligneFiche('verified_user', trad('Peut faire'), esc(droitsResumes(role)))}
                   ${ligneFiche('person', trad('Login'), `<code class="equipe-login">${esc(acces)}</code><button type="button" class="equipe-copier" data-equipe-copier="${esc(acces)}" aria-label="${esc(trad('Copier le login'))}" title="${esc(trad('Copier le login'))}"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span></button>`)}
                   ${metier ? ligneFiche('work', trad('Métier'), esc(metier)) : ''}
+                  ${heuresActives ? ligneFiche('schedule', trad('Heures par semaine'), esc(texteHeuresMembre(m.id))) : ''}
                   ${peutVoirMotDePasse ? ligneFiche('lock', trad('Mot de passe'), `<span class="equipe-discret">${trad('Non conservé : affiché une seule fois, à la création')}</span>`) : ''}
                   ${estInvitation(m) ? ligneFiche('mail', trad('Invitation'), `<span class="equipe-discret">${trad('en attente : cette personne n\'a pas encore créé son compte.')}</span>`) : ''}
                 </div>`;
@@ -812,6 +831,15 @@ VIEWS.account = {
         if (bouton.hasAttribute('data-pw-reset')) relancerLeMotDePasse.call(bouton);
         else if (bouton.hasAttribute('data-equipe-role')) changerLeRole.call(bouton);
         else if (bouton.hasAttribute('data-equipe-retirer')) retirerLeMembre.call(bouton);
+        else if (bouton.hasAttribute('data-equipe-heures')) {
+          const ligne = bouton.closest('[data-membre]');
+          modifierLesHeures(bouton.getAttribute('data-equipe-heures'), ligne && ligne.querySelector('.equipe-nom') ? ligne.querySelector('.equipe-nom').textContent.trim() : '');
+        }
+      });
+      // Raccourcis : le planning de l'équipe, et les heures par défaut de la société.
+      cabler(racine.querySelector('#acc-equipe-raccourcis'), '_equipeRaccourcisCables', 'button', (b) => {
+        if (b.id === 'acc-equipe-planning') { UI.agendaVue = 'equipe'; goTo('agenda'); }
+        else if (b.id === 'acc-equipe-heures-defaut') modifierLesHeures(null, '');
       });
 
       // Filtres par droit, recherche, et fenêtre d'ajout : mêmes principes — on écoute la ZONE, jamais un bouton qui sera réécrit.
@@ -1135,6 +1163,30 @@ VIEWS.account = {
         if (!choix) return;
         dire(trad('Droit modifié.'));
         showToast(trad('Droit modifié.'));
+        await preparerCarteEquipe(racine);
+      }
+
+      // Heures par semaine : une personne (profil) ou la valeur par défaut de la société (profil null). Vide = on reprend le niveau au-dessus.
+      async function modifierLesHeures(profil, nom) {
+        if (!peutGererEquipe() || typeof habMiniFormulaire !== 'function') return;
+        const trouve = (UI.capacitesEquipe || []).find((x) => (profil ? x.profil_id && String(x.profil_id) === String(profil) : !x.profil_id));
+        const actuel = trouve ? Number(trouve.heures_semaine) : null;
+        const niveauDessus = profil ? capaciteEquipe(null) : { heures: capaciteDuPays() };
+        const choix = await habMiniFormulaire({
+          titre: trad('Heures par semaine'), sousTitre: nom || trad('Par défaut, pour toute la société'), symbole: 'schedule', etape: trad('Équipe'), bouton: trad('Enregistrer'),
+          champs: [{ id: 'heures', etiquette: profil ? trad('Heures par semaine') : trad('Par défaut, pour toute la société'), type: 'nombre', borne: [1, 80, 0.5], valeur: actuel ?? '',
+            aide: tR('Vide : valeur par défaut ({h}). Le planning de l\'équipe s\'en sert pour signaler une semaine trop chargée.', { h: planningEquipeHeuresTexte(niveauDessus.heures) }) }],
+          valider: async (v) => {
+            const texte = String(v.heures).replace(',', '.').trim();
+            const n = texte === '' ? null : Number(texte);
+            if (n !== null && (!Number.isFinite(n) || n < 1 || n > 80)) return trad('Heures par semaine : entre 1 et 80.');
+            if (n === actuel) return null;
+            const { error } = await sb.rpc('capacite_equipe_definir', { p_profil: profil, p_heures: n });
+            return error ? String(error.message || error) : null;
+          },
+        });
+        if (!choix) return;
+        showToast(trad('Heures enregistrées.'));
         await preparerCarteEquipe(racine);
       }
 
@@ -1472,6 +1524,10 @@ VIEWS.equipe = {
           <div id="acc-equipe-barre" class="equipe-barre" hidden>
             <div id="acc-equipe-recherche-bloc" hidden><input id="acc-equipe-recherche" class="ui-champ" type="search" autocomplete="off" placeholder="${esc(trad('Chercher une personne'))}" aria-label="${esc(trad('Chercher une personne'))}"></div>
             <button type="button" class="ui-btn ui-btn-pastille" id="acc-equipe-ajouter">${picto('ajoutPersonne')}<span>${trad('Ajouter')}</span></button>
+          </div>
+          <div id="acc-equipe-raccourcis" class="equipe-raccourcis" hidden>
+            <button type="button" class="ui-btn ui-btn-pastille" id="acc-equipe-planning">${picto('calendrier')}<span>${trad('Planning de l\'équipe')}</span></button>
+            <button type="button" class="ui-btn ui-btn-pastille" id="acc-equipe-heures-defaut" hidden><span class="material-symbols-outlined" aria-hidden="true">schedule</span><span>${trad('Heures par défaut')}</span></button>
           </div>
           <div id="acc-equipe-filtres" class="ui-puces" hidden></div>
           <div id="acc-equipe-liste" class="ui-section-corps">${trad('Chargement de l\'équipe…')}</div>
