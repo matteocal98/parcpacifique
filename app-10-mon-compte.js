@@ -1451,8 +1451,8 @@ VIEWS.equipe = {
   subtitle: () => UI.company.name || UI.companyName || trad('Société'),
   render() {
   // Même en-tête de section que l'écran Mon compte : icône, titre, sous-titre, repère à droite.
-    const tete = (icone, titre, sous, acces) => `
-        <div class="ui-section-tete">
+    const tete = (icone, titre, sous, acces, haut) => `
+        <div class="ui-section-tete${haut ? ' is-haut' : ''}">
           <div class="ui-section-icone">${picto(icone)}</div>
           <div class="ui-section-titres"><h2 class="ui-section-titre">${titre}</h2><p class="ui-section-sous">${sous}</p></div>
           ${acces ? `<div class="ui-section-acces">${acces}</div>` : ''}
@@ -1494,7 +1494,7 @@ VIEWS.equipe = {
       ${habilitationsActif() ? `
       <!-- ── HABILITATIONS : catalogue des qualifications, habilitations de chaque personne, exigences par machine (offre Enterprise). -->
       <section class="ui-section" id="acc-habilitations">
-        ${tete('coche', trad('Qualifications et habilitations'), estGerant() ? trad('Qui est habilité à intervenir sur quelle machine : catalogue, habilitations des personnes, exigences par machine.') : trad('Vos qualifications et leur date de validité.'))}
+        ${tete('coche', trad('Qualifications et habilitations'), estGerant() ? trad('Qui est habilité à intervenir sur quelle machine : catalogue, habilitations des personnes, exigences par machine.') : trad('Vos qualifications et leur date de validité.'), '', true)}
         <div class="ui-section-corps">
           <div>${boutonHabilitationsHtml()}</div>
         </div>
