@@ -91,6 +91,11 @@ const FAITS         = [
   { id: 'telemetrie', sujet: 'fonction', statut: 'verifie', verifie_le: '2026-11-02', mots: ['télémétrie', 'telemetrie', 'telemetry', 'boîtier', 'boitier', 'tracker', 'gps'], offre_min: 'enterprise',
     fr: 'Télémétrie (compteur automatique et position des machines cochées « Localiser »), réservée à l\'offre Enterprise.', en: 'Telemetry (automatic counter and position of machines ticked “Track location”), Enterprise plan only.',
     preuve: 'parcpacifique/politique-confidentialite.html §2 et §3 (« option de l\'offre Enterprise »)' },
+  // Ajouté le 2026-12-17 : API ouverte en LECTURE SEULE, réservée à l'offre Enterprise (api_offre_ok côté base + contrôle à chaque appel de kalea-api).
+  // Mots volontairement précis : « api » seul se trouverait dans « rapide », « capital »… (recherche par sous-chaîne).
+  { id: 'api-ouverte', sujet: 'fonction', statut: 'verifie', verifie_le: '2026-12-17', mots: ['api ouverte', 'open api', 'api kalea', 'kalea api', 'power bi', 'power query'], offre_min: 'enterprise',
+    fr: 'API ouverte en lecture seule (clé secrète créée dans Mon compte) pour relier Excel, Power BI ou un autre logiciel aux données de la société, réservée à l\'offre Enterprise.', en: 'Read-only open API (secret key created in My account) to connect Excel, Power BI or other software to the company\'s data, Enterprise plan only.',
+    preuve: 'RÉSERVÉ À ENTERPRISE (offre_min) ; fonction kalea-api v2 déployée le 2026-12-17 et essayée en réel sur la société de démonstration (9 adresses, clé temporaire supprimée) ; écran « API pour vos outils » dans Mon compte (parcpacifique/app-10-mon-compte.js, poussé 7c63082) ; migrations api-cles.sql, api-lecture.sql, api-lecture-2.sql exécutées' },
   // ── fonction vérifiée par l'utilisateur sur son appareil ──
   { id: 'saisie-hors-ligne', sujet: 'fonction', statut: 'verifie', verifie_le: '2026-11-14', mots: ['hors ligne', 'sans réseau', 'offline'],
     fr: 'Saisie sans réseau, envoyée au retour de la connexion.', en: 'Entries without network, sent when the connection returns.', preuve: 'essai de l\'utilisateur (M. COURTOIS) le 2026-11-14 ; code : app-18-copie-locale.js' },

@@ -2208,7 +2208,7 @@ const OFFRE_GRILLE = [
     prix: trad('79 €/mois'),
     analyses: trad('5 000 analyses de carnet'),
     lectures: trad('2 000 lectures de compteur'),
-    inclus: trad('support dédié, module Stocks & SAV, signature numérique et habilitations, télémétrie (connexion et suivi)'),
+    inclus: trad('support dédié, module Stocks & SAV, signature numérique et habilitations, télémétrie (connexion et suivi), API ouverte en lecture seule'),
     recommandee: false,
   },
 ];
@@ -2238,6 +2238,7 @@ const COMPARATIF_OFFRES = {
     { etiquette: trad('Ordres de travail, QR codes, préparation groupée, Coûts & TCO, statistiques'), valeurs: [false, false, true, true, true] },
     { etiquette: trad('Stocks & SAV, signature numérique et habilitations, support dédié'), valeurs: [false, false, false, true, true] },
     { etiquette: trad('Télémétrie (connexion et suivi)'), valeurs: [false, false, false, true, true] },
+    { etiquette: trad('API ouverte (lecture seule)'), valeurs: [false, false, false, true, true] },
     { etiquette: trad('Intégrations sur mesure, accompagnement, contrat annuel'), valeurs: [false, false, false, false, true] },
     { etiquette: trad('Analyses de carnet par mois'), valeurs: ['10', '20', '30', '5 000', trad('sur devis')] },
     { etiquette: trad('Lectures de compteur par mois'), valeurs: ['30', '200', '500', '2 000', trad('sur devis')] },
