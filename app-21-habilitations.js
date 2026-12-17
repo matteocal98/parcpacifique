@@ -36,7 +36,7 @@ function habMiniFormulaire({ titre, sousTitre, symbole = 'workspace_premium', et
       if (c.type === 'case') return `<label class="check-row"><input type="checkbox" id="hab-${c.id}" ${c.valeur ? 'checked' : ''}> ${esc(c.etiquette)}</label>`;
       const champ = c.type === 'liste'
         ? `<select id="hab-${c.id}" class="ui-selecteur is-plein">${c.options.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(c.valeur ?? '') ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`
-        : `<input id="hab-${c.id}" class="ui-champ" type="${c.type === 'nombre' ? 'number' : (c.type === 'date' ? 'date' : 'text')}" ${c.type === 'nombre' ? 'min="1" max="240" step="1"' : ''} maxlength="${c.max || 120}" value="${esc(c.valeur ?? '')}" autocomplete="off">`;
+        : `<input id="hab-${c.id}" class="ui-champ" type="${c.type === 'nombre' ? 'number' : (c.type === 'date' ? 'date' : 'text')}" ${c.type === 'nombre' ? `min="${c.borne ? c.borne[0] : 1}" max="${c.borne ? c.borne[1] : 240}" step="${c.borne ? c.borne[2] : 1}"` : ''} maxlength="${c.max || 120}" value="${esc(c.valeur ?? '')}" autocomplete="off">`;
       return `<div class="ui-champ-groupe"><label class="ui-etiquette" for="hab-${c.id}">${esc(c.etiquette)}</label>${champ}${c.aide ? `<p class="ui-aide">${esc(c.aide)}</p>` : ''}</div>`;
     }).join('');
     overlay.innerHTML = `

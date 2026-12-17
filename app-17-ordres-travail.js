@@ -93,12 +93,14 @@ async function chargerOrdres() {
       ordres: ordres.data || [],
       equipe,                                                              // tous les noms (pour AFFICHER « assigné à »)
       assignable: await equipeAssignableOrdres(equipe),                    // les personnes assignables (pour le CHOIX)
+      capacites: await lireCapacitesEquipe(),                              // heures par semaine (planning d'équipe)
       validation: Boolean(societe.data && societe.data.ot_validation_requise),
     };
   });
   UI.ordres = lu.data.ordres;
   UI.equipeOrdres = lu.data.equipe;
   UI.equipeAssignable = lu.data.assignable;
+  UI.capacitesEquipe = lu.data.capacites || [];                            // une copie plus ancienne n'a pas ce champ
   UI.validationOrdres = lu.data.validation;
 }
 
@@ -916,6 +918,82 @@ function planningEquipeHeuresTexte(h) {
   return tR('{n} h', { n: LANGUE === 'en' ? String(arrondi) : String(arrondi).replace('.', ',') });
 }
 
+// ── Capacité hebdomadaire : d'abord la valeur de la personne, puis celle de la société, puis celle du pays (table capacites_equipe, capacite-equipe.sql). ──
+const CAPACITE_PAYS = { NC: 39, FR: 35 };
+const CAPACITE_AUTRE_PAYS = 40;
+async function lireCapacitesEquipe() {
+  try {
+    const { data, error } = await sb.rpc('capacites_equipe_lire');
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  } catch (err) { return []; }   // serveur pas encore à jour, ou droit insuffisant : on retombe sur la valeur du pays
+}
+function capaciteDuPays() {
+  const pays = String((UI.company && UI.company.country) || 'NC').toUpperCase();
+  return CAPACITE_PAYS[pays] || CAPACITE_AUTRE_PAYS;
+}
+function capaciteEquipe(profilId) {
+  const liste = UI.capacitesEquipe || [];
+  const perso = profilId ? liste.find((c) => c.profil_id && String(c.profil_id) === String(profilId)) : null;
+  if (perso) return { heures: Number(perso.heures_semaine), origine: 'personne' };
+  const societe = liste.find((c) => !c.profil_id);
+  if (societe) return { heures: Number(societe.heures_semaine), origine: 'societe' };
+  return { heures: capaciteDuPays(), origine: 'pays' };
+}
+function capaciteOrigineTexte(origine) {
+  if (origine === 'personne') return trad('Capacité : valeur réglée pour cette personne');
+  if (origine === 'societe') return trad('Capacité : valeur par défaut de la société');
+  return trad('Capacité : valeur du pays');
+}
+function planningEquipeNom(m) {   // même nom que sur la fiche de l'ordre
+  return (UI.equipeOrdres || []).some((x) => String(x.id) === String(m.id)) ? otNomEquipe(m.id) : m.nom_affiche;
+}
+
+// La fenêtre « Heures par semaine » : la valeur par défaut de la société, puis une ligne par personne. Vide = on reprend le niveau au-dessus.
+async function ouvrirCapacitesEquipe() {
+  if (!estGerant() || typeof habMiniFormulaire !== 'function') return;
+  if (!UI.equipeAssignable) {
+    try { await chargerOrdres(); } catch (err) { showToast(trad('Ordres de travail indisponibles pour le moment.')); return; }
+  }
+  UI.capacitesEquipe = await lireCapacitesEquipe();
+  const explicite = (profil) => {
+    const c = UI.capacitesEquipe.find((x) => (profil ? x.profil_id && String(x.profil_id) === String(profil) : !x.profil_id));
+    return c ? Number(c.heures_semaine) : null;
+  };
+  const personnes = (UI.equipeAssignable || []).map((m) => ({ id: String(m.id), nom: planningEquipeNom(m) }));
+  const borne = [1, 80, 0.5];
+  const champs = [{ id: 'societe', etiquette: trad('Par défaut, pour toute la société'), type: 'nombre', borne, valeur: explicite(null) ?? '',
+    aide: tR('Vide : valeur du pays ({h}). Pour une personne, vide : cette valeur par défaut.', { h: planningEquipeHeuresTexte(capaciteDuPays()) }) }]
+    .concat(personnes.map((p) => ({ id: 'p_' + p.id, etiquette: p.nom, type: 'nombre', borne, valeur: explicite(p.id) ?? '' })));
+  const lire = (texte) => {
+    const t = String(texte).replace(',', '.');
+    return t === '' ? null : Number(t);
+  };
+  const cibles = (v) => [{ profil: null, nom: trad('Par défaut, pour toute la société'), brut: v.societe }]
+    .concat(personnes.map((p) => ({ profil: p.id, nom: p.nom, brut: v['p_' + p.id] })));
+  const fait = await habMiniFormulaire({
+    titre: trad('Heures par semaine'), sousTitre: trad('Combien d\'heures chaque personne fait par semaine : le planning s\'en sert pour signaler une semaine trop chargée.'),
+    symbole: 'schedule', etape: trad('Équipe'), bouton: trad('Enregistrer'), champs,
+    valider: async (v) => {
+      for (const c of cibles(v)) {
+        const n = lire(c.brut);
+        if (n !== null && (!Number.isFinite(n) || n < 1 || n > 80)) return tR('Heures par semaine : entre 1 et 80 ({nom}).', { nom: c.nom });
+      }
+      for (const c of cibles(v)) {
+        const n = lire(c.brut);
+        if (n === explicite(c.profil)) continue;
+        const { error } = await sb.rpc('capacite_equipe_definir', { p_profil: c.profil, p_heures: n });
+        if (error) return String(error.message || error);
+      }
+      return null;
+    },
+  });
+  if (!fait) return;
+  UI.capacitesEquipe = await lireCapacitesEquipe();
+  showToast(trad('Heures enregistrées.'));
+  if (document.querySelector('.agenda-calendrier') && agendaVueActive() === 'equipe') { UI.ordresChargeLe = Date.now(); goTo('agenda'); }
+}
+
 // Les lignes (une par personne assignable, plus « Non assigné » s'il y a des ordres sans responsable) et leurs cases.
 function planningEquipeDonnees(debut) {
   const fin = addDaysIso(debut, 6);
@@ -926,7 +1004,7 @@ function planningEquipeDonnees(debut) {
     if (!lignes.has(id)) lignes.set(id, { id, nom, cases: new Map(cles.map((c) => [c, []])) });
     return lignes.get(id);
   };
-  (UI.equipeAssignable || []).forEach((m) => ligne(String(m.id), (UI.equipeOrdres || []).some((x) => String(x.id) === String(m.id)) ? otNomEquipe(m.id) : m.nom_affiche));   // même nom que sur la fiche de l'ordre
+  (UI.equipeAssignable || []).forEach((m) => ligne(String(m.id), planningEquipeNom(m)));
   (UI.ordres || []).filter(otEstOuvert).forEach((o) => {
     const l = o.assigne_a ? ligne(String(o.assigne_a), otNomEquipe(o.assigne_a)) : ligne('', trad('Non assigné'));
     const cle = !o.echeance ? 'apres' : (o.echeance < debut ? 'avant' : (o.echeance > fin ? 'apres' : o.echeance));
@@ -967,7 +1045,18 @@ function planningEquipeHtml() {
   const corps = lignes.map((l) => {
     const tous = [...l.cases.values()].flat();
     const total = tous.length ? `${tR('{n} ordre(s)', { n: tous.length })}${planningEquipeHeures(tous) > 0 ? ` · ${planningEquipeHeuresTexte(planningEquipeHeures(tous))}` : ''}` : trad('Aucun ordre ouvert');
-    return `<tr><th scope="row" class="equipe-nom"><span>${esc(l.nom)}</span><small>${esc(total)}</small></th>${cles.map((cle) => caseHtml(l.id, cle, l.cases.get(cle))).join('')}</tr>`;
+    let semaine = '';
+    if (l.id !== '') {   // « Non assigné » n'a pas de capacité
+      const sem = jours.flatMap((j) => l.cases.get(j));
+      const h = planningEquipeHeures(sem);
+      const cap = capaciteEquipe(l.id);
+      const ratio = cap.heures > 0 ? h / cap.heures : 0;
+      const niveau = ratio > 1 ? ' is-depasse' : (ratio >= 0.9 ? ' is-presque' : '');
+      const sansDuree = sem.filter((o) => !(Number(o.duree_estimee_h) > 0)).length;
+      const texte = tR('Semaine : {h} sur {cap}', { h: planningEquipeHeuresTexte(h), cap: planningEquipeHeuresTexte(cap.heures) }) + (sansDuree ? ' · ' + tR('{n} sans durée', { n: sansDuree }) : '');
+      semaine = `<div class="equipe-jauge${niveau}" title="${esc(capaciteOrigineTexte(cap.origine))}"><i style="width:${Math.min(100, Math.round(ratio * 100))}%"></i></div><small class="equipe-semaine${niveau}">${esc(texte)}</small>`;
+    }
+    return `<tr><th scope="row" class="equipe-nom"><span>${esc(l.nom)}</span><small>${esc(total)}</small>${semaine}</th>${cles.map((cle) => caseHtml(l.id, cle, l.cases.get(cle))).join('')}</tr>`;
   }).join('');
   const pied = cles.map((cle) => {
     const liste = lignes.flatMap((l) => l.cases.get(cle));
@@ -980,7 +1069,8 @@ function planningEquipeHtml() {
       <tbody>${corps}</tbody>
       <tfoot><tr><th scope="row" class="equipe-nom"><span>${trad('Total')}</span></th>${pied}</tr></tfoot>
     </table></div>
-    <p class="ui-aide equipe-note">${trad('Ordres de travail ouverts, rangés par échéance. Les heures sont les durées estimées saisies sur chaque ordre. Touchez une case pour voir les ordres.')}</p>`;
+    <p class="ui-aide equipe-note">${trad('Ordres de travail ouverts, rangés par échéance. Les heures sont les durées estimées saisies sur chaque ordre. Touchez une case pour voir les ordres.')}</p>
+    ${estGerant() ? `<div class="equipe-reglage"><button type="button" class="ui-btn ui-btn-teinte" data-equipe-capacites><span class="material-symbols-outlined" aria-hidden="true">schedule</span>${trad('Heures par semaine')}</button></div>` : ''}`;
 }
 
 // Le détail d'une case : la liste des ordres (mêmes lignes que l'écran Ordres de travail), un toucher ouvre la fiche de l'ordre.
@@ -1022,12 +1112,16 @@ function planningEquipeMonter(racine) {
   if (!zone) return;
   const brancher = () => zone.querySelectorAll('[data-equipe-case]').forEach((b) => b.addEventListener('click', () => ouvrirCasePlanningEquipe(b.dataset.equipeCase)));
   brancher();
+  const reglage = racine.querySelector('[data-equipe-capacites]');
+  if (reglage) reglage.addEventListener('click', () => ouvrirCapacitesEquipe());
   if (UI.ordres && UI.ordresChargeLe && Date.now() - UI.ordresChargeLe < 30000) return;
   chargerOrdres().then(() => {
     UI.ordresChargeLe = Date.now();
     if (!document.body.contains(zone) || agendaVueActive() !== 'equipe') return;
     zone.innerHTML = planningEquipeHtml();
     brancher();
+    const reglage2 = zone.querySelector('[data-equipe-capacites]');
+    if (reglage2) reglage2.addEventListener('click', () => ouvrirCapacitesEquipe());
   }).catch(() => {
     if (!UI.ordres && document.body.contains(zone)) zone.innerHTML = `<div class="ui-aide">${trad('Ordres de travail indisponibles pour le moment.')}</div>`;
   });
