@@ -278,37 +278,6 @@ VIEWS.account = {
       <div class="ui-colonne">
 
 
-      <!-- ── ÉQUIPE ────────────────────────────────────────────────
-           Qui peut quoi, et ce que l'écran a le droit de proposer. Les rôles et
-           leurs droits sont EXACTEMENT ceux que le serveur applique
-           (migration-roles-equipe.sql) : l'écran masque les actions interdites
-           pour ne pas tenter l'utilisateur, mais c'est le SERVEUR qui refuse. -->
-      <section class="ui-section" id="acc-equipe">
-        ${tete('equipe', trad('Gestion de l\'équipe'), trad('Attribution des accès terrain et des autorisations d\'atelier.'), '<span class="ui-tag" id="acc-equipe-compte"></span>')}
-        <div class="ui-section-corps">
-          <div class="ui-aide" id="acc-equipe-msg" role="status" aria-live="polite"></div>
-          <!-- Une ligne par personne (détail déroulable), recherche et filtres dès 7 personnes ; l'AJOUT (création directe + invitation) est dans une fenêtre. -->
-          <div id="acc-equipe-barre" class="equipe-barre" hidden>
-            <div id="acc-equipe-recherche-bloc" hidden><input id="acc-equipe-recherche" class="ui-champ" type="search" autocomplete="off" placeholder="${esc(trad('Chercher une personne'))}" aria-label="${esc(trad('Chercher une personne'))}"></div>
-            <button type="button" class="ui-btn ui-btn-pastille" id="acc-equipe-ajouter">${picto('ajoutPersonne')}<span>${trad('Ajouter')}</span></button>
-          </div>
-          <div id="acc-equipe-filtres" class="ui-puces" hidden></div>
-          <div id="acc-equipe-liste" class="ui-section-corps">${trad('Chargement de l\'équipe…')}</div>
-          <div id="acc-equipe-ajout" class="overlay equipe-ajout" hidden>
-            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="acc-equipe-ajout-titre">
-              <div class="equipe-ajout-tete"><h2 id="acc-equipe-ajout-titre">${trad('Ajouter un membre')}</h2><button type="button" class="ui-btn ui-btn-pastille" data-equipe-fermer-ajout>${trad('Fermer')}</button></div>
-              <div id="acc-equipe-creation" class="ui-section-corps"></div>
-              <div class="ui-aide" id="acc-equipe-ajout-msg" role="status" aria-live="polite"></div>
-            <details id="acc-equipe-invitation-bloc" class="ui-groupe">
-              <summary>${trad('Inviter par e-mail')}</summary>
-              <p class="ui-aide">${trad('Pour quelqu\'un qui a une adresse : il reçoit un lien et crée son compte lui-même. Un membre d\'atelier n\'en a souvent pas — utilisez plutôt « Ajouter un membre ».')}</p>
-              <div id="acc-equipe-invitation" class="ui-section-corps"></div>
-            </details>
-            </div>
-          </div>
-        </div>
-      </section>
-
       ${planCouvreTco() ? `
       <!-- ── CONNECTEUR IA (Claude…) : interrupteur de la société, ÉTEINT par défaut, réservé au gérant ; journal sans contenu. -->
       <section class="ui-section" id="acc-connecteur">
@@ -1472,6 +1441,72 @@ VIEWS.account = {
   },
 };
 
+// ── ONGLET « ÉQUIPE » (rubrique Paramètres) ───────────────────────────────────────────────────────────────
+// La gestion de l'équipe (droits d'accès, ajout, retrait) et les habilitations avaient leur place dans « Mon compte » : elles ont
+// maintenant leur propre onglet. Le câblage reste CELUI de Mon compte (VIEWS.account.mount : preparerCarteEquipe, ROLE_DROITS…) —
+// il ne touche que les éléments présents dans la page, donc on le réutilise tel quel. Rien n'est dupliqué ici que le gabarit.
+VIEWS.equipe = {
+  fondBlanc: true,
+  title: trad('Équipe'),
+  subtitle: () => UI.company.name || UI.companyName || trad('Société'),
+  render() {
+  // Même en-tête de section que l'écran Mon compte : icône, titre, sous-titre, repère à droite.
+    const tete = (icone, titre, sous, acces) => `
+        <div class="ui-section-tete">
+          <div class="ui-section-icone">${picto(icone)}</div>
+          <div class="ui-section-titres"><h2 class="ui-section-titre">${titre}</h2><p class="ui-section-sous">${sous}</p></div>
+          ${acces ? `<div class="ui-section-acces">${acces}</div>` : ''}
+        </div>`;
+    return `
+      <div class="ui-page equipe-page"><div class="ui-colonnes"><div class="ui-colonne">
+      <!-- ── ÉQUIPE ────────────────────────────────────────────────
+           Qui peut quoi, et ce que l'écran a le droit de proposer. Les rôles et
+           leurs droits sont EXACTEMENT ceux que le serveur applique
+           (migration-roles-equipe.sql) : l'écran masque les actions interdites
+           pour ne pas tenter l'utilisateur, mais c'est le SERVEUR qui refuse. -->
+      <section class="ui-section" id="acc-equipe">
+        ${tete('equipe', trad('Gestion de l\'équipe'), trad('Attribution des accès terrain et des autorisations d\'atelier.'), '<span class="ui-tag" id="acc-equipe-compte"></span>')}
+        <div class="ui-section-corps">
+          <div class="ui-aide" id="acc-equipe-msg" role="status" aria-live="polite"></div>
+          <!-- Une ligne par personne (détail déroulable), recherche et filtres dès 7 personnes ; l'AJOUT (création directe + invitation) est dans une fenêtre. -->
+          <div id="acc-equipe-barre" class="equipe-barre" hidden>
+            <div id="acc-equipe-recherche-bloc" hidden><input id="acc-equipe-recherche" class="ui-champ" type="search" autocomplete="off" placeholder="${esc(trad('Chercher une personne'))}" aria-label="${esc(trad('Chercher une personne'))}"></div>
+            <button type="button" class="ui-btn ui-btn-pastille" id="acc-equipe-ajouter">${picto('ajoutPersonne')}<span>${trad('Ajouter')}</span></button>
+          </div>
+          <div id="acc-equipe-filtres" class="ui-puces" hidden></div>
+          <div id="acc-equipe-liste" class="ui-section-corps">${trad('Chargement de l\'équipe…')}</div>
+          <div id="acc-equipe-ajout" class="overlay equipe-ajout" hidden>
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="acc-equipe-ajout-titre">
+              <div class="equipe-ajout-tete"><h2 id="acc-equipe-ajout-titre">${trad('Ajouter un membre')}</h2><button type="button" class="ui-btn ui-btn-pastille" data-equipe-fermer-ajout>${trad('Fermer')}</button></div>
+              <div id="acc-equipe-creation" class="ui-section-corps"></div>
+              <div class="ui-aide" id="acc-equipe-ajout-msg" role="status" aria-live="polite"></div>
+            <details id="acc-equipe-invitation-bloc" class="ui-groupe">
+              <summary>${trad('Inviter par e-mail')}</summary>
+              <p class="ui-aide">${trad('Pour quelqu\'un qui a une adresse : il reçoit un lien et crée son compte lui-même. Un membre d\'atelier n\'en a souvent pas — utilisez plutôt « Ajouter un membre ».')}</p>
+              <div id="acc-equipe-invitation" class="ui-section-corps"></div>
+            </details>
+            </div>
+          </div>
+        </div>
+      </section>
+      </div>
+      <div class="ui-colonne">
+      ${habilitationsActif() ? `
+      <!-- ── HABILITATIONS : catalogue des qualifications, habilitations de chaque personne, exigences par machine (offre Enterprise). -->
+      <section class="ui-section" id="acc-habilitations">
+        ${tete('coche', trad('Qualifications et habilitations'), estGerant() ? trad('Qui est habilité à intervenir sur quelle machine : catalogue, habilitations des personnes, exigences par machine.') : trad('Vos qualifications et leur date de validité.'))}
+        <div class="ui-section-corps">
+          <div>${boutonHabilitationsHtml()}</div>
+        </div>
+      </section>` : ''}
+      </div></div></div>`;
+  },
+  mount() {
+    VIEWS.account.mount.call(this);
+    if (typeof brancherHabilitations === 'function') brancherHabilitations(document.getElementById('view-root'));
+  },
+};
+
 // ── SUPPRIMER MON COMPTE ──────────────────────────────────────────────
 //
 // POURQUOI CE BLOC EXISTE : Google Play exige un chemin de suppression DANS
@@ -1919,9 +1954,10 @@ function openPlusSheet() {
         </div>
         <div class="plus-sheet-separateur"></div>
         <div class="plus-sheet-section">
-          <div class="plus-sheet-section-tete"><span class="plus-sheet-section-titre">${trad('Compte & organisation')}</span></div>
+          <div class="plus-sheet-section-tete"><span class="plus-sheet-section-titre">${trad('Paramètres')}</span></div>
           ${itemHtml('support', 'support', 'is-signature', trad('Aide & support'), trad('Vos demandes au support et leurs réponses'), pastilleSupportHtml())}
-          ${itemHtml('account', 'compte', 'is-neutre', trad('Mon compte'), trad('Société, équipe et licences matérielles'), '')}
+          ${itemHtml('account', 'compte', 'is-neutre', trad('Mon compte'), trad('Société, identité légale et réglages'), '')}
+          ${itemHtml('equipe', 'compte', 'is-neutre', trad('Équipe'), trad('Droits d\'accès et habilitations'), '')}
           ${aboSectionVisible() ? itemHtml('abonnement', 'paiement', 'is-neutre', trad('Mon abonnement'), trad('Offre, carte et factures'), '') : ''}
           ${itemHtml('reminders', 'rappels', 'is-amber', trad('Rappels et notifications'), trad('Notifications push et périodicités'), alerteRappels ? `<span class="plus-sheet-item-pastille"><span></span><span></span></span>` : '')}
           <button type="button" class="plus-sheet-item is-deconnexion" id="plus-sheet-logout">

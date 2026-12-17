@@ -51,6 +51,7 @@ const NAV_ITEMS = [
   { id: 'telemetrie', label: trad('Télémétrie'), short: trad('Télémétrie'), icon: 'telemetrie' },
   { id: 'support', label: trad('Aide & support'), short: trad('Aide'), icon: 'support' },
   { id: 'account', label: trad('Mon compte'), short: trad('Compte'), icon: 'compte' },
+  { id: 'equipe', label: trad('Équipe'), short: trad('Équipe'), icon: 'compte' },
   { id: 'abonnement', label: trad('Mon abonnement'), short: trad('Abonnement'), icon: 'paiement' },
 ];
 // NAV_ITEMS est une constante évaluée une seule fois, AVANT que tcoActif()
@@ -110,15 +111,15 @@ const RUBRIQUES = [
   { id: 'stock', label: trad('Stock & achats'), short: trad('Stock'), icon: 'stock', vues: ['stock', 'tco'] },
   { id: 'stats', label: trad('Statistiques'), short: trad('Stats'), icon: 'graphique', vues: ['stats'] },
   { id: 'support', label: trad('Aide & support'), short: trad('Aide'), icon: 'support', vues: ['support'] },
-  { id: 'compte', label: trad('Compte'), short: trad('Compte'), icon: 'compte', vues: ['account', 'abonnement', 'reminders'] },
+  { id: 'compte', label: trad('Paramètres'), short: trad('Paramètres'), icon: 'compte', vues: ['account', 'equipe', 'abonnement', 'reminders'] },
 ];
 const LIBELLE_SOUS_VUE = () => ({
   machines: trad('Machines'), manuals: trad('Plans d\'entretien'), telemetrie: trad('Télémétrie'),
   agenda: trad('Agenda et préparation'), ordres: trad('Ordres de travail'), stock: trad('Stocks & SAV'), tco: trad('Coûts & TCO'), stats: trad('Statistiques'),
-  account: trad('Mon compte'), abonnement: trad('Mon abonnement'), reminders: trad('Rappels et notifications'),
+  account: trad('Mon compte'), equipe: trad('Équipe'), abonnement: trad('Mon abonnement'), reminders: trad('Rappels et notifications'),
 });
 const LIBELLE_SOUS_VUE_COURT = () => ({
-  manuals: trad('Plans'), agenda: trad('Agenda'), ordres: trad('Ordres'), stock: trad('Stock'), tco: trad('Coûts'), stats: trad('Stats'), account: trad('Compte'), abonnement: trad('Abonnement'), reminders: trad('Rappels'),
+  manuals: trad('Plans'), agenda: trad('Agenda'), ordres: trad('Ordres'), stock: trad('Stock'), tco: trad('Coûts'), stats: trad('Stats'), account: trad('Compte'), equipe: trad('Équipe'), abonnement: trad('Abonnement'), reminders: trad('Rappels'),
 });
 function rubriqueDe(viewId) { return RUBRIQUES.find((r) => r.vues.includes(viewId)) || null; }
 function rubriquesVisibles() {
