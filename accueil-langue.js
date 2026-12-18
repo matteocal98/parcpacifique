@@ -114,7 +114,7 @@
     // KALEA en action (vidéos)
     [`KALEA EN ACTION`, `KALEA IN ACTION`],
     [`Voyez KALEA fonctionner, en quelques minutes`, `See KALEA at work, in a few minutes`],
-    [`Une vidéo de présentation avec un personnage fictif généré par IA, et des démonstrations courtes, pas à pas.`, `A presentation video with a fictional AI-generated character, and short step-by-step demos.`],
+    [`Une présentation en 90 secondes, puis des démonstrations courtes, pas à pas.`, `A 90-second presentation, then short step-by-step demos.`],
     [`Toutes nos vidéos sur la chaîne YouTube KALEA`, `All our videos on the KALEA YouTube channel`],
     [`— la vidéo ne se charge qu'au clic (aucun cookie publicitaire).`, `— the video only loads when you click (no advertising cookies).`],
 

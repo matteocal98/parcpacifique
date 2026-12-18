@@ -17,20 +17,32 @@
   var CHAINE = 'https://www.youtube.com/channel/UCSUtMFa_jGNuR5MXUb9Lmqg';
 
   // Identifiants YouTube (voir Video/YouTube/identifiants-youtube.json). L'ordre = l'ordre d'affichage ;
-  // la première vidéo est mise en avant (grande).
+  // la première vidéo (présentation en 90 secondes) est mise en avant (grande). Toutes publiques sur la chaîne (vérifié dans YouTube Studio le 2026-12-18).
   var VIDEOS = [
-    { cle: 'pub-gerant', fr: 'x6PZWVd4xbc', en: '9Ys0-SM1fe4',
-      titre: { fr: "Évitez les chantiers à l'arrêt faute d'un suivi efficace", en: 'Avoid stopped job sites caused by weak maintenance tracking' } },
-    { cle: 'creer-un-compte', fr: '_IQxOjrFtGQ', en: 'YulRg_u4uV4',
-      titre: { fr: 'Créer son compte en 1 minute', en: 'Create your account in 1 minute' } },
-    { cle: 'enregistrer-une-machine', fr: 'SZ6NosEhJ1M', en: '3AkB5HeQSos',
-      titre: { fr: "Ajouter une machine et son plan d'entretien", en: 'Add a machine and its maintenance plan' } },
-    { cle: 'intervention', fr: 'Y6zv1zTR0ts', en: '_IgtVKW0nq4',
-      titre: { fr: 'Noter une intervention en quelques secondes', en: 'Log a service job in seconds' } },
-    { cle: 'agenda', fr: 'NIiJqQnQ1Wg', en: 'YqubT0W2vxw',
-      titre: { fr: "L'agenda d'entretien de votre parc", en: "Your fleet's maintenance agenda" } },
-    { cle: 'stock', fr: '0STKCKnD_L0', en: '-SMH-XD-bYo',
-      titre: { fr: 'Stock de pièces et SAV', en: 'Parts stock & service' } }
+    { cle: 'presentation-90s', fr: 'pRGa6jJcqa8', en: 'ViRg3Uayn_E',
+      titre: { fr: 'KALEA en 90 secondes : du manuel constructeur au plan d\'entretien', en: 'KALEA in 90 seconds: from the manufacturer\'s manual to the service plan' } },
+    { cle: 'creer-un-compte', fr: 'GXldr2zuw6A', en: 'd7XldBcQihQ',
+      titre: { fr: 'Créer son compte KALEA en 1 minute', en: 'Create your KALEA account in 1 minute' } },
+    { cle: 'enregistrer-une-machine', fr: 'BERR0-ZlCLM', en: 'l-hsRVL_M1Q',
+      titre: { fr: 'Ajouter une machine : du manuel au plan d\'entretien', en: 'Add a machine: from the manual to the maintenance plan' } },
+    { cle: 'intervention', fr: 'ZSec-6BjVAU', en: 'rmCJQdICe04',
+      titre: { fr: 'Enregistrer une intervention d\'entretien', en: 'Log a maintenance job' } },
+    { cle: 'agenda', fr: '_wayNzz8sSU', en: 'G-BVOlfzYWI',
+      titre: { fr: 'L\'agenda d\'entretien de votre parc', en: 'Your fleet\'s maintenance calendar' } },
+    { cle: 'ordres-de-travail', fr: 'UC2Ar1YZ0JE', en: 'nuTCaxRzjzY',
+      titre: { fr: 'Ordres de travail : qui fait quoi, pour quand', en: 'Work orders: who does what, and by when' } },
+    { cle: 'stock', fr: 'qVb88JWEInA', en: 'mvKCVQqYBSI',
+      titre: { fr: 'Stock de pièces détachées', en: 'Your fleet\'s spare-parts stock' } },
+    { cle: 'kits-entretien', fr: 'wn2rIB43xpE', en: 'buGRwejoQTI',
+      titre: { fr: 'Kits d\'entretien : commander les pièces au bon moment', en: 'Maintenance kits: order spare parts at the right time' } },
+    { cle: 'habilitations', fr: 'V_lw3IOCtOk', en: '2YG4aJEfXeA',
+      titre: { fr: 'Suivre les habilitations de votre équipe', en: 'Track your team\'s qualifications' } },
+    { cle: 'rapport-tco', fr: 'aGkhvJFIyNw', en: 'bZ2epOL9ljg',
+      titre: { fr: 'Coût de possession (TCO) par machine : le rapport', en: 'Total cost of ownership (TCO) per machine: the report' } },
+    { cle: 'statistiques', fr: '02x_VY0ZGo8', en: 'j4LVU14_yds',
+      titre: { fr: 'Statistiques du parc : coûts et entretien', en: 'Your fleet\'s statistics: costs and maintenance' } },
+    { cle: 'telemetrie', fr: 'tzlrtJyP2iM', en: 's07zo41h7lo',
+      titre: { fr: 'Télémétrie : un compteur qui se met à jour tout seul', en: 'Telemetry: a meter that updates itself' } }
   ];
 
   var LIBELLES = {
@@ -101,7 +113,7 @@
     var visibles = VIDEOS.filter(function (v) { return !!v[l]; });
     conteneur.textContent = '';
     visibles.forEach(function (v, i) {
-      conteneur.appendChild(carte(v, l, i === 0 && v.cle === 'pub-gerant'));
+      conteneur.appendChild(carte(v, l, i === 0));
     });
     section.hidden = visibles.length === 0;
     var lien = document.getElementById('videos-kalea-chaine');
