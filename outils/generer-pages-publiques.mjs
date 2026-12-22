@@ -399,7 +399,9 @@ function pageCampagne(p, parties, htmlFrSource) {
   const style = extraire(htmlFrSource, /<style data-purpose="custom-typography-and-helpers">[\s\S]*?<\/style>/, 'style');
   const polices = (htmlFrSource.match(/<link[^>]*(fonts\.(googleapis|gstatic)\.com|\/polices\/)[^>]*>/g) || []).join('\n');
   const L = LIB.fr;
-  const autres = PAGES_CAMPAGNE.filter((x) => x.id !== p.id)
+  const groupe = p.groupe || 'suivi';
+  const urlPost = p.urlPost || (groupe === 'suivi' ? URL_POST_FACEBOOK_QUESTION : '');
+  const autres = PAGES_CAMPAGNE.filter((x) => x.id !== p.id && (x.groupe || 'suivi') === groupe)
     .map((x) => `<li><a class="font-semibold text-brand-primary hover:underline" href="/${x.fichier.replace(/\.html$/, '')}">${echapper(x.libelle)}</a></li>`).join('');
   return `<!DOCTYPE html>
 <html lang="fr" class="scroll-smooth">
@@ -436,8 +438,8 @@ ${header}
 <a class="mt-5 inline-block bg-white text-brand-ink text-sm font-bold px-5 py-3 rounded-xl" href="/app.html?inscription=1">${L.essai}</a>
 </section>
 <section class="mt-12">
-<p class="text-slate-600 leading-relaxed">Dites-nous ce qui vous manque dans votre façon de suivre vos entretiens : <a class="font-semibold text-brand-primary underline" href="${URL_POST_FACEBOOK_QUESTION}" rel="noopener" target="_blank">répondez en commentaire sous le post Facebook</a>.</p>
-<h2 class="mt-8 font-display font-bold text-lg text-brand-ink">Les autres réponses</h2>
+${urlPost ? `<p class="text-slate-600 leading-relaxed">Dites-nous ce qui vous manque dans votre façon de suivre vos entretiens : <a class="font-semibold text-brand-primary underline" href="${urlPost}" rel="noopener" target="_blank">répondez en commentaire sous le post Facebook</a>.</p>
+` : ''}<h2 class="mt-8 font-display font-bold text-lg text-brand-ink">Les autres réponses</h2>
 <ul class="mt-3 space-y-2">${autres}</ul>
 </section>
 </article>

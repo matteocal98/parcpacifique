@@ -704,4 +704,64 @@ export const PAGES_CAMPAGNE = [
       '<strong>Pour essayer</strong> : KALEA est gratuit pour 2 machines.',
     ],
   },
+  // ── Campagne « Le manuel constructeur de votre machine : il est où ? » (publication Facebook, 22/12/2026). Même principe que « suivi » ci-dessus.
+  // Les faits viennent du centre d'aide (trouver le manuel sur internet, plan proposé à valider) et du service « Établissement de votre plan d'entretien » (29 € l'acte, sur photo de la plaque constructeur).
+  // L'adresse du post Facebook (urlPost) sera ajoutée après sa publication : sans elle, la page n'invite pas à commenter.
+  {
+    id: 'manuel-cabine', groupe: 'manuel', fichier: 'manuel/cabine.html', libelle: 'Dans la cabine',
+    titre: 'Le manuel de votre machine est dans la cabine ? | KALEA',
+    description: 'Le manuel reste dans la cabine, KALEA suit les échéances : plan d\'entretien tiré du manuel, rappels avant l\'échéance. Gratuit pour 2 machines.',
+    h1: 'Le manuel de votre machine est dans la cabine',
+    intro: 'Dans la cabine, le manuel est à portée de main, mais personne ne le feuillette pour savoir quel entretien approche. Voici ce que <strong>KALEA</strong> en fait, sans que le manuel ait à quitter la cabine.',
+    h2: 'Ce que vous gagnez',
+    liste: [
+      '<strong>Le manuel est lu une seule fois</strong> : vous déposez son PDF, KALEA repère les intervalles d\'entretien et propose le plan de la machine. Vous le relisez et vous le validez avant qu\'il soit suivi. Si vous n\'avez que la version papier, voir « Au bureau, dans un classeur ».',
+      '<strong>Les échéances suivent le compteur</strong> : à l\'heure, au kilomètre ou au calendrier, la première échéance atteinte déclenche l\'alerte.',
+      '<strong>Un rappel avant l\'échéance</strong>, par e-mail et notification sur téléphone : le gérant est prévenu, le mécanicien aussi.',
+      '<strong>La saisie se fait sur le téléphone</strong>, depuis la machine, y compris sans réseau (la copie locale s\'active dans l\'application).',
+    ],
+  },
+  {
+    id: 'manuel-classeur', groupe: 'manuel', fichier: 'manuel/classeur.html', libelle: 'Au bureau, dans un classeur',
+    titre: 'Le manuel de votre machine est dans un classeur ? | KALEA',
+    description: 'Manuel papier au bureau : retrouvez son PDF depuis KALEA, ou faites établir le plan d\'entretien sur photo de la plaque constructeur (29 €). Gratuit pour 2 machines.',
+    h1: 'Le manuel de votre machine est dans un classeur, au bureau',
+    intro: 'Un classeur garde le manuel, mais il ne dit pas quand l\'entretien arrive. <strong>KALEA</strong> travaille à partir du manuel au format PDF : voici deux façons d\'y arriver si vous n\'avez que le papier.',
+    h2: 'Deux façons de partir de là',
+    liste: [
+      '<strong>Chercher le PDF sur internet depuis KALEA</strong> : dans « Ajouter une machine », des liens de recherche sont préparés à partir de la marque, du modèle et de l\'année. Vous enregistrez le PDF qui correspond à votre machine, puis vous le déposez.',
+      '<strong>Ou faire établir le plan pour vous</strong> : avec le service « Établissement de votre plan d\'entretien » (29 € l\'acte), vous envoyez la photo de la plaque constructeur, et KALEA recherche et configure le plan complet dans l\'application.',
+      '<strong>Dans les deux cas, vous validez</strong> : le plan proposé s\'affiche avec ses échéances, que vous pouvez modifier avant de le suivre.',
+      '<strong>Le classeur reste utile</strong> pour les détails du constructeur ; KALEA s\'occupe des échéances et des rappels, par e-mail et notification sur téléphone.',
+    ],
+  },
+  {
+    id: 'manuel-pdf', groupe: 'manuel', fichier: 'manuel/pdf.html', libelle: 'Sur un ordinateur, en PDF',
+    titre: 'Le manuel de votre machine est en PDF ? | KALEA',
+    description: 'Votre manuel est déjà en PDF : déposez-le dans KALEA, relisez le plan d\'entretien proposé et validez. Gratuit pour 2 machines.',
+    h1: 'Le manuel de votre machine est déjà en PDF',
+    intro: 'C\'est le meilleur point de départ : <strong>KALEA</strong> lit directement le PDF du manuel et en tire un plan d\'entretien.',
+    h2: 'Comment ça se passe',
+    liste: [
+      '<strong>Vous ajoutez la machine</strong> et vous déposez le PDF du manuel constructeur.',
+      '<strong>KALEA repère les échéances</strong> et affiche le plan proposé : un tableau des tâches et de leurs intervalles.',
+      '<strong>Vous relisez, vous modifiez ou vous supprimez</strong> chaque étape, puis vous validez. Rien n\'est suivi avant votre validation.',
+      '<strong>Ensuite, tout est suivi pour vous</strong> : à l\'heure, au kilomètre ou au calendrier, avec un rappel avant chaque échéance.',
+      '<strong>Pour essayer</strong> : KALEA est gratuit pour 2 machines.',
+    ],
+  },
+  {
+    id: 'manuel-introuvable', groupe: 'manuel', fichier: 'manuel/introuvable.html', libelle: 'Personne ne sait',
+    titre: 'Personne ne sait où est le manuel de la machine ? | KALEA',
+    description: 'Manuel introuvable : cherchez-le depuis KALEA, ou faites établir le plan d\'entretien sur photo de la plaque constructeur (29 €). Gratuit pour 2 machines.',
+    h1: 'Personne ne sait où est le manuel de la machine',
+    intro: 'Ça arrive, surtout sur une machine achetée d\'occasion. Un manuel introuvable ne veut pas dire pas de plan d\'entretien : voici deux pistes avec <strong>KALEA</strong>.',
+    h2: 'Deux pistes',
+    liste: [
+      '<strong>Le chercher depuis KALEA</strong> : dans « Ajouter une machine », des liens de recherche sont préparés à partir de la marque, du modèle et de l\'année, pour le manuel du fabricant comme pour le manuel d\'atelier. Vous enregistrez le PDF qui correspond à votre machine, puis vous le déposez.',
+      '<strong>Le faire chercher pour vous</strong> : avec le service « Établissement de votre plan d\'entretien » (29 € l\'acte), vous envoyez la photo de la plaque constructeur, et KALEA recherche et configure le plan complet dans l\'application.',
+      '<strong>Vous validez le plan</strong> avant qu\'il soit suivi, et vous pouvez en modifier les étapes.',
+      '<strong>Ensuite, les échéances sont suivies</strong> et un rappel part avant chacune, par e-mail et notification sur téléphone.',
+    ],
+  },
 ];
