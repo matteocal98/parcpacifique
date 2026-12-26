@@ -19,8 +19,9 @@ name: Séquence de démarrage
 
 on:
   schedule:
-    # Tous les jours à 21:00 UTC = 08:00 à Nouméa : le message arrive en début de journée de travail.
-    - cron: '0 21 * * *'
+    # 21:00, 01:00 et 05:00 UTC = 08:00, 12:00 et 16:00 à Nouméa. GitHub lance souvent ses tâches avec plusieurs heures de retard :
+    # trois passages gardent l'e-mail de bienvenue sous les 24 heures (une étape déjà envoyée ne repart jamais).
+    - cron: '0 21,1,5 * * *'
   workflow_dispatch:
     inputs:
       simulation:

@@ -8,7 +8,8 @@
 // d'elle-même dès que la personne avance), jamais plus d'un message tous les 2 jours, jamais à une société du personnel, jamais après un désabonnement.
 // Chaque texte est passé au contrôleur de pertinence et de cohérence (marketing-controle.ts) par les tests : faits vérifiés, aucune promesse, aucun chiffre inventé.
 //
-//   J+1  « première machine »  — si la société n'a encore AUCUNE machine
+//   J+0  « bienvenue »         — à toute nouvelle société, le matin qui suit son inscription (identifiant conservé : 'premiere-machine').
+//                                Texte repris du mail envoyé à la main le 27/12/2026, signé « Service support KALEA ».
 //   J+3  « premier plan »      — si elle a une machine mais AUCUN plan d'entretien
 //   J+14 « un mot »            — si elle n'a toujours AUCUN plan d'entretien : on demande ce qui a manqué (la réponse arrive directement à l'équipe)
 //
@@ -34,7 +35,7 @@ const FENETRE_JOURS = 4            // un message qui n'est pas parti dans les 4 
 const ESPACEMENT_JOURS = 2         // jamais deux messages à moins de 2 jours d'intervalle
 
 const ETAPES          = [
-  { id: 'premiere-machine', jour: 1, condition: (e) => e.nb_machines === 0, faits: ['plans-depuis-manuels'] },
+  { id: 'premiere-machine', jour: 0, condition: () => true, faits: ['plans-depuis-manuels', 'service-plan-29', 'suivi-compteur'] },
   { id: 'premier-plan', jour: 3, condition: (e) => e.nb_machines >= 1 && e.nb_plans === 0, faits: ['plans-depuis-manuels', 'service-plan-29'] },
   { id: 'un-mot', jour: 14, condition: (e) => e.nb_plans === 0, faits: [] },
 ]
@@ -59,34 +60,58 @@ function etapeDue(e             )               {
 
 const LIEN_APP = (etape         ) => `https://kalea.pro/app.html?utm_source=sequence&utm_medium=email&utm_campaign=${etape}`
 
-const TEXTES                                                                                      = {
-  'premiere-machine': {
-    fr: {
-      sujet: 'Votre première machine dans KALEA',
+// Le premier plan établi par KALEA est offert aux nouveaux inscrits tant que M. COURTOIS ne demande pas d'arrêter : passer à false retire l'offre des deux messages.
+const PREMIER_PLAN_OFFERT = true
+
+// Ce qu'on sait de la personne, pour personnaliser la bienvenue (tout est facultatif).
+                                                                                                                              
+
+const PAYS_XPF = ['NC', 'PF', 'WF']
+const propre = (v                ) => String(v ?? '').replace(/\s+/g, ' ').trim()
+const majuscules = (v        ) => v.toLowerCase().replace(/(^|[\s'-])([a-zà-öø-ÿ])/g, (_m, a, b) => a + b.toUpperCase())
+
+function bienvenue(langue        , qui              )                                     {
+  const prenom = majuscules(propre(qui.prenom))
+  const societe = qui.particulier ? '' : propre(qui.societe)
+  const xpf = PAYS_XPF.includes(propre(qui.pays).toUpperCase())
+  if (langue === 'en') {
+    const prix = xpf ? '€29 (about XPF\u00a03,460)' : '€29'
+    return {
+      sujet: 'Welcome to KALEA',
       corps: [
-        'Bonjour,',
-        'Votre compte KALEA est créé. Il ne manque plus que votre première machine.',
-        'Ajoutez-la dans l\'application : KALEA génère son plan d\'entretien à partir du manuel constructeur.',
+        prenom ? `Hello ${prenom},` : 'Hello,',
+        `Welcome to KALEA, and thank you for signing up${societe ? ` ${societe}` : ''}. Our support team is available to help you add your first machines.`,
+        'If you have the manufacturer manual, import it in the application: KALEA proposes the maintenance plan, you review it and approve it, at no extra cost.',
+        `If you do not have the manual and cannot find it, the application helps you look for it and, as a last resort, we can set up the plan for you. Only this service is charged, ${prix} per plan.${PREMIER_PLAN_OFFERT ? ' As a welcome gift, we offer you the first one.' : ''}`,
+        'In that case, reply to this message with a photo of the manufacturer plate and the current meter reading (hours or kilometres). If the information is not enough, we will tell you.',
+        'Would you rather talk? Tell us what time suits you.',
+        'Kind regards,',
       ],
-      ouvrir: 'Ouvrir KALEA',
-    },
-    en: {
-      sujet: 'Your first machine in KALEA',
-      corps: [
-        'Hello,',
-        'Your KALEA account is ready. All that is missing is your first machine.',
-        'Add it in the application: KALEA builds its maintenance plan from the manufacturer manual.',
-      ],
-      ouvrir: 'Open KALEA',
-    },
-  },
+    }
+  }
+  const prix = xpf ? '29 € (environ 3\u00a0460\u00a0XPF)' : '29 €'
+  return {
+    sujet: 'Bienvenue sur KALEA',
+    corps: [
+      prenom ? `Bonjour ${prenom},` : 'Bonjour,',
+      `Bienvenue sur KALEA, et merci pour ${societe ? `l'inscription de ${societe}` : 'votre inscription'}. Notre équipe support est disponible pour vous accompagner dans l'ajout de vos premières machines.`,
+      'Si vous avez le manuel constructeur, importez-le dans l\'application : KALEA vous propose le plan d\'entretien, vous le relisez et vous le validez, sans frais supplémentaires.',
+      `Si vous n'avez pas le manuel et ne le trouvez pas, l'application vous aide à le chercher et, en dernier recours, nous pouvons établir le plan à votre place. Seul ce service est facturé, ${prix} par plan.${PREMIER_PLAN_OFFERT ? ' En guise de bienvenue, nous vous offrons le premier.' : ''}`,
+      'Dans ce cas, répondez à ce message avec une photo de la plaque constructeur et le compteur actuel (heures ou kilomètres). Si les informations ne suffisent pas, nous vous le disons.',
+      'Vous préférez en parler de vive voix ? Indiquez-nous le moment qui vous convient.',
+      'À bientôt,',
+    ],
+  }
+}
+
+const TEXTES                                                                                                                   = {
   'premier-plan': {
     fr: {
       sujet: 'Donnez un plan d\'entretien à votre machine',
       corps: [
         'Bonjour,',
         'Votre machine est dans KALEA. Son plan d\'entretien peut être généré à partir de son manuel constructeur : ajoutez le manuel dans l\'application.',
-        'Pas de manuel sous la main ? Répondez à ce message avec la photo de la plaque constructeur : nous recherchons et configurons le plan d\'entretien complet dans l\'application. C\'est un service à 29 € l\'acte.',
+        'Pas de manuel sous la main ? Répondez à ce message avec la photo de la plaque constructeur : nous recherchons et configurons le plan d\'entretien complet dans l\'application. C\'est un service à 29 € l\'acte.' + (PREMIER_PLAN_OFFERT ? ' En guise de bienvenue, le premier vous est offert.' : ''),
       ],
       ouvrir: 'Ouvrir KALEA',
     },
@@ -95,7 +120,7 @@ const TEXTES                                                                    
       corps: [
         'Hello,',
         'Your machine is in KALEA. Its maintenance plan can be built from its manufacturer manual: add the manual in the application.',
-        'No manual at hand? Reply to this message with a photo of the manufacturer plate: we research and set up the complete maintenance plan in the application. It is a service at €29 per plan.',
+        'No manual at hand? Reply to this message with a photo of the manufacturer plate: we research and set up the complete maintenance plan in the application. It is a service at €29 per plan.' + (PREMIER_PLAN_OFFERT ? ' As a welcome gift, we offer you the first one.' : ''),
       ],
       ouvrir: 'Open KALEA',
     },
@@ -122,9 +147,11 @@ const TEXTES                                                                    
   },
 }
 
-function construireMessage(etape         , langue        )          {
-  const t = TEXTES[etape][langue]
+function construireMessage(etape         , langue        , qui               = {})          {
   const lien = LIEN_APP(etape)
+  // La bienvenue se termine par « À bientôt, » : la signature suit (ajoutée à l'envoi), sans lien ni « L'équipe KALEA ».
+  if (etape === 'premiere-machine') return { ...bienvenue(langue, qui), lien }
+  const t = TEXTES[etape][langue]
   return { sujet: t.sujet, corps: [...t.corps, `${t.ouvrir} : ${lien}`, langue === 'en' ? 'The KALEA team' : 'L\'équipe KALEA'], lien }
 }
 
